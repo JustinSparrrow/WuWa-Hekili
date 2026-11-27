@@ -364,8 +364,9 @@ WuWa_Hekili_v2.3/
 
 ## License
 
-仓库目前**没有附带 LICENSE 文件**。代码可以自由阅读、fork 和修改；
-如果要转载、二次分发或用于商业场景，请先联系作者确认。
+本项目采用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)。
 
-> 想正式声明开源协议的话，加一个 `LICENSE` 文件（如 MIT）即可，
-> 然后把这句换成协议名。
+- **可以**：阅读、fork、修改、自用；个人研究与娱乐、业余爱好、非商业组织与教育机构的使用
+- **需要单独授权**：商业用途、打包进以营利为目的的产品、转载到商业渠道
+
+商业授权请联系作者。完整条款见仓库根目录的 [LICENSE](LICENSE) 文件。
