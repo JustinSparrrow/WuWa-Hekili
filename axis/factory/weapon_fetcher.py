@@ -81,115 +81,15 @@ sys.path.insert(0, _root)
 
 sys.path.insert(0, HERE)
 # 网络层、版本探测、文本清洗都复用角色抓取器，不重复实现
-from combat_fetcher import (CDN, HEADERS, WEAPON_MAP, clean_text,           # noqa: E402
-                            detect_version, fetch_json)
+from combat_fetcher import WEAPON_MAP, clean_text                           # noqa: E402
+from netfetch import detect_version                                          # noqa: E402
+from netfetch import CDN, NotFound, fetch_batch, fetch_json                # noqa: E402
+from storage import data_dir as db_data_dir, render_template as render_effect  # noqa: E402
 
-AXIS_DIR = os.path.dirname(HERE)
-OUT_DIR = os.path.join(AXIS_DIR, "data", "combat")
+OUT_DIR = os.path.join(str(db_data_dir()), "combat")
 RAW_DIR = os.path.join(OUT_DIR, "_raw", "weapons")   # 与角色的 _raw/<id>.json 分开
 WEAPON_DIR = os.path.join(OUT_DIR, "weapons")
 INDEX_JSON = os.path.join(OUT_DIR, "weapons_index.json")
-
-# 并发度。为什么必须并发：单个连接实测被限到 ~90-170 B/s，
-# 30KB 一个文件要 3 分钟；但服务端是按连接限速而不是按 IP 限总量，
-# 8 个并发实测 60 秒能拿 5 个完整文件，等于快 10 倍。
-# 再往上加收益递减，而且容易触发封禁，6 是试出来的平衡点。
-WORKERS = 6
-PER_TIMEOUT = 60       # 单请求上限（秒）。够慢速连接传完 30KB，又不至于卡死整批
-ROUNDS = 3             # 整批重试轮数
-
-# 占位符 {0} {1} ... —— 详情里的模板用这个，不是 printf 的 %s
-_SLOT_RE = re.compile(r"\{(\d+)\}")
-
-
-# ---------------------------------------------------------------- 并发下载
-
-class NotFound(Exception):
-    """详情页 404：低星武器（1★训练武器）在镜像里没有详情，只能降级用索引。"""
-
-
-def _curl_one(url: str) -> bytes:
-    """单次 curl。失败抛异常，由上层决定重试。"""
-    exe = shutil.which("curl")
-    if not exe:
-        raise RuntimeError("系统里没有 curl")
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".curl") as tf:
-        tmp = tf.name
-    try:
-        proc = subprocess.run(
-            [exe, "-s", "-m", str(PER_TIMEOUT), "--compressed",
-             "-A", HEADERS["User-Agent"],
-             "-H", f"Referer: {HEADERS['Referer']}",
-             "-o", tmp, "-w", "%{http_code}", url],
-            capture_output=True,
-        )
-        code = proc.stdout.decode("ascii", "replace").strip()
-        body = b""
-        if os.path.exists(tmp):
-            with open(tmp, "rb") as f:
-                body = f.read()
-    finally:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-
-    if code == "404":
-        raise NotFound(url)
-    # 退出码非 0 说明传输被截断，此时 http_code 往往仍是 200（响应头早到了）
-    if proc.returncode != 0 or code != "200" or not body:
-        raise RuntimeError(f"curl exit{proc.returncode}/http{code or '000'}")
-    return body
-
-
-def fetch_batch(items: list, save_dir: str | None = None,
-                workers: int = WORKERS, rounds: int = ROUNDS) -> dict:
-    """
-    并发抓一批 URL，返回 {key: 解析后的 JSON 或 None（404）}。
-
-    每完成一条立刻写盘（save_dir 给了的话）—— 限速环境下整批可能要跑十几分钟，
-    等全部跑完才落盘意味着中途任何中断都白干。边下边存，重跑时靠断点续传接上。
-
-    分轮次是为了不浪费：第一轮里失败的几条会被打到下一轮重跑，
-    而成功的不会重复下载。限速断连很随机，重跑通常就过了。
-    """
-    if save_dir:
-        os.makedirs(save_dir, exist_ok=True)
-
-    result = {}
-    pending = list(items)
-    total = len(items)
-    done_n = 0
-
-    for rnd in range(1, rounds + 1):
-        if not pending:
-            break
-        if rnd > 1:
-            print(f"  第 {rnd} 轮重试 {len(pending)} 条…", flush=True)
-        failed = []
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = {pool.submit(_curl_one, u): (k, u) for k, u in pending}
-            for fut in as_completed(futures):
-                key, url = futures[fut]
-                done_n += 1
-                try:
-                    data = json.loads(fut.result().decode("utf-8"))
-                    result[key] = data
-                    if save_dir:
-                        with open(os.path.join(save_dir, f"{key}.json"), "w",
-                                  encoding="utf-8") as f:
-                            json.dump(data, f, ensure_ascii=False)
-                    print(f"  [{done_n}/{total}] {key} ok", flush=True)
-                except NotFound:
-                    result[key] = None          # 404 是确定结果，不再重试
-                    print(f"  [{done_n}/{total}] {key} 404（无详情页）", flush=True)
-                except Exception as exc:        # noqa: BLE001
-                    failed.append((key, url))
-                    print(f"  [{done_n}/{total}] {key} 失败 {type(exc).__name__}", flush=True)
-        pending = failed
-    for key, _ in pending:
-        print(f"  !! {key} 反复失败，本轮跳过", flush=True)
-    return result
 
 
 # ---------------------------------------------------------------- 抽取
@@ -250,22 +150,6 @@ def _refine_rows(param: list | None) -> list:
     return rows
 
 
-def render_effect(template: str | None, param: list | None, refine: int) -> str:
-    """
-    把模板里的 {0}{1}... 换成第 refine 档的值，得到这一精炼的完整特效文本。
-
-    渲染放在这里而不是入库时，是因为模板和参数都可能被修正，
-    展开文本只是派生物 —— 但 --show 需要它，界面也需要它。
-    """
-    if not template:
-        return ""
-    def sub(m):
-        slot = int(m.group(1))
-        try:
-            return str(param[slot][refine - 1])
-        except (IndexError, TypeError):
-            return m.group(0)          # 参数缺失就原样留着，别吞占位符
-    return _SLOT_RE.sub(sub, template)
 
 
 def extract(idx_rec: dict, detail: dict | None, version: str) -> dict:
@@ -419,8 +303,7 @@ def cmd_fetch(version: str, limit: int | None, only: str | None,
         else:
             to_fetch.append((wid, meta))
 
-    print(f"共 {len(targets)} 把：缓存 {len(cached)}，待下载 {len(to_fetch)}"
-          f"（并发 {WORKERS}，单请求上限 {PER_TIMEOUT}s）")
+    print(f"共 {len(targets)} 把：缓存 {len(cached)}，待下载 {len(to_fetch)}")
 
     # 先落缓存的那批
     for wid, meta, path in cached:

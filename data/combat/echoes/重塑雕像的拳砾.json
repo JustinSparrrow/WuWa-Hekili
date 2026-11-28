@@ -1,0 +1,157 @@
+{
+ "game_id": "6000096",
+ "name_cn": "重塑雕像的拳砾",
+ "name_en": "Rage Against the Statue",
+ "code": "S56-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32031_UI.T_IconMonsterHead_32031_UI",
+ "skill_desc": "使用声骸技能，幻形为重塑雕像的拳砾攻击目标，造成{0}的衍射伤害。长按声骸技能，持续幻形，前冲并攻击目标造成{1}的衍射伤害。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "174.00%",
+   "208.80%",
+   "243.60%",
+   "278.40%",
+   "313.20%"
+  ],
+  [
+   "261.00%",
+   "313.20%",
+   "365.40%",
+   "417.60%",
+   "469.80%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_Mstskil_31031_UI.T_Mstskil_31031_UI",
+ "damage": {
+  "20008001": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    17400,
+    20880,
+    24360,
+    27840,
+    31320
+   ],
+   "energy": 435,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 17400,
+   "weakness_lvl": 0
+  },
+  "20008002": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    26100,
+    31320,
+    36540,
+    41760,
+    46980
+   ],
+   "energy": 652,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 26100,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000310",
+ "sets": [
+  {
+   "id": 11,
+   "name": "此间永驻之光",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriLightError.T_IconElementAttriLightError",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【光噪效应】时，自身暴击提升{0}，持续{1}秒；攻击存在{2}层【光噪效应】的敌人时，自身衍射伤害加成提升{3}，持续{4}秒。",
+     "params": [
+      "20%",
+      "15",
+      "10",
+      "15%",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "name": "流云逝尽之空",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriWindError.T_IconElementAttriWindError",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "气动伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【风蚀效应】时，队伍中角色气动伤害提升{0}，自身气动伤害额外提升{1}，持续{2}秒。",
+     "params": [
+      "15%",
+      "15%",
+      "20"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "name": "息界同调之律",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriSupport.T_IconElementAttriSupport",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 3,
+     "desc": "角色施放声骸技能时，自身重击伤害加成提升{0}，持续{1}秒；队伍中角色声骸技能伤害加成提升{2}，该效果可叠加{3}层，持续{4}秒，同名声骸仅可触发1次该效果，效果消失时重置同名声骸记录，{3}层时施放声骸技能可刷新持续时间。",
+     "params": [
+      "30%",
+      "4",
+      "4%",
+      "4",
+      "30"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

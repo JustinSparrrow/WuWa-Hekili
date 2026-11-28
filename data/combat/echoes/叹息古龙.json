@@ -1,0 +1,102 @@
+{
+ "game_id": "6000084",
+ "name_cn": "叹息古龙",
+ "name_en": "Dragon of Dirge",
+ "code": "H82-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 2,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.T_IconMonsterHead_33013_UI",
+ "skill_desc": "使用声骸技能，幻形为叹息古龙，召唤「悲恸领域」，持续5秒，对「悲恸领域」内的敌人周期性造成{0}的热熔伤害。\n在首位装配该声骸技能时，自身获得{1}热熔伤害加成提升，{2}普攻伤害加成提升。\n技能冷却：{3}秒",
+ "skill_params": [
+  [
+   "20.45%",
+   "24.54%",
+   "28.63%",
+   "32.72%",
+   "36.81%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "25",
+   "25",
+   "25",
+   "25",
+   "25"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/MstSkil_33013_UI.MstSkil_33013_UI",
+ "damage": {
+  "28001501": {
+   "element": 2,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    2045,
+    2454,
+    2863,
+    3272,
+    3681
+   ],
+   "energy": 51,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 2045,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "330000130",
+ "sets": [
+  {
+   "id": 14,
+   "name": "无惧浪涛之勇",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriEnergy.T_IconElementAttriEnergy",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色攻击提升{0}，共鸣效率达到{1}后，当前角色全属性伤害提升{2}。",
+     "params": [
+      "15%",
+      "250%",
+      "30%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

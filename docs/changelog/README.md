@@ -37,6 +37,7 @@ v<主>.<次>-<一句话概括>.md
 | [v2.5](v2.5-战斗数据换成SQLite.md) | 战斗数据换成 SQLite | "直接建立一个数据库来保存角色数据，所以我们需要一个数据库设计" | `tools/factory/build_combat_db.py`（新）、`docs/combat-db-design.md`（新）、`data/combat.db` |
 | [v3.0](v3.0-拆分为双子模块.md) | 拆成两个模块（**破坏性**） | "项目结构是不是有点臃肿了…把 hekili 打包进一个模块，另建一个做轴模拟" | 全项目目录、import 路径、`main.py`、`build.bat`、`hekili/utils/paths.py` |
 | [v3.1](v3.1-武器数据与网络层.md) | 武器入库 + 网络层重写 | "我们能爬武器了吗？…武器是不是要新建一个啥的" | `axis/factory/weapon_fetcher.py`（新）、`gen_review_page.py`（新）、`combat_fetcher.py`（网络层）、`build_combat_db.py`（+2 表） |
+| [v3.2](v3.2-数据层独立与声骸.md) | 数据层独立 + 声骸入库（**结构调整**） | "是不是真得把数据层独立出来…正规开发遇到这种模块化问题都是如何解决的" | `storage/`（新）、`axis/factory/netfetch.py`（新）、`echo_fetcher.py`（新）、`data/`（原 axis/data 上移） |
 
 ## 每份记录必含的六段
 

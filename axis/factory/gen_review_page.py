@@ -33,11 +33,11 @@ while True:
 sys.path.insert(0, _root)
 sys.path.insert(0, HERE)
 
-from weapon_fetcher import render_effect          # noqa: E402
+from storage import dao                                                    # noqa: E402
+from storage import db_path, render_template as render_effect, repo_root   # noqa: E402
 
-AXIS_DIR = os.path.dirname(HERE)
-DB = os.path.join(AXIS_DIR, "data", "combat.db")
-DOCS = os.path.join(os.path.dirname(AXIS_DIR), "docs")
+DB = str(db_path())
+DOCS = str(repo_root() / "docs")
 
 # 元素配色：和 hekili 的 theme.py 同一套，免得看起来像两个产品
 ELEMENT_COLORS = {
@@ -316,10 +316,145 @@ render();
                  body, script)
 
 
+# ---------------------------------------------------------------- 声骸页
+
+def gen_echo(conn: sqlite3.Connection) -> str:
+    """
+    声骸页分两块：上面套装（2/5 件效果），下面声骸本体（技能 + 所属套装）。
+
+    为什么要分：套装是配队时先选的东西（"这套要不要凑 5 件"），
+    声骸是凑完套装再挑的具体成员。两个问题、两个视图。
+    """
+    set_rows = dao.list_echo_sets(conn)
+    echo_rows = dao.list_echoes(conn=conn)
+
+    sets = [{
+        "name": s.name_cn, "count": s.echo_count,
+        "e2": s.effect_2 or "", "e5": s.effect_5 or "",
+    } for s in set_rows]
+
+    echoes = []
+    for e in echo_rows:
+        tiers = e.skill_param_rows or 0
+        echoes.append({
+            "name": e.name_cn, "code": e.code, "category": e.category,
+            "intensity": e.intensity, "cost": e.cost, "sets": e.sets,
+            "rarity": e.rarity,
+            "skill1": dao.render_template(e.skill_desc, e.skill_params, 1) if tiers else "",
+            "skillN": dao.render_template(e.skill_desc, e.skill_params, tiers) if tiers > 1 else "",
+            "tiers": tiers,
+        })
+
+    body = """
+<h2 style="font-size:14px;font-weight:500;margin:0 0 10px">套装（<span id="nset"></span>）</h2>
+<div class="wrap" style="margin-bottom:26px"><table>
+<thead><tr><th style="width:130px">套装</th><th style="width:70px" class="num">声骸数</th>
+<th>2 件套</th><th>5 件套</th></tr></thead>
+<tbody id="tset"></tbody></table></div>
+
+<h2 style="font-size:14px;font-weight:500;margin:0 0 10px">声骸（<span id="necho"></span>）</h2>
+<div class="bar">
+  <input id="q" placeholder="搜索名称 / 套装 / 技能内容">
+  <select id="cost"><option value="">全部 cost</option>
+    <option value="4">4C</option><option value="3">3C</option>
+    <option value="1">1C</option><option value="0">cost 未知</option></select>
+  <select id="intensity"><option value="">全部强度</option></select>
+  <select id="set"><option value="">全部套装</option></select>
+  <span class="stat" id="stat"></span>
+</div>
+<div class="wrap"><table>
+<thead><tr>
+  <th data-k="name" style="width:150px">声骸</th>
+  <th data-k="cost" class="num" style="width:60px">cost</th>
+  <th data-k="intensity" style="width:80px">强度</th>
+  <th data-k="category" style="width:120px">类别</th>
+  <th style="width:140px">套装</th>
+  <th>声骸技能（首档）</th>
+</tr></thead><tbody id="tb"></tbody>
+</table></div>"""
+
+    script = f"""
+const SETS = {json.dumps(sets, ensure_ascii=False)};
+const DATA = {json.dumps(echoes, ensure_ascii=False)};
+let sortKey='cost', sortAsc=false;
+
+document.getElementById('nset').textContent = SETS.length;
+document.getElementById('necho').textContent = DATA.length;
+document.getElementById('tset').innerHTML = SETS.map(s=>`
+  <tr>
+    <td class="cn">${{s.name}}</td>
+    <td class="num">${{s.count}}</td>
+    <td class="fx">${{s.e2||'<span class="miss">缺</span>'}}</td>
+    <td class="fx">${{s.e5||'<span class="miss">缺</span>'}}</td>
+  </tr>`).join('');
+
+function fill(id,key){{
+  const s=document.getElementById(id);
+  [...new Set(DATA.map(d=>d[key]))].filter(v=>v!=null&&v!=='').sort()
+    .forEach(v=>{{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);}});
+}}
+function fillSets(){{
+  const s=document.getElementById('set');
+  [...new Set(DATA.flatMap(d=>d.sets))].filter(Boolean).sort()
+    .forEach(v=>{{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);}});
+}}
+function render(){{
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const cost=document.getElementById('cost').value;
+  const inten=document.getElementById('intensity').value;
+  const set=document.getElementById('set').value;
+  let rows=DATA.filter(d=>{{
+    if(cost!=='' && String(d.cost??0)!==cost) return false;
+    if(inten && d.intensity!==inten) return false;
+    if(set && !d.sets.includes(set)) return false;
+    if(q){{
+      const hay=[d.name,d.category,d.sets.join(' '),d.skill1].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }}
+    return true;
+  }});
+  rows.sort((a,b)=>{{
+    let x=a[sortKey], y=b[sortKey];
+    if(x==null) x=-1; if(y==null) y=-1;
+    if(typeof x==='string') return x.localeCompare(y,'zh')*(sortAsc?1:-1);
+    return (x-y)*(sortAsc?1:-1);
+  }});
+  document.getElementById('tb').innerHTML = rows.map(d=>`
+    <tr>
+      <td><span class="cn">${{d.name}}</span>
+          <div style="color:#94A3B8;font-size:11px">${{d.code||''}}</div></td>
+      <td class="num">${{d.cost==null?'<span class="miss">?</span>':d.cost+'C'}}</td>
+      <td>${{d.intensity||'<span class="miss">缺</span>'}}</td>
+      <td style="color:#64748B">${{d.category||'-'}}</td>
+      <td>${{d.sets.map(s=>`<span class="tag">${{s}}</span>`).join('')}}</td>
+      <td class="fx">${{d.skill1||'<span class="miss">无技能文本</span>'}}</td>
+    </tr>`).join('');
+  document.getElementById('stat').innerHTML =
+    `显示 <b>${{rows.length}}</b> / ${{DATA.length}} 个`;
+}}
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
+  const k=th.dataset.k; sortAsc=(k===sortKey)?!sortAsc:false; sortKey=k; render();
+}});
+['q','cost','intensity','set'].forEach(id=>
+  document.getElementById(id).addEventListener('input',render));
+fill('intensity','intensity'); fillSets();
+render();
+"""
+    n4 = sum(1 for e in echoes if e["cost"] == 4)
+    n3 = sum(1 for e in echoes if e["cost"] == 3)
+    n1 = sum(1 for e in echoes if e["cost"] == 1)
+    return _page("声骸与套装数据检查",
+                 f"共 {len(echoes)} 个声骸 · {len(sets)} 个套装 &nbsp;·&nbsp; "
+                 f"4C {n4} · 3C {n3} · 1C {n1} &nbsp;·&nbsp; "
+                 f"source: static.nanoka.cc / ww/3.8 / zh",
+                 body, script)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="生成角色/武器数据检查页")
     ap.add_argument("--weapon", action="store_true", help="只生成武器页")
     ap.add_argument("--char", action="store_true", help="只生成角色页")
+    ap.add_argument("--echo", action="store_true", help="只生成声骸页")
     args = ap.parse_args()
 
     if not os.path.exists(DB):
@@ -328,7 +463,7 @@ def main() -> None:
     os.makedirs(DOCS, exist_ok=True)
     conn = sqlite3.connect(DB)
 
-    want_both = not args.weapon and not args.char
+    want_both = not (args.weapon or args.char or args.echo)
     if want_both or args.weapon:
         html = gen_weapon(conn)
         path = os.path.join(DOCS, "weapon_table.html")
@@ -341,6 +476,12 @@ def main() -> None:
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
         print(f"角色页：{path}（{os.path.getsize(path) / 1024:.0f} KB）")
+    if want_both or args.echo:
+        html = gen_echo(conn)
+        path = os.path.join(DOCS, "echo_table.html")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+        print(f"声骸页：{path}（{os.path.getsize(path) / 1024:.0f} KB）")
 
     conn.close()
 

@@ -1,0 +1,126 @@
+{
+ "game_id": "6000114",
+ "name_cn": "荣耀狮像",
+ "name_en": "Lioness of Glory",
+ "code": "W85-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 2,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.T_IconMonsterHead_33022_UI",
+ "skill_desc": "使用声骸技能，召唤【荣光之戟】，对周围敌人造成{0}的热熔伤害，一定时间后再造成{1}的热熔伤害。\n在首位装配该声骸技能时，自身热熔伤害加成提升{2}，共鸣解放伤害加成提升{3}。\n技能冷却：{4}秒",
+ "skill_params": [
+  [
+   "45.60%",
+   "54.72%",
+   "63.84%",
+   "72.96%",
+   "82.08%"
+  ],
+  [
+   "106.40%",
+   "127.68%",
+   "148.96%",
+   "170.24%",
+   "191.52%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_33022_UI.T_MstSkil_33022_UI",
+ "damage": {
+  "28002801": {
+   "element": 2,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    4560,
+    5472,
+    6384,
+    7296,
+    8208
+   ],
+   "energy": 114,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 4560,
+   "weakness_lvl": 0
+  },
+  "28002802": {
+   "element": 2,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    10640,
+    12768,
+    14896,
+    17024,
+    19152
+   ],
+   "energy": 266,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 10640,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000140",
+ "sets": [
+  {
+   "id": 18,
+   "name": "奔狼燎原之焰",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireUltimateSkill.T_IconElementAttriFireUltimateSkill",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "施放共鸣解放时，队伍中角色热熔伤害提升{0}，自身共鸣解放伤害提升{1}，持续{2}秒。",
+     "params": [
+      "15%",
+      "20%",
+      "35"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

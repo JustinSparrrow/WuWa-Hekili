@@ -1,0 +1,139 @@
+{
+ "game_id": "390070074",
+ "name_cn": "游弋蝶",
+ "name_en": "Cruisewing",
+ "code": "H12-",
+ "category": "异变动物",
+ "intensity": "轻波级",
+ "intensity_code": 0,
+ "cost": 1,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_251_UI.T_IconMonsterGoods_251_UI",
+ "skill_desc": "使用声骸技能，召唤游弋蝶，为当前队伍角色回复{0}生命上限和额外{1}点的生命值，最多可治疗4次。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "1%",
+   "1.20%",
+   "1.40%",
+   "1.60%",
+   "1.80%"
+  ],
+  [
+   "80",
+   "80",
+   "80",
+   "80",
+   "80"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_255_UI.T_MstSkil_255_UI",
+ "damage": {
+  "20014501": {
+   "element": 0,
+   "related_property": "生命",
+   "type": 5,
+   "rate_lv": [
+    100,
+    120,
+    140,
+    160,
+    180
+   ],
+   "energy": 0,
+   "element_power": 0,
+   "hardness_lv": 0,
+   "tough_lv": 0,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000180",
+ "sets": [
+  {
+   "id": 5,
+   "name": "浮星祛暗",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriLight.T_IconElementAttriLight",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，衍射伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "隐世回光",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCure.T_IconElementAttriCure",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "治疗效果提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "自身为友方提供治疗时，全队共鸣者攻击提升15%，持续30秒",
+     "params": [
+      "15%",
+      "30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "轻云出月",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCloud.T_IconElementAttriCloud",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用延奏技能后，下一个登场的共鸣者攻击提升22.5%，持续15秒",
+     "params": [
+      "22.5%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "game_id": "6000120",
+ "name_cn": "蚀脊龙",
+ "name_en": "Corrosaurus",
+ "code": "H56-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32044_UI.T_IconMonsterHead_32044_UI",
+ "skill_desc": "使用声骸技能，召唤蚀脊龙，对敌人造成{0}的热熔伤害。\n在首位装配该声骸技能时，自身热熔伤害加成提升{1}，声骸技能伤害加成提升{2}。\n技能冷却：{3}秒",
+ "skill_params": [
+  [
+   "152.00%",
+   "182.40%",
+   "212.80%",
+   "243.20%",
+   "273.60%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "20.00%",
+   "20.00%",
+   "20.00%",
+   "20.00%",
+   "20.00%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_32044_UI.T_MstSkil_32044_UI",
+ "damage": {
+  "20009801": {
+   "element": 2,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    15200,
+    18240,
+    21280,
+    24320,
+    27360
+   ],
+   "energy": 380,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 15200,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000440",
+ "sets": [
+  {
+   "id": 18,
+   "name": "奔狼燎原之焰",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireUltimateSkill.T_IconElementAttriFireUltimateSkill",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "施放共鸣解放时，队伍中角色热熔伤害提升{0}，自身共鸣解放伤害提升{1}，持续{2}秒。",
+     "params": [
+      "15%",
+      "20%",
+      "35"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "name": "焚羽猎魔之影",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireA.T_IconElementAttriFireA",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 3,
+     "desc": "角色造成声骸技能伤害时，重击伤害的暴击提升{0}，持续{1}秒；造成重击伤害时，声骸技能伤害的暴击提升{2}，持续{3}秒。同时拥有两种效果时，自身热熔伤害提升{4}。",
+     "params": [
+      "20%",
+      "6",
+      "20%",
+      "6",
+      "16%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

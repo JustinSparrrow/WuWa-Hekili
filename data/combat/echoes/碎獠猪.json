@@ -1,0 +1,128 @@
+{
+ "game_id": "390070075",
+ "name_cn": "碎獠猪",
+ "name_en": "Sabyr Boar",
+ "code": "H08-",
+ "category": "异变动物",
+ "intensity": "轻波级",
+ "intensity_code": 0,
+ "cost": 1,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_261_UI.T_IconMonsterGoods_261_UI",
+ "skill_desc": "使用声骸技能，召唤碎獠猪，进行一段击飞效果卓越的上撩攻击，造成{0}物理伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "20.00%+40",
+   "23.00%+46",
+   "26.00%+52",
+   "29.00%+58",
+   "32.00%+64"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_265_UI.T_MstSkil_265_UI",
+ "damage": {
+  "20002501": {
+   "element": 0,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    0
+   ],
+   "energy": 180,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 7500,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000190",
+ "sets": [
+  {
+   "id": 1,
+   "name": "凝夜白霜",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriIce.T_IconElementAttriIce",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "冷凝伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用普攻或重击时，冷凝伤害提升10%，该效果可叠加三层，持续15秒",
+     "params": [
+      "30%",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "啸谷长风",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriWind.T_IconElementAttriWind",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "气动伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，气动伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "轻云出月",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCloud.T_IconElementAttriCloud",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用延奏技能后，下一个登场的共鸣者攻击提升22.5%，持续15秒",
+     "params": [
+      "22.5%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "game_id": "6000164",
+ "name_cn": "梦魇·巡徊猎手",
+ "name_en": "Nightmare: Aero Predator",
+ "code": "W27-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 0,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31066_UI.T_IconMonsterHead_31066_UI",
+ "skill_desc": "使用声骸技能，召唤巡徊猎手向前方投掷一把飞镖，飞镖在命中敌人的时候会进行一次弹射，最多弹射3次，每次命中造成{0}气动伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "18.00%",
+   "20.70%",
+   "23.40%",
+   "26.10%",
+   "28.80%"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_235_UI.T_MstSkil_235_UI",
+ "damage": {
+  "20001601": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1800,
+    2070,
+    2340,
+    2610,
+    2880
+   ],
+   "energy": 45,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1800,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000660",
+ "sets": [
+  {
+   "id": 20,
+   "name": "荣斗铸锋之冠",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriShield.T_IconElementAttriShield",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 3,
+     "desc": "角色获得护盾时，自身攻击提升{0}，暴击伤害提升{1}，该效果可叠加{2}层，持续{3}秒，每{4}秒可触发一次。",
+     "params": [
+      "6%",
+      "4%",
+      "5",
+      "4",
+      "0.5"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "game_id": "6000217",
+ "name_cn": "万囮牢·朽躯",
+ "name_en": "Myriad Snare: Rustfire Chassis",
+ "code": "R71-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 2,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34030_UI.T_IconMonsterHead_34030_UI",
+ "skill_desc": "使用声骸技能，召唤万囮牢·朽躯，首次对敌人造成{0}生命上限的热熔伤害，期间多次碾压路径上的敌人，至多{5}次，每次造成{1}生命上限的热熔伤害。\n在首位装配该声骸技能时，自身热熔伤害加成提升{2}，重击伤害加成提升{3}。\n技能冷却：{4}秒",
+ "skill_params": [
+  [
+   "5.67%",
+   "6.80%",
+   "7.93%",
+   "9.07%",
+   "10.20%"
+  ],
+  [
+   "0.20%",
+   "0.24%",
+   "0.29%",
+   "0.33%",
+   "0.37%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ],
+  [
+   "19",
+   "19",
+   "19",
+   "19",
+   "19"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_34030_UI.T_MstSkil_34030_UI",
+ "damage": {
+  "28004201": {
+   "element": 2,
+   "related_property": "生命",
+   "type": 5,
+   "rate_lv": [
+    567,
+    680,
+    793,
+    907,
+    1020
+   ],
+   "energy": 380,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 567,
+   "weakness_lvl": 0
+  },
+  "28004202": {
+   "element": 2,
+   "related_property": "生命",
+   "type": 5,
+   "rate_lv": [
+    20,
+    24,
+    29,
+    33,
+    37
+   ],
+   "energy": 0,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 20,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000300",
+ "sets": [
+  {
+   "id": 34,
+   "name": "清邪荡煞之心",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriQingxiao.T_IconElementAttriQingxiao",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "气动伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【集谐·偏移】时，自身暴击伤害提升{0}，气动伤害提升{1}，持续{2}秒。",
+     "params": [
+      "20%",
+      "30%",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "name": "冥途夜行之灯",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriJingran.T_IconElementAttriJingran",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "生命提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色获得护盾时，自身暴击提升{0}，该效果可叠加{1}层，持续{2}秒，每{3}秒可触发一次。叠至满层时，自身造成的热熔伤害提升{4}。",
+     "params": [
+      "5%",
+      "4",
+      "5",
+      "0.5",
+      "15%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

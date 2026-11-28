@@ -1,0 +1,135 @@
+{
+ "game_id": "6000060",
+ "name_cn": "无归的谬误",
+ "name_en": "Fallacy of No Return",
+ "code": "X78-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 2,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.T_IconMonsterHead_350_UI",
+ "skill_desc": "使用声骸技能，召唤无归的谬误一部分的权能，对周围的敌人造成1次基于自身生命上限{0}的衍射伤害，使自身共鸣效率提升10%，全队角色攻击提升10%，持续20秒。\n长按声骸技能，可在震击结束后，消耗耐力持续进行攻击，每次造成基于生命上限{1}的衍射伤害；结束长按时，触发最后一击，造成基于生命上限{2}的衍射伤害。\n技能冷却：{3}秒",
+ "skill_params": [
+  [
+   "9.91%",
+   "11.40%",
+   "12.88%",
+   "14.37%",
+   "15.86%"
+  ],
+  [
+   "0.99%",
+   "1.14%",
+   "1.29%",
+   "1.44%",
+   "1.58%"
+  ],
+  [
+   "12.39%",
+   "14.25%",
+   "16.11%",
+   "17.97%",
+   "19.82%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_350_UI.T_MstSkil_350_UI",
+ "damage": {
+  "280013010": {
+   "element": 5,
+   "related_property": "生命",
+   "type": 5,
+   "rate_lv": [
+    991,
+    1139,
+    1288,
+    1436,
+    1585
+   ],
+   "energy": 304,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 12160,
+   "weakness_lvl": 0
+  },
+  "280013020": {
+   "element": 5,
+   "related_property": "生命",
+   "type": 5,
+   "rate_lv": [
+    99,
+    113,
+    128,
+    143,
+    158
+   ],
+   "energy": 30,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1216,
+   "weakness_lvl": 0
+  },
+  "280013030": {
+   "element": 5,
+   "related_property": "生命",
+   "type": 5,
+   "rate_lv": [
+    1239,
+    1424,
+    1610,
+    1796,
+    1982
+   ],
+   "energy": 380,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 15200,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "330000070",
+ "sets": [
+  {
+   "id": 7,
+   "name": "隐世回光",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCure.T_IconElementAttriCure",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "治疗效果提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "自身为友方提供治疗时，全队共鸣者攻击提升15%，持续30秒",
+     "params": [
+      "15%",
+      "30"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

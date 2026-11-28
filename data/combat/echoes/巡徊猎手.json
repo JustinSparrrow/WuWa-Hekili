@@ -1,0 +1,109 @@
+{
+ "game_id": "390070071",
+ "name_cn": "巡徊猎手",
+ "name_en": "Aero Predator",
+ "code": "W27-",
+ "category": "残象-失序种",
+ "intensity": "轻波级",
+ "intensity_code": 0,
+ "cost": 1,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_231_UI.T_IconMonsterGoods_231_UI",
+ "skill_desc": "使用声骸技能，召唤巡徊猎手向前方投掷一把飞镖，飞镖在命中敌人的时候会进行一次弹射，最多弹射3次，每次命中造成{0}气动伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "18.00%",
+   "20.70%",
+   "23.40%",
+   "26.10%",
+   "28.80%"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_235_UI.T_MstSkil_235_UI",
+ "damage": {
+  "20001601": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1800,
+    2070,
+    2340,
+    2610,
+    2880
+   ],
+   "energy": 45,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1800,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000050",
+ "sets": [
+  {
+   "id": 3,
+   "name": "彻空冥雷",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriThunder.T_IconElementAttriThunder",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "导电伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用重击或共鸣技能时，各获得一层导电伤害提升15%的效果，该效果可叠加两层，每层各持续15秒",
+     "params": [
+      "15%",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "啸谷长风",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriWind.T_IconElementAttriWind",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "气动伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，气动伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

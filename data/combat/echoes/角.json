@@ -1,0 +1,196 @@
+{
+ "game_id": "6000059",
+ "name_cn": "角",
+ "name_en": "Jué",
+ "code": "Z01-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 3,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.T_IconMonsterHead_327_UI",
+ "skill_desc": "使用声骸技能，召唤「角」腾跃而起，对目标造成{0}的衍射伤害并降下光雷，光雷对周围目标造成最多五段，每段{1}的衍射伤害。随后「角」向下盘旋攻击周围敌人，连续两次造成{2}的衍射伤害。\n施放声骸技能时，获得「光阴之祝」，持续{3}秒。\n「光阴之祝」持续期间：\n·自身的共鸣技能伤害加成提升{4}；\n·自身的共鸣技能命中目标后，目标每秒受到1次{5}衍射伤害，此次伤害为角色的共鸣技能伤害，持续{6}秒。\n技能冷却：{7}秒",
+ "skill_params": [
+  [
+   "30.40%",
+   "34.96%",
+   "39.52%",
+   "44.08%",
+   "48.64%"
+  ],
+  [
+   "12.16%",
+   "13.98%",
+   "15.81%",
+   "17.63%",
+   "19.46%"
+  ],
+  [
+   "30.40%",
+   "34.96%",
+   "39.52%",
+   "44.08%",
+   "48.64%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "16.00%",
+   "16.00%",
+   "16.00%",
+   "16.00%",
+   "16.00%"
+  ],
+  [
+   "10.00%",
+   "11.50%",
+   "13.00%",
+   "14.50%",
+   "16.00%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_328_UI.T_MstSkil_328_UI",
+ "damage": {
+  "28001201": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 4,
+   "rate_lv": [
+    4000,
+    4600,
+    5200,
+    5800,
+    6400
+   ],
+   "energy": 0,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 4000,
+   "weakness_lvl": 0
+  },
+  "28001202": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 4,
+   "rate_lv": [
+    1000,
+    1150,
+    1300,
+    1450,
+    1600
+   ],
+   "energy": 0,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 800,
+   "weakness_lvl": 0
+  },
+  "280012002": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    3040,
+    3496,
+    3952,
+    4408,
+    4864
+   ],
+   "energy": 76,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 3040,
+   "weakness_lvl": 0
+  },
+  "280012003": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1216,
+    1398,
+    1580,
+    1763,
+    1945
+   ],
+   "energy": 30,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1216,
+   "weakness_lvl": 0
+  },
+  "280012004": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    3040,
+    3496,
+    3952,
+    4408,
+    4864
+   ],
+   "energy": 76,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 3040,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000090",
+ "sets": [
+  {
+   "id": 5,
+   "name": "浮星祛暗",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriLight.T_IconElementAttriLight",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，衍射伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

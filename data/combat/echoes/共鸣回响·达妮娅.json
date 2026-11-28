@@ -1,0 +1,110 @@
+{
+ "game_id": "6000200",
+ "name_cn": "共鸣回响·达妮娅",
+ "name_en": "Reminiscence: Denia",
+ "code": "Z05-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 3,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34028_1_UI.T_IconMonsterHead_34028_1_UI",
+ "skill_desc": "使用声骸技能，召唤【骗术师】，对敌人造成{0}的热熔伤害。\n在此后{1}秒内，若自身施放延奏技能，使下一个变奏技能登场的角色热熔伤害加成提升{2}，持续{3}秒。\n技能冷却：{4}秒",
+ "skill_params": [
+  [
+   "152.00%",
+   "182.40%",
+   "212.80%",
+   "243.20%",
+   "273.60%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_34028_UI.T_MstSkil_34028_UI",
+ "damage": {
+  "28004001": {
+   "element": 2,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    15200,
+    18240,
+    21280,
+    24320,
+    27360
+   ],
+   "energy": 380,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 15200,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000281",
+ "sets": [
+  {
+   "id": 28,
+   "name": "斑驳粉饰之沫",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireA2.T_IconElementAttriFireA2",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【聚爆效应】时，自身获得下述效果：热熔伤害提升{0}，持续{1}秒。持续期间内施放延奏技能后，下一个变奏技能登场的角色热熔伤害提升{2}，持续{3}秒。",
+     "params": [
+      "10%",
+      "15",
+      "25%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

@@ -1,0 +1,278 @@
+-- 鸣潮战斗数据库 · 表结构
+--
+-- 这个文件是 DDL 的唯一真相。建库脚本读它，将来的迁移脚本也读它。
+-- 改表结构只改这里，不要在 Python 里再写一份。
+--
+-- 分域约定（重要）：
+--   配表域   只读，从解包更新，丢了能重抓 → 按 dataset_id 清空重建
+--   用户域   可编辑，重抓配表绝不动它     → 只 CREATE IF NOT EXISTS
+--   跨域     两边都要用
+--
+-- 凡是能重抓的，都挂 dataset_id 外键并 ON DELETE CASCADE；
+-- 凡是用户自己产生的（observed_value / user_echo），一律用文本业务键，不挂级联。
+
+-- ============================================================ 字典
+
+CREATE TABLE IF NOT EXISTS element (
+  id      INTEGER PRIMARY KEY,
+  name_cn TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS weapon_type (
+  id      INTEGER PRIMARY KEY,
+  name_cn TEXT NOT NULL UNIQUE
+);
+
+-- ============================================================ 跨域
+
+CREATE TABLE IF NOT EXISTS dataset (
+  id         INTEGER PRIMARY KEY,
+  source     TEXT NOT NULL,
+  version    TEXT NOT NULL,
+  lang       TEXT NOT NULL DEFAULT 'zh',
+  fetched_at TEXT NOT NULL,
+  UNIQUE(source, version, lang)
+);
+
+-- 唯一不参与重建的表：用文本业务键，重建多少次都不会断链。
+-- 存自增 id 会在重建时 id 重排 → 你测的数据指向别的技能，
+-- 而且 ON DELETE CASCADE 会在清表时把它一起删掉。
+CREATE TABLE IF NOT EXISTS observed_value (
+  id            INTEGER PRIMARY KEY,
+  character_key TEXT NOT NULL,
+  subject_kind  TEXT NOT NULL CHECK (subject_kind IN ('character','skill','param')),
+  subject_key   TEXT,
+  field         TEXT NOT NULL,
+  value         REAL,
+  value_text    TEXT,
+  source        TEXT NOT NULL CHECK (source IN ('measured','manual','community')),
+  note          TEXT,
+  created_at    TEXT NOT NULL,
+  UNIQUE(character_key, subject_kind, subject_key, field)
+);
+
+-- ============================================================ 角色
+
+CREATE TABLE IF NOT EXISTS character (
+  id         INTEGER PRIMARY KEY,
+  dataset_id INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  game_id    TEXT NOT NULL,
+  name_cn    TEXT NOT NULL,
+  name_en    TEXT,
+  code       TEXT,
+  nick_name  TEXT,
+  rarity     INTEGER,
+  element_id INTEGER REFERENCES element(id),
+  weapon_id  INTEGER REFERENCES weapon_type(id),
+  hp_90      REAL,
+  atk_90     REAL,
+  def_90     REAL,
+  UNIQUE(dataset_id, game_id)
+);
+
+CREATE TABLE IF NOT EXISTS character_tag (
+  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
+  tag          TEXT NOT NULL,
+  PRIMARY KEY (character_id, tag)
+);
+
+CREATE TABLE IF NOT EXISTS character_trait (
+  id           INTEGER PRIMARY KEY,
+  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
+  name         TEXT NOT NULL,
+  value_text   TEXT
+);
+
+-- ============================================================ 技能
+
+CREATE TABLE IF NOT EXISTS skill (
+  id           INTEGER PRIMARY KEY,
+  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
+  node         TEXT,
+  slot         TEXT NOT NULL CHECK (slot IN
+                 ('basic','heavy','skill','ult','intro','outro','forte','passive','tune_break')),
+  type_cn      TEXT,
+  name         TEXT,
+  desc         TEXT,
+  UNIQUE(character_id, node)
+);
+
+-- 只存满级（Lv10）值。等级曲线留在 _raw，需要时重抽。
+CREATE TABLE IF NOT EXISTS skill_param (
+  id         INTEGER PRIMARY KEY,
+  skill_id   INTEGER NOT NULL REFERENCES skill(id) ON DELETE CASCADE,
+  ord        INTEGER NOT NULL,
+  label      TEXT NOT NULL,
+  kind       TEXT NOT NULL CHECK (kind IN
+               ('dmg','concert','cd','energy','sta','duration','other')),
+  hits       INTEGER DEFAULT 1,
+  raw        TEXT,
+  value      REAL,
+  total      REAL,
+  parts_json TEXT,
+  UNIQUE(skill_id, ord)
+);
+
+-- 共鸣链：6 条/角色，desc 里用 {0}{1} 占位，params 是值数组
+CREATE TABLE IF NOT EXISTS chain (
+  id           INTEGER PRIMARY KEY,
+  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
+  level        INTEGER NOT NULL,
+  name         TEXT,
+  desc         TEXT,
+  params_json  TEXT,
+  UNIQUE(character_id, level)
+);
+
+-- ============================================================ 武器
+
+-- 一把一行，只存 90 级终态。
+-- 特效只留原文 + 参数，不做结构化：一条特效里塞了条件、触发方式、状态名、
+-- 叠层规则，硬解析必错，错了还看不出来（数值长得都很合理）。
+CREATE TABLE IF NOT EXISTS weapon (
+  id             INTEGER PRIMARY KEY,
+  dataset_id     INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  game_id        TEXT NOT NULL,
+  name_cn        TEXT NOT NULL,
+  name_en        TEXT,
+  rarity         INTEGER,
+  weapon_type_id INTEGER REFERENCES weapon_type(id),
+  icon           TEXT,
+  desc           TEXT,
+  effect_name    TEXT,
+  effect_text    TEXT,
+  max_atk        REAL,
+  sub_stat       TEXT,
+  sub_value_max  REAL,
+  sub_is_percent INTEGER,
+  is_cosmetic    INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(dataset_id, game_id)
+);
+
+-- 精炼参数：{0}{1}... 每个占位符 × 五档
+CREATE TABLE IF NOT EXISTS weapon_refine (
+  id         INTEGER PRIMARY KEY,
+  weapon_id  INTEGER NOT NULL REFERENCES weapon(id) ON DELETE CASCADE,
+  refine     INTEGER NOT NULL,
+  slot       INTEGER NOT NULL,
+  value_text TEXT,
+  value      REAL,
+  UNIQUE(weapon_id, refine, slot)
+);
+
+-- ============================================================ 声骸
+
+-- 声骸强度 -> cost。配表里没有 cost，只有"轻波级/巨浪级"这种名称，
+-- 换算关系是游戏规则不是数据，所以单独一张表，方便人工改而不用动代码。
+CREATE TABLE IF NOT EXISTS echo_intensity (
+  name TEXT PRIMARY KEY,
+  cost INTEGER,
+  note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS echo (
+  id                INTEGER PRIMARY KEY,
+  dataset_id        INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  game_id           TEXT NOT NULL,
+  name_cn           TEXT NOT NULL,
+  code              TEXT,
+  category          TEXT,          -- 残象-自然种 / 异变动物
+  intensity         TEXT,          -- 轻波级 / 巨浪级（部分声骸该字段为空）
+  intensity_code    INTEGER,
+  cost              INTEGER,       -- 从 echo_intensity 回填，推不出就留 NULL
+  place             TEXT,          -- 瑝珑 / 黎那汐塔
+  icon              TEXT,
+  skill_desc        TEXT,          -- 声骸技能原文（{0}{1} 占位）
+  skill_params_json TEXT,          -- 五档参数
+  damage_json       TEXT,          -- 技能伤害结构（倍率/元素/韧性）
+  rarity_json       TEXT,          -- 可出的星级 [2,3,4,5]
+  monster_info      TEXT,
+  UNIQUE(dataset_id, game_id)
+);
+
+-- 套装名与图标。group id 是游戏内的套装编号。
+CREATE TABLE IF NOT EXISTS echo_set (
+  id         INTEGER PRIMARY KEY,
+  dataset_id INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  game_id    TEXT NOT NULL,
+  name_cn    TEXT NOT NULL,
+  icon       TEXT,
+  color      TEXT,
+  UNIQUE(dataset_id, game_id)
+);
+
+-- 套装效果。
+-- desc 是原文（已填好数值，不是模板），params 是拆出来的数字，两者都留。
+--
+-- **件数不只有 2 和 5。** 3.x 新增了一套体系：失序彼岸之梦、荣斗铸锋之冠、
+-- 息界同调之律、焚羽猎魔之影、命理崩毁之弦 都是 3 件套，碎梦亡鬼之魇是 1 件套。
+-- 所以这里不写死 CHECK，只要求件数是正数。
+CREATE TABLE IF NOT EXISTS echo_set_effect (
+  id          INTEGER PRIMARY KEY,
+  set_id      INTEGER NOT NULL REFERENCES echo_set(id) ON DELETE CASCADE,
+  pieces      INTEGER NOT NULL CHECK (pieces > 0),
+  desc        TEXT,
+  params_json TEXT,
+  UNIQUE(set_id, pieces)
+);
+
+-- 一个声骸可以同时属于多个套装（group 是个列表）
+CREATE TABLE IF NOT EXISTS echo_set_member (
+  echo_id INTEGER NOT NULL REFERENCES echo(id) ON DELETE CASCADE,
+  set_id  INTEGER NOT NULL REFERENCES echo_set(id) ON DELETE CASCADE,
+  PRIMARY KEY (echo_id, set_id)
+);
+
+-- 主词条池：按 cost 分档，同一件数下每个位置能出的主属性不同
+CREATE TABLE IF NOT EXISTS echo_main_stat (
+  id          INTEGER PRIMARY KEY,
+  cost        INTEGER NOT NULL,
+  name        TEXT NOT NULL,
+  values_json TEXT,
+  UNIQUE(cost, name)
+);
+
+-- 副词条池：所有声骸共享一张表，档位数值固定
+CREATE TABLE IF NOT EXISTS echo_substat (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT NOT NULL UNIQUE,
+  tiers_json TEXT
+);
+
+-- ============================================================ 用户域（玩家自己的声骸）
+
+-- 用文本业务键（character_key + 位置），不挂 echo_id 的外键级联：
+-- 重抓配表时 id 会重排，挂级联会把玩家的配装一起删掉。
+CREATE TABLE IF NOT EXISTS user_echo (
+  id             INTEGER PRIMARY KEY,
+  character_key  TEXT,            -- 装在哪个角色身上（中文名）
+  slot           INTEGER,         -- 1-5 号位
+  echo_game_id   TEXT,            -- 指向 echo.game_id，用文本而非自增 id
+  cost           INTEGER,
+  rarity         INTEGER,
+  level          INTEGER,
+  main_stat      TEXT,
+  main_value     REAL,
+  sub_stats_json TEXT,            -- [{"name":"暴击","value":6.3}, ...]
+  source         TEXT NOT NULL DEFAULT 'manual'
+                   CHECK (source IN ('api','manual')),
+  captured_at    TEXT,
+  UNIQUE(character_key, slot)
+);
+
+-- ============================================================ 索引
+
+CREATE INDEX IF NOT EXISTS idx_skill_char_slot  ON skill(character_id, slot);
+CREATE INDEX IF NOT EXISTS idx_param_skill_kind ON skill_param(skill_id, kind);
+CREATE INDEX IF NOT EXISTS idx_param_label      ON skill_param(label);
+CREATE INDEX IF NOT EXISTS idx_char_name        ON character(name_cn);
+CREATE INDEX IF NOT EXISTS idx_char_code        ON character(code);
+CREATE INDEX IF NOT EXISTS idx_obs_subject      ON observed_value(character_key, subject_kind, field);
+CREATE INDEX IF NOT EXISTS idx_weapon_name      ON weapon(name_cn);
+CREATE INDEX IF NOT EXISTS idx_weapon_type      ON weapon(weapon_type_id);
+CREATE INDEX IF NOT EXISTS idx_weapon_rarity    ON weapon(rarity);
+CREATE INDEX IF NOT EXISTS idx_wref_stat        ON weapon_refine(weapon_id, refine);
+CREATE INDEX IF NOT EXISTS idx_echo_name        ON echo(name_cn);
+CREATE INDEX IF NOT EXISTS idx_echo_cost        ON echo(cost);
+CREATE INDEX IF NOT EXISTS idx_echo_intensity   ON echo(intensity);
+CREATE INDEX IF NOT EXISTS idx_set_name         ON echo_set(name_cn);

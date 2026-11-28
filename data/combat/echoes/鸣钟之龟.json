@@ -1,0 +1,138 @@
+{
+ "game_id": "390080005",
+ "name_cn": "鸣钟之龟",
+ "name_en": "Bell-Borne Geochelone",
+ "code": "H91-",
+ "category": "异变动物",
+ "intensity": "海啸级",
+ "intensity_code": 3,
+ "cost": 4,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_992_UI.T_IconMonsterGoods_992_UI",
+ "skill_desc": "使用声骸技能，发动鸣钟之龟的加护，对附近敌人造成基于自身防御力{0}的冷凝伤害，并获得鸣钟之盾，持续{1}秒。\n鸣钟之盾能为队伍中登场角色提供{2}的减伤和{3}的伤害提升，受到{4}次攻击后消失。\n技能冷却：{5}秒",
+ "skill_params": [
+  [
+   "91.20%",
+   "104.88%",
+   "118.56%",
+   "132.24%",
+   "145.92%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "50.00%",
+   "50.00%",
+   "50.00%",
+   "50.00%",
+   "50.00%"
+  ],
+  [
+   "10.00%",
+   "10.00%",
+   "10.00%",
+   "10.00%",
+   "10.00%"
+  ],
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_992_UI.T_MstSkil_992_UI",
+ "damage": {
+  "28000301": {
+   "element": 1,
+   "related_property": "防御",
+   "type": 5,
+   "rate_lv": [
+    9120,
+    10488,
+    11856,
+    13224,
+    14592
+   ],
+   "energy": 455,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 15200,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000020",
+ "sets": [
+  {
+   "id": 7,
+   "name": "隐世回光",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCure.T_IconElementAttriCure",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "治疗效果提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "自身为友方提供治疗时，全队共鸣者攻击提升15%，持续30秒",
+     "params": [
+      "15%",
+      "30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "轻云出月",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCloud.T_IconElementAttriCloud",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用延奏技能后，下一个登场的共鸣者攻击提升22.5%，持续15秒",
+     "params": [
+      "22.5%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:43"
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "game_id": "6000181",
+ "name_cn": "莳植机麋",
+ "name_en": "Flora Reindeer",
+ "code": "R59-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32051_UI.T_IconMonsterHead_32051_UI",
+ "skill_desc": "使用声骸技能，召唤莳植机麋，对大范围内的敌人造成{0}的气动伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "107.00%",
+   "128.40%",
+   "149.80%",
+   "171.20%",
+   "192.60%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_32051_UI.T_MstSkil_32051_UI",
+ "damage": {
+  "20011801": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    10700,
+    12840,
+    14980,
+    17120,
+    19260
+   ],
+   "energy": 267,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 10700,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000510",
+ "sets": [
+  {
+   "id": 26,
+   "name": "流金溯真之式",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriAttackWeakness.T_IconElementAttriAttackWeakness",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色造成普攻伤害时，自身衍射伤害提升{0}，该效果可叠加{1}层，持续{2}秒。叠至{1}层时，施放共鸣解放时，普攻伤害加成提升{3}。",
+     "params": [
+      "10%",
+      "3",
+      "5",
+      "40%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "name": "剪心辑梦之影",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriSupport1.T_IconElementAttriSupport1",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "攻击提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【震谐·偏移】或【集谐·偏移】时，队伍中角色谐度破坏增幅提升{0}点，持续{1}秒，同名效果之间不可叠加。",
+     "params": [
+      "20",
+      "30"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

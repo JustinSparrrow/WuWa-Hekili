@@ -1,0 +1,113 @@
+{
+ "game_id": "6000193",
+ "name_cn": "冠顶械隼",
+ "name_en": "Kronablight",
+ "code": "R67-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32059_UI.T_IconMonsterHead_32059_UI",
+ "skill_desc": "使用声骸技能，幻形为冠顶械隼，飞向高空并跃下对敌人造成{0}的导电伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "149.00%",
+   "178.80%",
+   "208.60%",
+   "238.40%",
+   "268.20%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_32059_UI.T_MstSkil_32059_UI",
+ "damage": {
+  "20012902": {
+   "element": 3,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    14900,
+    17880,
+    20860,
+    23840,
+    26820
+   ],
+   "energy": 372,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 14900,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000590",
+ "sets": [
+  {
+   "id": 27,
+   "name": "长路启航之星",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireA1.T_IconElementAttriFireA1",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升{0}，热熔伤害提升{1}，持续{2}秒。",
+     "params": [
+      "20%",
+      "20%",
+      "8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "name": "斑驳粉饰之沫",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireA2.T_IconElementAttriFireA2",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【聚爆效应】时，自身获得下述效果：热熔伤害提升{0}，持续{1}秒。持续期间内施放延奏技能后，下一个变奏技能登场的角色热熔伤害提升{2}，持续{3}秒。",
+     "params": [
+      "10%",
+      "15",
+      "25%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

@@ -1,0 +1,135 @@
+{
+ "game_id": "6000199",
+ "name_cn": "共鸣回响·鸣式·虚造神型",
+ "name_en": "Reminiscence: Threnodian - Voidborne Construct",
+ "code": "Z06-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 3,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34027_UI.T_IconMonsterHead_34027_UI",
+ "skill_desc": "使用声骸技能，召唤阿列夫一造物，对敌人造成五段{0}和一段{1}的冷凝伤害。\n在首位装配该声骸技能时，自身冷凝伤害加成提升{2}，共鸣解放伤害加成提升{3}。\n技能冷却：{4}秒",
+ "skill_params": [
+  [
+   "12.16%",
+   "14.59%",
+   "17.02%",
+   "19.45%",
+   "21.88%"
+  ],
+  [
+   "91.20%",
+   "109.44%",
+   "127.68%",
+   "145.92%",
+   "164.16%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_34027_UI.T_MstSkil_34027_UI",
+ "damage": {
+  "28003901": {
+   "element": 1,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1216,
+    1459,
+    1702,
+    1945,
+    2188
+   ],
+   "energy": 12,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1216,
+   "weakness_lvl": 0
+  },
+  "28003902": {
+   "element": 1,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    9120,
+    10944,
+    12768,
+    14592,
+    16416
+   ],
+   "energy": 136,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 9120,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000271",
+ "sets": [
+  {
+   "id": 30,
+   "name": "雪落无声之愿",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriIceA1.T_IconElementAttriIceA1",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "冷凝伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【霜渐效应】时，冷凝伤害提升{0}，持续{1}秒。自身获得【落雪】效果，持续{11}秒，该效果每{2}秒可触发1次。拥有【落雪】效果时：\n·角色造成共鸣解放伤害时，将清除【落雪】效果，使自身暴击提升{4}，持续{5}秒。该效果持续期间角色造成共鸣解放伤害时，将延长{8}秒的持续时间，每{9}秒可触发1次，每次清除【落雪】后该效果至多触发{10}次。\n·角色施放延奏技能时，将清除【落雪】效果，使下一个变奏技能登场的角色冷凝伤害提升{6}，持续{7}秒。\n每次清除【落雪】效果时，上述效果仅能同时触发一个。",
+     "params": [
+      "10%",
+      "15",
+      "25",
+      "1",
+      "25%",
+      "6",
+      "25%",
+      "15",
+      "4",
+      "0.5",
+      "6",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

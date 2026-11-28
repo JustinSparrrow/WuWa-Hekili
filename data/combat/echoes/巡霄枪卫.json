@@ -1,0 +1,113 @@
+{
+ "game_id": "6000220",
+ "name_cn": "巡霄枪卫",
+ "name_en": "Skywatch Lancer",
+ "code": "R72-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32069_UI.T_IconMonsterHead_32069_UI",
+ "skill_desc": "使用声骸技能，召唤巡霄枪卫，攻击敌人造成六段{0}的气动伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "17.83%",
+   "21.39%",
+   "24.96%",
+   "28.52%",
+   "32.09%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_32069_UI.T_MstSkil_32069_UI",
+ "damage": {
+  "20015101": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1783,
+    2139,
+    2496,
+    2852,
+    3209
+   ],
+   "energy": 44,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1783,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000690",
+ "sets": [
+  {
+   "id": 37,
+   "name": "镜影流电之瞬",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriThunderError.T_IconElementAttriThunderError",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "导电伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【电磁效应】时，自身获得下述效果：导电伤害提升{0}，持续{1}秒。持续期间内施放延奏技能后，下一个变奏技能登场的角色导电伤害提升{2}，持续{3}秒。",
+     "params": [
+      "10%",
+      "15",
+      "25%",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "name": "茜染怀想之花",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCureA.T_IconElementAttriCureA",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "治疗效果提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "为队伍中角色提供治疗时，队伍中角色攻击提升{0}，持续{1}秒，同名效果之间不可叠加。上述效果持续期间，若角色获得同奏、响应同奏，攻击额外提升{2}。",
+     "params": [
+      "10%",
+      "30",
+      "15%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

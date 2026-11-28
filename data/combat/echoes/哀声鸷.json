@@ -1,0 +1,131 @@
+{
+ "game_id": "6000045",
+ "name_cn": "哀声鸷",
+ "name_en": "Mourning Aix",
+ "code": "H73-",
+ "category": "残象-失序种",
+ "intensity": "怒涛级",
+ "intensity_code": 2,
+ "cost": 4,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_997_UI.T_IconMonsterGoods_997_UI",
+ "skill_desc": "使用声骸技能，幻形为哀声鸷发动二连爪击，分别造成{0}、{1}衍射伤害。\n幻形后，自身衍射伤害加成提升{2}，共鸣解放伤害加成提升{3}，持续{4}秒。\n技能冷却：{5}秒",
+ "skill_params": [
+  [
+   "98.40%",
+   "113.16%",
+   "127.92%",
+   "142.68%",
+   "157.44%"
+  ],
+  [
+   "147.60%",
+   "169.74%",
+   "191.88%",
+   "214.02%",
+   "236.16%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_997_UI.T_MstSkil_997_UI",
+ "damage": {
+  "28000800": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    9840,
+    11316,
+    12792,
+    14268,
+    15744
+   ],
+   "energy": 246,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 9840,
+   "weakness_lvl": 0
+  },
+  "28000801": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    14760,
+    16974,
+    19188,
+    21402,
+    23616
+   ],
+   "energy": 369,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 14760,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "330000060",
+ "sets": [
+  {
+   "id": 5,
+   "name": "浮星祛暗",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriLight.T_IconElementAttriLight",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，衍射伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

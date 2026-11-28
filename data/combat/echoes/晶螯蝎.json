@@ -1,0 +1,108 @@
+{
+ "game_id": "6000041",
+ "name_cn": "晶螯蝎",
+ "name_en": "Diamondclaw",
+ "code": "H11-",
+ "category": "异变动物",
+ "intensity": "轻波级",
+ "intensity_code": 0,
+ "cost": 1,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_987_UI.T_IconMonsterGoods_987_UI",
+ "skill_desc": "使用声骸技能，幻形为晶螯蝎进入防御状态，解除防御时可进行反击，造成{0}物理伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "30.00%+60",
+   "34.50%+69",
+   "39.00%+78",
+   "43.50%+87",
+   "48.00%+96"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_987_UI.T_MstSkil_987_UI",
+ "damage": {
+  "20004301": {
+   "element": 0,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    0
+   ],
+   "energy": 260,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 11000,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000260",
+ "sets": [
+  {
+   "id": 8,
+   "name": "轻云出月",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCloud.T_IconElementAttriCloud",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用延奏技能后，下一个登场的共鸣者攻击提升22.5%，持续15秒",
+     "params": [
+      "22.5%",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "不绝余音",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriAttack.T_IconElementAttriAttack",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "攻击提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "在场时，自身攻击每1.5秒提升5%，该效果最多叠加四层。延奏技能伤害提升60%",
+     "params": [
+      "1.5",
+      "5%",
+      "20%",
+      "60%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

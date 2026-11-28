@@ -1,0 +1,122 @@
+{
+ "game_id": "6000188",
+ "name_cn": "风鳞蜃甲",
+ "name_en": "Windlash Coleoid",
+ "code": "W74-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32058_UI.T_IconMonsterHead_32058_UI",
+ "skill_desc": "使用声骸技能，幻形为风鳞蜃甲，使出一记强力下踢对敌人造成{0}的气动伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "149.00%",
+   "178.80%",
+   "208.60%",
+   "238.40%",
+   "268.20%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_32058_UI.T_MstSkil_32058_UI",
+ "damage": {
+  "20012501": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    14900,
+    17880,
+    20860,
+    23840,
+    26820
+   ],
+   "energy": 372,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 14900,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000580",
+ "sets": [
+  {
+   "id": 26,
+   "name": "流金溯真之式",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriAttackWeakness.T_IconElementAttriAttackWeakness",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色造成普攻伤害时，自身衍射伤害提升{0}，该效果可叠加{1}层，持续{2}秒。叠至{1}层时，施放共鸣解放时，普攻伤害加成提升{3}。",
+     "params": [
+      "10%",
+      "3",
+      "5",
+      "40%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "name": "雪落无声之愿",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriIceA1.T_IconElementAttriIceA1",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "冷凝伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【霜渐效应】时，冷凝伤害提升{0}，持续{1}秒。自身获得【落雪】效果，持续{11}秒，该效果每{2}秒可触发1次。拥有【落雪】效果时：\n·角色造成共鸣解放伤害时，将清除【落雪】效果，使自身暴击提升{4}，持续{5}秒。该效果持续期间角色造成共鸣解放伤害时，将延长{8}秒的持续时间，每{9}秒可触发1次，每次清除【落雪】后该效果至多触发{10}次。\n·角色施放延奏技能时，将清除【落雪】效果，使下一个变奏技能登场的角色冷凝伤害提升{6}，持续{7}秒。\n每次清除【落雪】效果时，上述效果仅能同时触发一个。",
+     "params": [
+      "10%",
+      "15",
+      "25",
+      "1",
+      "25%",
+      "6",
+      "25%",
+      "15",
+      "4",
+      "0.5",
+      "6",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

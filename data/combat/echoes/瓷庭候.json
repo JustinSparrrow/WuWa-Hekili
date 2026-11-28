@@ -1,0 +1,139 @@
+{
+ "game_id": "6000203",
+ "name_cn": "瓷庭候",
+ "name_en": "Porcelain Picket",
+ "code": "R13-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 0,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31091_UI.T_IconMonsterHead_31091_UI",
+ "skill_desc": "使用声骸技能，召唤瓷庭候，斩击前方敌人造成两段{0}的气动伤害，随后旋转突进对路径上的敌人造成七段{1}的气动伤害。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "10.80%",
+   "12.96%",
+   "15.12%",
+   "17.28%",
+   "19.44%"
+  ],
+  [
+   "7.20%",
+   "8.64%",
+   "10.08%",
+   "11.52%",
+   "12.96%"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_31091_UI.T_MstSkil_31091_UI",
+ "damage": {
+  "20013601": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1080,
+    1296,
+    1512,
+    1728,
+    1944
+   ],
+   "energy": 27,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1080,
+   "weakness_lvl": 0
+  },
+  "20013602": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    720,
+    864,
+    1008,
+    1152,
+    1296
+   ],
+   "energy": 18,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 720,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000910",
+ "sets": [
+  {
+   "id": 35,
+   "name": "冥途夜行之灯",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriJingran.T_IconElementAttriJingran",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "生命提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色获得护盾时，自身暴击提升{0}，该效果可叠加{1}层，持续{2}秒，每{3}秒可触发一次。叠至满层时，自身造成的热熔伤害提升{4}。",
+     "params": [
+      "5%",
+      "4",
+      "5",
+      "0.5",
+      "15%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "name": "镜影流电之瞬",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriThunderError.T_IconElementAttriThunderError",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "导电伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【电磁效应】时，自身获得下述效果：导电伤害提升{0}，持续{1}秒。持续期间内施放延奏技能后，下一个变奏技能登场的角色导电伤害提升{2}，持续{3}秒。",
+     "params": [
+      "10%",
+      "15",
+      "25%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

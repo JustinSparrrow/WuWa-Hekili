@@ -1,0 +1,31 @@
+{
+  "id": "",
+  "name": "",
+  "code": null,
+  "nick_name": "",
+  "rarity": null,
+  "element": {
+    "key": null,
+    "name": null
+  },
+  "weapon": {
+    "key": null,
+    "name": null
+  },
+  "tags": [],
+  "base_stats": {
+    "hp": null,
+    "atk": null,
+    "def": null
+  },
+  "skills": [],
+  "traits": [],
+  "chains": [],
+  "source": {
+    "site": "static.nanoka.cc",
+    "version": "3.8",
+    "lang": "zh",
+    "url": "https://static.nanoka.cc/ww/3.8/zh/character/None.json",
+    "fetched_at": "2026-11-28T21:18:48"
+  }
+}

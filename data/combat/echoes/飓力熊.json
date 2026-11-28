@@ -1,0 +1,155 @@
+{
+ "game_id": "6000097",
+ "name_cn": "飓力熊",
+ "name_en": "Hurriclaw",
+ "code": "H47-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32032_UI.T_IconMonsterHead_32032_UI",
+ "skill_desc": "使用声骸技能，可幻形为飓力熊向前冲锋，命中时造成{0}的气动伤害，结束时挥击造成{1}的气动伤害。长按可持续冲锋，冲锋过程中再次使用声骸技能可施放挥击。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "87.00%",
+   "104.40%",
+   "121.80%",
+   "139.20%",
+   "156.60%"
+  ],
+  [
+   "87.00%",
+   "104.40%",
+   "121.80%",
+   "139.20%",
+   "156.60%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_Mstskil_31032_UI.T_Mstskil_31032_UI",
+ "damage": {
+  "20008101": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    8700,
+    10440,
+    12180,
+    13920,
+    15660
+   ],
+   "energy": 217,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 8700,
+   "weakness_lvl": 0
+  },
+  "20008102": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    8700,
+    10440,
+    12180,
+    13920,
+    15660
+   ],
+   "energy": 217,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 8700,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000320",
+ "sets": [
+  {
+   "id": 14,
+   "name": "无惧浪涛之勇",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriEnergy.T_IconElementAttriEnergy",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色攻击提升{0}，共鸣效率达到{1}后，当前角色全属性伤害提升{2}。",
+     "params": [
+      "15%",
+      "250%",
+      "30%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "name": "流云逝尽之空",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriWindError.T_IconElementAttriWindError",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "气动伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【风蚀效应】时，队伍中角色气动伤害提升{0}，自身气动伤害额外提升{1}，持续{2}秒。",
+     "params": [
+      "15%",
+      "15%",
+      "20"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "荣斗铸锋之冠",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriShield.T_IconElementAttriShield",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 3,
+     "desc": "角色获得护盾时，自身攻击提升{0}，暴击伤害提升{1}，该效果可叠加{2}层，持续{3}秒，每{4}秒可触发一次。",
+     "params": [
+      "6%",
+      "4%",
+      "5",
+      "4",
+      "0.5"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

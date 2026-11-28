@@ -1,0 +1,144 @@
+{
+ "game_id": "390070065",
+ "name_cn": "审判战士",
+ "name_en": "Havoc Warrior",
+ "code": "W31-",
+ "category": "残象-失序种",
+ "intensity": "轻波级",
+ "intensity_code": 0,
+ "cost": 1,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_051_UI.T_IconMonsterGoods_051_UI",
+ "skill_desc": "使用声骸技能，幻形为审判战士进行攻击，可连续使用最多3次，每段造成{0}湮灭伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "107.33%",
+   "123.43%",
+   "139.53%",
+   "155.63%",
+   "171.73%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_Z_Z8_UI.T_MstSkil_Z_Z8_UI",
+ "damage": {
+  "20001301": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    10733,
+    12343,
+    13953,
+    15563,
+    17173
+   ],
+   "energy": 268,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 10733,
+   "weakness_lvl": 0
+  },
+  "20001302": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    10733,
+    12343,
+    13953,
+    15563,
+    17173
+   ],
+   "energy": 268,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 10733,
+   "weakness_lvl": 0
+  },
+  "20001303": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    10733,
+    12343,
+    13953,
+    15563,
+    17173
+   ],
+   "energy": 268,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 10733,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000070",
+ "sets": [
+  {
+   "id": 5,
+   "name": "浮星祛暗",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriLight.T_IconElementAttriLight",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，衍射伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "沉日劫明",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriDark.T_IconElementAttriDark",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "湮灭伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用普攻或重击时，湮灭伤害提升7.5%，该效果可叠加四层，持续15秒",
+     "params": [
+      "6%",
+      "5",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

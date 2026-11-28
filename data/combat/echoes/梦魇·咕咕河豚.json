@@ -1,0 +1,90 @@
+{
+ "game_id": "6000165",
+ "name_cn": "梦魇·咕咕河豚",
+ "name_en": "Nightmare: Gulpuff",
+ "code": "H01-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 0,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31067_UI.T_IconMonsterHead_31067_UI",
+ "skill_desc": "使用声骸技能，召唤咕咕河豚，向面前吹吐泡泡{0}次，每次造成{1}冷凝伤害。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "5",
+   "5",
+   "5",
+   "5",
+   "5"
+  ],
+  [
+   "14.40%",
+   "16.56%",
+   "18.72%",
+   "20.88%",
+   "23.04%"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_115_UI.T_MstSkil_115_UI",
+ "damage": {
+  "20002601": {
+   "element": 1,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1440,
+    1656,
+    1872,
+    2088,
+    2304
+   ],
+   "energy": 36,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1440,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000670",
+ "sets": [
+  {
+   "id": 21,
+   "name": "息界同调之律",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriSupport.T_IconElementAttriSupport",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 3,
+     "desc": "角色施放声骸技能时，自身重击伤害加成提升{0}，持续{1}秒；队伍中角色声骸技能伤害加成提升{2}，该效果可叠加{3}层，持续{4}秒，同名声骸仅可触发1次该效果，效果消失时重置同名声骸记录，{3}层时施放声骸技能可刷新持续时间。",
+     "params": [
+      "30%",
+      "4",
+      "4%",
+      "4",
+      "30"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

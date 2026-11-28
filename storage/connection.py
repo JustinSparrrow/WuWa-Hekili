@@ -1,0 +1,87 @@
+"""
+数据库连接。
+
+为什么这个包存在
+----------------
+三个模块（hekili / axis / calc）都要读同一份配表。如果每个模块自己写一套
+查询，最致命的问题不是代码量，是**语义漂移**：比如 axis 查协奏值走
+`COALESCE(实测, 解包)`，calc 忘了 COALESCE 直接取原值，两边算出来的轴评分
+差几个百分点，而看起来都"合理"，这种 bug 查三天都不一定查得出来。
+
+所以所有 SQL 只允许出现在 storage/ 里。这不是耦合 —— 它不含任何业务判断，
+不依赖任何模块，位置等同于 `import sqlite3`。
+
+依赖方向（只允许朝下）：
+    hekili / axis / calc  →  storage  →  sqlite3
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+# 表结构和视图分开两个文件：表很少变，视图经常变（改查询口径不该改表）
+SCHEMA_SQL = HERE / "schema.sql"
+VIEWS_SQL = HERE / "views.sql"
+
+
+def repo_root() -> Path:
+    """
+    仓库根（含 main.py 的那一级）。
+
+    storage 不能 import hekili.utils.paths —— 那会让底层反过来依赖业务模块。
+    所以这里自己向上找，判据跟 tools/ 那套 bootstrap 保持一致。
+    打包后 sys.frozen 为真，资源在 exe 同级。
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    p = HERE
+    while p != p.parent:
+        if (p / "main.py").exists():
+            return p
+        p = p.parent
+    return HERE.parent
+
+
+def data_dir() -> Path:
+    """数据根。配表快照（JSON / _raw）和库文件都在这下面。"""
+    return repo_root() / "data"
+
+
+def db_path() -> Path:
+    return data_dir() / "combat.db"
+
+
+def connect(path: str | Path | None = None, readonly: bool = False) -> sqlite3.Connection:
+    """
+    打开数据库。WAL + 外键约束是必须的：
+
+    - WAL 让"一个进程写、多个进程读"能同时进行，悬浮窗 30Hz 读的时候
+      建库脚本不会把它锁死。
+    - foreign_keys 默认是关的！不显式打开，ON DELETE CASCADE 完全不起作用，
+      重建库时 skill_param 会留下一堆孤儿行。
+    """
+    p = Path(path) if path else db_path()
+    if readonly:
+        conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=5.0)
+    else:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(p, timeout=10.0)
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA synchronous = NORMAL")
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    """建表（IF NOT EXISTS，可重复执行）。"""
+    conn.executescript(SCHEMA_SQL.read_text(encoding="utf-8"))
+
+
+def recreate_views(conn: sqlite3.Connection) -> None:
+    """重建视图（DROP + CREATE）。表结构没变但口径变了时调这个。"""
+    conn.executescript(VIEWS_SQL.read_text(encoding="utf-8"))

@@ -1,0 +1,168 @@
+{
+ "game_id": "390077033",
+ "name_cn": "暗鬃狼",
+ "name_en": "Havoc Dreadmane",
+ "code": "H49-",
+ "category": "异变植物",
+ "intensity": "巨浪级",
+ "intensity_code": 1,
+ "cost": 3,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_984_UI.T_IconMonsterGoods_984_UI",
+ "skill_desc": "使用声骸技能，幻形为暗鬃狼进行尾部打击，可连续使用最多2次。每次攻击造成{0}湮灭伤害，命中敌人时会额外生成一次湮灭打击，造成{1}湮灭伤害。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "72.90%",
+   "83.84%",
+   "94.77%",
+   "105.71%",
+   "116.64%"
+  ],
+  [
+   "48.60%",
+   "55.89%",
+   "63.18%",
+   "70.47%",
+   "77.76%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_984_UI.T_MstSkil_984_UI",
+ "damage": {
+  "20003701": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    7290,
+    8383,
+    9477,
+    10570,
+    11664
+   ],
+   "energy": 182,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 7290,
+   "weakness_lvl": 0
+  },
+  "20003702": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    4860,
+    5589,
+    6318,
+    7047,
+    7776
+   ],
+   "energy": 121,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 4860,
+   "weakness_lvl": 0
+  },
+  "20003703": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    7290,
+    8383,
+    9477,
+    10570,
+    11664
+   ],
+   "energy": 182,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 7290,
+   "weakness_lvl": 0
+  },
+  "20003704": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    4860,
+    5589,
+    6318,
+    7047,
+    7776
+   ],
+   "energy": 121,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 4860,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000100",
+ "sets": [
+  {
+   "id": 2,
+   "name": "熔山裂谷",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFire.T_IconElementAttriFire",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用共鸣技能时，热熔伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "沉日劫明",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriDark.T_IconElementAttriDark",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "湮灭伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用普攻或重击时，湮灭伤害提升7.5%，该效果可叠加四层，持续15秒",
+     "params": [
+      "6%",
+      "5",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:43"
+ }
+}

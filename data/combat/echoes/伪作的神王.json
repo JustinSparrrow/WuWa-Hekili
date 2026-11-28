@@ -1,0 +1,142 @@
+{
+ "game_id": "6000121",
+ "name_cn": "伪作的神王",
+ "name_en": "The False Sovereign",
+ "code": "W87-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 2,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.T_IconMonsterHead_34017_UI",
+ "skill_desc": "使用声骸技能，幻形为伪作的神王，发动旋转突进对敌人造成四段{0}的导电伤害。\n在首位装配该声骸技能时，自身导电伤害加成提升{1}，重击伤害加成提升{2}；使用变奏技能登场时可召唤伪作的神王，对敌人造成{3}的导电伤害。\n初始拥有{4}次可使用次数，每{5}秒可使用次数增加1次，可使用次数上限{6}次。\n技能冷却：{7}秒",
+ "skill_params": [
+  [
+   "30.75%",
+   "36.90%",
+   "43.05%",
+   "49.20%",
+   "55.35%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%",
+   "12.00%"
+  ],
+  [
+   "225.00%",
+   "270.00%",
+   "315.00%",
+   "360.00%",
+   "405.00%"
+  ],
+  [
+   "2",
+   "2",
+   "2",
+   "2",
+   "2"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ],
+  [
+   "2",
+   "2",
+   "2",
+   "2",
+   "2"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_34017_UI.T_MstSkil_34017_UI",
+ "damage": {
+  "28003101": {
+   "element": 3,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    3075,
+    3690,
+    4305,
+    4920,
+    5535
+   ],
+   "energy": 76,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 3075,
+   "weakness_lvl": 0
+  },
+  "28003102": {
+   "element": 3,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    22500,
+    27000,
+    31500,
+    36000,
+    40500
+   ],
+   "energy": 0,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 22500,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000170",
+ "sets": [
+  {
+   "id": 20,
+   "name": "荣斗铸锋之冠",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriShield.T_IconElementAttriShield",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 3,
+     "desc": "角色获得护盾时，自身攻击提升{0}，暴击伤害提升{1}，该效果可叠加{2}层，持续{3}秒，每{4}秒可触发一次。",
+     "params": [
+      "6%",
+      "4%",
+      "5",
+      "4",
+      "0.5"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

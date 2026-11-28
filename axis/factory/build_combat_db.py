@@ -48,234 +48,22 @@ sys.path.insert(0, _root)
 sys.path.insert(0, HERE)
 
 from hekili.utils.logger import log                        # noqa: E402
-import combat_fetcher as cf                         # noqa: E402  复用解析逻辑，不重复实现
+from storage import data_dir as db_data_dir                   # noqa: E402
+from storage import db_path as db_file, connect as db_connect, ensure_schema, recreate_views  # noqa: E402
+import combat_fetcher as cf                            # noqa: E402  复用解析逻辑
+import echo_fetcher as ef                              # noqa: E402  强度->cost 映射共用
 
-# 同上：数据跟着 axis 模块走，本文件在 axis/factory/，上一级是 axis/
-AXIS_DIR = os.path.dirname(HERE)
-DEFAULT_DB = os.path.join(AXIS_DIR, "data", "combat.db")
-COMBAT_DIR = os.path.join(AXIS_DIR, "data", "combat")
+# 数据根由 storage 统一定义（仓库根/data），这里不再自己拼路径。
+# 之前是 axis/data，数据层独立后整体上移了一层。
+DATA_DIR = str(db_data_dir())
+DEFAULT_DB = str(db_file())
+COMBAT_DIR = os.path.join(DATA_DIR, "combat")
 INDEX_JSON = os.path.join(COMBAT_DIR, "index.json")
 WEAPON_DIR = os.path.join(COMBAT_DIR, "weapons")          # weapon_fetcher 的抽取结果
+ECHO_DIR = os.path.join(COMBAT_DIR, "echoes")             # echo_fetcher 的抽取结果
 
-PRAGMA = """
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
-PRAGMA synchronous = NORMAL;
-"""
-
-# 字典表每次重建；dataset 保留（多版本各自累积）
-CREATE = """
-CREATE TABLE IF NOT EXISTS element (
-  id      INTEGER PRIMARY KEY,
-  name_cn TEXT NOT NULL UNIQUE
-);
-
-CREATE TABLE IF NOT EXISTS weapon_type (
-  id      INTEGER PRIMARY KEY,
-  name_cn TEXT NOT NULL UNIQUE
-);
-
-CREATE TABLE IF NOT EXISTS dataset (
-  id         INTEGER PRIMARY KEY,
-  source     TEXT NOT NULL,
-  version    TEXT NOT NULL,
-  lang       TEXT NOT NULL DEFAULT 'zh',
-  fetched_at TEXT NOT NULL,
-  UNIQUE(source, version, lang)
-);
-
-CREATE TABLE IF NOT EXISTS character (
-  id         INTEGER PRIMARY KEY,
-  dataset_id INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
-  game_id    TEXT NOT NULL,
-  name_cn    TEXT NOT NULL,
-  name_en    TEXT,
-  code       TEXT,
-  nick_name  TEXT,
-  rarity     INTEGER,
-  element_id INTEGER REFERENCES element(id),
-  weapon_id  INTEGER REFERENCES weapon_type(id),
-  hp_90      REAL,
-  atk_90     REAL,
-  def_90     REAL,
-  UNIQUE(dataset_id, game_id)
-);
-
-CREATE TABLE IF NOT EXISTS character_tag (
-  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
-  tag          TEXT NOT NULL,
-  PRIMARY KEY (character_id, tag)
-);
-
-CREATE TABLE IF NOT EXISTS character_trait (
-  id           INTEGER PRIMARY KEY,
-  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
-  name         TEXT NOT NULL,
-  value_text   TEXT
-);
-
-CREATE TABLE IF NOT EXISTS skill (
-  id           INTEGER PRIMARY KEY,
-  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
-  node         TEXT,
-  slot         TEXT NOT NULL CHECK (slot IN
-                 ('basic','heavy','skill','ult','intro','outro','forte','passive','tune_break')),
-  type_cn      TEXT,
-  name         TEXT,
-  desc         TEXT,
-  UNIQUE(character_id, node)
-);
-
-CREATE TABLE IF NOT EXISTS skill_param (
-  id         INTEGER PRIMARY KEY,
-  skill_id   INTEGER NOT NULL REFERENCES skill(id) ON DELETE CASCADE,
-  ord        INTEGER NOT NULL,
-  label      TEXT NOT NULL,
-  kind       TEXT NOT NULL CHECK (kind IN
-               ('dmg','concert','cd','energy','sta','duration','other')),
-  hits       INTEGER DEFAULT 1,
-  raw        TEXT,
-  value      REAL,
-  total      REAL,
-  parts_json TEXT,
-  UNIQUE(skill_id, ord)
-);
-
-CREATE TABLE IF NOT EXISTS chain (
-  id           INTEGER PRIMARY KEY,
-  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
-  level        INTEGER NOT NULL,
-  name         TEXT,
-  desc         TEXT,
-  params_json  TEXT,
-  UNIQUE(character_id, level)
-);
-
--- 武器：一把一行，只存 90 级终态（和角色同样的取舍）
--- 特效只留原文 + 参数，不做结构化：一条特效里塞了条件、触发方式、状态名、
--- 叠层规则，硬解析必错，错了还看不出来（数值长得都很合理）。结构化留给
--- 后面专门的 effect 表，那里有 source_text 兜底和人工校对。
-CREATE TABLE IF NOT EXISTS weapon (
-  id             INTEGER PRIMARY KEY,
-  dataset_id     INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
-  game_id        TEXT NOT NULL,
-  name_cn        TEXT NOT NULL,
-  name_en        TEXT,
-  rarity         INTEGER,
-  weapon_type_id INTEGER REFERENCES weapon_type(id),
-  icon           TEXT,
-  desc           TEXT,
-  effect_name    TEXT,
-  effect_text    TEXT,
-  max_atk        REAL,
-  sub_stat       TEXT,
-  sub_value_max  REAL,
-  sub_is_percent INTEGER,
-  is_cosmetic    INTEGER NOT NULL DEFAULT 0,   -- 1 = 外观皮肤（投影系列），无数值
-  UNIQUE(dataset_id, game_id)
-);
-
--- 精炼参数：{0}{1}... 每个占位符 × 五档
--- 存成行而不是 JSON，是为了能直接问"哪些武器的攻击加成满精炼超过 20%"
-CREATE TABLE IF NOT EXISTS weapon_refine (
-  id         INTEGER PRIMARY KEY,
-  weapon_id  INTEGER NOT NULL REFERENCES weapon(id) ON DELETE CASCADE,
-  refine     INTEGER NOT NULL,
-  slot       INTEGER NOT NULL,
-  value_text TEXT,
-  value      REAL,
-  UNIQUE(weapon_id, refine, slot)
-);
-
--- 唯一不参与重建的表：用文本业务键，重建多少次都不会断链
-CREATE TABLE IF NOT EXISTS observed_value (
-  id            INTEGER PRIMARY KEY,
-  character_key TEXT NOT NULL,
-  subject_kind  TEXT NOT NULL CHECK (subject_kind IN ('character','skill','param')),
-  subject_key   TEXT,
-  field         TEXT NOT NULL,
-  value         REAL,
-  value_text    TEXT,
-  source        TEXT NOT NULL CHECK (source IN ('measured','manual','community')),
-  note          TEXT,
-  created_at    TEXT NOT NULL,
-  UNIQUE(character_key, subject_kind, subject_key, field)
-);
-"""
-
-INDEXES = """
-CREATE INDEX IF NOT EXISTS idx_skill_char_slot  ON skill(character_id, slot);
-CREATE INDEX IF NOT EXISTS idx_param_skill_kind ON skill_param(skill_id, kind);
-CREATE INDEX IF NOT EXISTS idx_param_label      ON skill_param(label);
-CREATE INDEX IF NOT EXISTS idx_char_name        ON character(name_cn);
-CREATE INDEX IF NOT EXISTS idx_char_code        ON character(code);
-CREATE INDEX IF NOT EXISTS idx_obs_subject      ON observed_value(character_key, subject_kind, field);
-CREATE INDEX IF NOT EXISTS idx_weapon_name      ON weapon(name_cn);
-CREATE INDEX IF NOT EXISTS idx_weapon_type      ON weapon(weapon_type_id);
-CREATE INDEX IF NOT EXISTS idx_weapon_rarity    ON weapon(rarity);
-CREATE INDEX IF NOT EXISTS idx_wref_stat        ON weapon_refine(weapon_id, refine);
-"""
-
-DROP_VIEWS = """
-DROP VIEW IF EXISTS v_action;
-DROP VIEW IF EXISTS v_concert;
-DROP VIEW IF EXISTS v_cooldown;
-DROP VIEW IF EXISTS v_weapon;
-"""
-
-# effective = 有实测用实测，没有用解包值。上层只认这一列，不关心数据来源。
-VIEWS = """
-CREATE VIEW v_action AS
-SELECT
-  c.id      AS character_id,
-  c.name_cn AS character,
-  c.code,
-  s.id      AS skill_id,
-  s.slot,
-  s.type_cn,
-  s.name    AS skill_name,
-  p.id      AS param_id,
-  p.label,
-  p.kind,
-  p.hits,
-  p.raw,
-  p.total,
-  COALESCE(o.value, p.value, p.total) AS effective,
-  o.source  AS observed_source
-FROM character c
-JOIN skill s       ON s.character_id = c.id
-JOIN skill_param p ON p.skill_id = s.id
-LEFT JOIN observed_value o
-       ON o.character_key = c.name_cn
-      AND o.subject_kind = 'param'
-      AND o.subject_key  = s.slot || '|' || p.label
-      AND o.field        = p.kind
-WHERE c.dataset_id = (SELECT MAX(id) FROM dataset);
-
-CREATE VIEW v_concert AS
-SELECT character, slot, label, hits, effective AS concert
-FROM v_action WHERE kind = 'concert';
-
-CREATE VIEW v_cooldown AS
-SELECT character, slot, label, effective AS cd_seconds
-FROM v_action WHERE kind = 'cd';
-
--- 武器速查：副属性值已按 is_percent 换算成人和游戏里看到的数字
-CREATE VIEW v_weapon AS
-SELECT w.name_cn, w.name_en, w.rarity,
-       wt.name_cn AS type,
-       w.max_atk,
-       w.sub_stat,
-       w.sub_value_max,
-       CASE WHEN w.sub_is_percent = 1 THEN 'percent' ELSE 'flat' END AS sub_kind,
-       w.effect_name,
-       w.effect_text,
-       w.is_cosmetic
-FROM weapon w
-LEFT JOIN weapon_type wt ON wt.id = w.weapon_type_id
-WHERE w.dataset_id = (SELECT MAX(id) FROM dataset);
-"""
-
+# DDL 和视图不在这里拼字符串 —— 唯一真相是 storage/schema.sql 与 storage/views.sql。
+# 建库脚本只负责「灌数据」，表结构改了改 sql 文件，别在 Python 里再写一份。
 
 # ---------------------------------------------------------------- 工具
 
@@ -389,6 +177,90 @@ def _insert_character(cur: sqlite3.Cursor, obj: dict, dataset_id: int) -> int:
     return cid
 
 
+def _load_echoes() -> tuple:
+    """读 echo_fetcher 的抽取结果：返回 (声骸列表, 套装字典)。"""
+    sets_path = os.path.join(ECHO_DIR, "_sets.json")
+    sets = {}
+    if os.path.exists(sets_path):
+        try:
+            with open(sets_path, encoding="utf-8") as f:
+                sets = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            log.warning("套装聚合文件损坏，本次只灌声骸不灌套装")
+    if not os.path.isdir(ECHO_DIR):
+        return [], sets
+    out = []
+    for fn in sorted(os.listdir(ECHO_DIR)):
+        if not fn.endswith(".json") or fn.startswith("_"):
+            continue
+        try:
+            with open(os.path.join(ECHO_DIR, fn), encoding="utf-8") as f:
+                out.append(json.load(f))
+        except (OSError, json.JSONDecodeError):
+            log.warning("跳过坏声骸文件 %s", fn)
+    return out, sets
+
+
+def _insert_echo_set(cur: sqlite3.Cursor, obj: dict, dataset_id: int) -> int:
+    cur.execute(
+        """INSERT INTO echo_set(dataset_id, game_id, name_cn, icon, color)
+           VALUES(?,?,?,?,?)""",
+        (dataset_id, str(obj.get("id")), obj.get("name"),
+         obj.get("icon"), obj.get("color")),
+    )
+    sid = cur.lastrowid
+    for eff in obj.get("effects") or []:
+        cur.execute(
+            """INSERT INTO echo_set_effect(set_id, pieces, desc, params_json)
+               VALUES(?,?,?,?)""",
+            (sid, eff.get("pieces"), eff.get("desc"),
+             json.dumps(eff.get("params"), ensure_ascii=False)),
+        )
+    return sid
+
+
+def _insert_echo(cur: sqlite3.Cursor, obj: dict, dataset_id: int,
+                 set_ids: dict) -> int:
+    cur.execute(
+        """INSERT INTO echo(dataset_id, game_id, name_cn, code, category,
+                            intensity, intensity_code, cost, place, icon,
+                            skill_desc, skill_params_json, damage_json, rarity_json,
+                            monster_info)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (dataset_id, obj.get("game_id"), obj.get("name_cn"), obj.get("code"),
+         obj.get("category"), obj.get("intensity"), obj.get("intensity_code"),
+         obj.get("cost"), obj.get("place"), obj.get("icon"),
+         obj.get("skill_desc"),
+         json.dumps(obj.get("skill_params"), ensure_ascii=False),
+         json.dumps(obj.get("damage"), ensure_ascii=False),
+         json.dumps(obj.get("rarity"), ensure_ascii=False),
+         obj.get("monster_info")),
+    )
+    eid = cur.lastrowid
+    for s in obj.get("sets") or []:
+        sid = set_ids.get(str(s.get("id")))
+        if sid:
+            cur.execute(
+                "INSERT OR IGNORE INTO echo_set_member(echo_id, set_id) VALUES(?,?)",
+                (eid, sid),
+            )
+        else:
+            # 套装聚合文件里没有这一条：说明 _sets.json 和声骸文件不同步。
+            # 不 panic，只记日志 —— 关系丢了比整库建不起来好查。
+            log.warning("声骸 %s 引用了未定义的套装 %s", obj.get("name_cn"), s.get("id"))
+    return eid
+
+
+def _ensure_echo_intensity(cur: sqlite3.Cursor) -> None:
+    """
+    强度 -> cost 的换算。配表里没有 cost，只有「轻波级/巨浪级」这套名字，
+    换算关系是游戏规则，所以单独成表，人工可以改而不必动代码。
+    """
+    for name, cost in ef.INTENSITY_COST.items():
+        cur.execute("INSERT OR IGNORE INTO echo_intensity(name, cost, note) VALUES(?,?,?)",
+                    (name, cost, "游戏规则映射，配表无此字段"))
+
+
 def _load_weapons() -> list:
     """读 weapon_fetcher 的抽取结果（不是 _raw，_raw 里是没拆过的原始结构）。"""
     if not os.path.isdir(WEAPON_DIR):
@@ -436,16 +308,14 @@ def _insert_weapon(cur: sqlite3.Cursor, obj: dict, dataset_id: int) -> int:
 
 
 def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Connection:
-    raw_dir = raw_dir or os.path.join(AXIS_DIR, "data", "combat", "_raw")
+    raw_dir = raw_dir or os.path.join(COMBAT_DIR, "_raw")
     meta = _read_index_meta()
     version = meta.get("version") or "unknown"
     fetched_at = meta.get("built_at") or datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-    conn = sqlite3.connect(db_path)
-    conn.executescript(PRAGMA)
-    conn.executescript(CREATE)
-    conn.executescript(INDEXES)
+    conn = db_connect(db_path)
+    ensure_schema(conn)
     _ensure_dicts(conn.cursor())
 
     # dataset 复用而不是重建：同一版本重跑不该产生第二个数据集
@@ -462,6 +332,10 @@ def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Conn
     # observed_value 因为用文本键、没有外键，不受影响。
     cur.execute("DELETE FROM character WHERE dataset_id = ?", (dataset_id,))
     cur.execute("DELETE FROM weapon WHERE dataset_id = ?", (dataset_id,))
+    # echo_set 要先清：echo_set_member 同时引用 echo 和 echo_set，
+    # 先删 echo 会留下指向已删套装的悬空关系（外键会拦，直接报错）
+    cur.execute("DELETE FROM echo WHERE dataset_id = ?", (dataset_id,))
+    cur.execute("DELETE FROM echo_set WHERE dataset_id = ?", (dataset_id,))
 
     codes = cf._load_code_map()
     groups = _load_raws(raw_dir)
@@ -480,15 +354,23 @@ def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Conn
     for w in weapons:
         _insert_weapon(cur, w, dataset_id)
 
+    # 声骸：套装必须先插（member 表要引用），再插声骸本体
+    _ensure_echo_intensity(cur)
+    echoes, echo_sets = _load_echoes()
+    set_ids = {}
+    for sid in sorted(echo_sets, key=lambda k: int(k)):
+        set_ids[sid] = _insert_echo_set(cur, echo_sets[sid], dataset_id)
+    for e in echoes:
+        _insert_echo(cur, e, dataset_id, set_ids)
+
     conn.commit()
-    conn.executescript(DROP_VIEWS)
-    conn.executescript(VIEWS)
+    recreate_views(conn)
     conn.commit()
 
-    log.info("建库完成：%d 角色 / %d 参数 / %d 武器 -> %s",
-             total_chars, total_params, len(weapons), db_path)
+    log.info("建库完成：%d 角色 / %d 参数 / %d 武器 / %d 声骸 / %d 套装 -> %s",
+             total_chars, total_params, len(weapons), len(echoes), len(echo_sets), db_path)
     print(f"建库完成：{total_chars} 个角色，{total_params} 条参数，{len(weapons)} 把武器，"
-          f"数据集 v{version}")
+          f"{len(echoes)} 个声骸，{len(echo_sets)} 个套装（数据集 v{version}）")
     print(f"数据库：{db_path}")
     return conn
 
@@ -506,7 +388,7 @@ def _raw_names() -> dict:
     """
     global _NAMES_CACHE
     if _NAMES_CACHE is None:
-        path = os.path.join(AXIS_DIR, "data", "combat", "_raw", "_names.json")
+        path = os.path.join(COMBAT_DIR, "_raw", "_names.json")
         try:
             with open(path, encoding="utf-8") as f:
                 _NAMES_CACHE = json.load(f)

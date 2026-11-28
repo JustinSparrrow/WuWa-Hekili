@@ -1,0 +1,151 @@
+{
+ "game_id": "6000058",
+ "name_cn": "踏光兽",
+ "name_en": "Lightcrusher",
+ "code": "H54-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_328_UI.T_IconMonsterHead_328_UI",
+ "skill_desc": "使用声骸技能，幻形为踏光兽，向前进行一段扑击，造成{0}的衍射伤害。命中目标时生成{1}个「遗光」，「遗光」爆炸时造成{2}的衍射伤害。\n长按声骸技能，持续幻形，向前飞跃后空中漫步一段距离。\n技能冷却：{3}秒",
+ "skill_params": [
+  [
+   "84.60%",
+   "97.29%",
+   "109.98%",
+   "122.67%",
+   "135.36%"
+  ],
+  [
+   "6",
+   "6",
+   "6",
+   "6",
+   "6"
+  ],
+  [
+   "9.40%",
+   "10.81%",
+   "12.22%",
+   "13.63%",
+   "15.04%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_329_UI.T_MstSkil_329_UI",
+ "damage": {
+  "20005201": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    8460,
+    9729,
+    10998,
+    12267,
+    13536
+   ],
+   "energy": 211,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 8460,
+   "weakness_lvl": 0
+  },
+  "20005202": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    9693,
+    11146,
+    12600,
+    14054,
+    15508
+   ],
+   "energy": 242,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 9693,
+   "weakness_lvl": 0
+  },
+  "20005203": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    9693,
+    11146,
+    12600,
+    14054,
+    15508
+   ],
+   "energy": 242,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 9693,
+   "weakness_lvl": 0
+  },
+  "20005204": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    940,
+    1081,
+    1222,
+    1363,
+    1504
+   ],
+   "energy": 23,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 940,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000210",
+ "sets": [
+  {
+   "id": 5,
+   "name": "浮星祛暗",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriLight.T_IconElementAttriLight",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "衍射伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用变奏技能登场时，衍射伤害提升30%，持续15秒",
+     "params": [
+      "30%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

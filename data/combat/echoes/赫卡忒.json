@@ -1,0 +1,95 @@
+{
+ "game_id": "6000085",
+ "name_cn": "赫卡忒",
+ "name_en": "Hecate",
+ "code": "W93-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 3,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.T_IconMonsterHead_34010_1_UI",
+ "skill_desc": "使用声骸技能，在周身召唤3个持续旋舞的「冥月侍女」。「冥月侍女」的旋刃将对敌人造成{0}的湮灭伤害。旋刃成功触发逆势回击时，重置「冥月侍女」存在的时间。\n在首位装配该声骸技能时，自身协同攻击造成的伤害提升{1}。\n技能冷却：{2}秒",
+ "skill_params": [
+  [
+   "25.33%",
+   "30.40%",
+   "35.46%",
+   "40.53%",
+   "45.59%"
+  ],
+  [
+   "40.00%",
+   "40.00%",
+   "40.00%",
+   "40.00%",
+   "40.00%"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/MstSkil_34010_UI.MstSkil_34010_UI",
+ "damage": {
+  "28001601": {
+   "element": 6,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    2533,
+    3040,
+    3546,
+    4053,
+    4559
+   ],
+   "energy": 63,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 0,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "340000100",
+ "sets": [
+  {
+   "id": 13,
+   "name": "高天共奏之曲",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCooperate.T_IconElementAttriCooperate",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "共鸣效率提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "当前角色协同攻击造成的伤害提升{0}；协同攻击命中敌人且暴击时，队伍中登场角色攻击力提升{1}，持续{2}秒。",
+     "params": [
+      "80%",
+      "20%",
+      "4"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

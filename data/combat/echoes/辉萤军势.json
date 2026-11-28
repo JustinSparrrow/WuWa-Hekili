@@ -1,0 +1,156 @@
+{
+ "game_id": "6000044",
+ "name_cn": "辉萤军势",
+ "name_en": "Lampylumen Myriad",
+ "code": "N74-",
+ "category": "残象-失序种",
+ "intensity": "怒涛级",
+ "intensity_code": 2,
+ "cost": 4,
+ "place": "瑝珑",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_994_UI.T_IconMonsterGoods_994_UI",
+ "skill_desc": "使用声骸技能，幻形为辉萤军势进行攻击，可连续使用最多3次。\n向前方下砸并引发大范围的冰冻冲击，前两段下砸分别造成{0}和{1}冷凝伤害，最后一段造成{2}冷凝伤害，被冲击命中的敌人会被冰冻。\n 每次冲击使自身冷凝伤害加成提升{3}，共鸣技能伤害加成提升{4}，最多3层，持续{5}秒。\n 技能冷却：{6}秒",
+ "skill_params": [
+  [
+   "125.10%",
+   "143.87%",
+   "162.63%",
+   "181.40%",
+   "200.16%"
+  ],
+  [
+   "125.10%",
+   "143.87%",
+   "162.63%",
+   "181.40%",
+   "200.16%"
+  ],
+  [
+   "166.80%",
+   "191.82%",
+   "216.84%",
+   "241.86%",
+   "266.88%"
+  ],
+  [
+   "4.00%",
+   "4.00%",
+   "4.00%",
+   "4.00%",
+   "4.00%"
+  ],
+  [
+   "4.00%",
+   "4.00%",
+   "4.00%",
+   "4.00%",
+   "4.00%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_Mstskil_994_UI.T_Mstskil_994_UI",
+ "damage": {
+  "28000701": {
+   "element": 1,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    12510,
+    14386,
+    16263,
+    18139,
+    20016
+   ],
+   "energy": 312,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 12510,
+   "weakness_lvl": 0
+  },
+  "28000702": {
+   "element": 1,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    12510,
+    14386,
+    16263,
+    18139,
+    20016
+   ],
+   "energy": 312,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 12510,
+   "weakness_lvl": 0
+  },
+  "28000703": {
+   "element": 1,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    16680,
+    19182,
+    21684,
+    24186,
+    26688
+   ],
+   "energy": 417,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 16680,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "330000040",
+ "sets": [
+  {
+   "id": 1,
+   "name": "凝夜白霜",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriIce.T_IconElementAttriIce",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "冷凝伤害提升10%",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "使用普攻或重击时，冷凝伤害提升10%，该效果可叠加三层，持续15秒",
+     "params": [
+      "30%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

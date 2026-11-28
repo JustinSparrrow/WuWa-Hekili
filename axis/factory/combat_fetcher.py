@@ -80,39 +80,23 @@ sys.path.insert(0, _root)
 
 from hekili.utils.logger import log                        # noqa: E402
 from hekili.utils.paths import repo_root                   # noqa: E402
+from netfetch import (CDN, DELAY, RETRIES, SITE, detect_version,   # noqa: E402
+                      fetch_json)
+from storage import data_dir as db_data_dir               # noqa: E402
 
-# 数据跟着模块走：本文件在 axis/factory/，上一级就是 axis/。
-# 不要用 project_root()——那是 hekili 的资源根，跟本模块无关。
-AXIS_DIR = os.path.dirname(HERE)
 # 拼音代号 / 英文名映射表仍留在 tools/factory/db：它是开发期产物，跨模块共用
 TOOLS_DB = os.path.join(str(repo_root()), "tools", "factory", "db")
 
 # ---------------------------------------------------------------- 常量
 
-SITE = "https://ww.nanoka.cc"
-CDN = "https://static.nanoka.cc"
-
-# 站点对无 UA 的请求返回 403；有的 CDN 节点还看 Referer，一起带上
-HEADERS = {
-    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                   "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"),
-    "Referer": SITE + "/",
-}
-
 DB_DIR = TOOLS_DB
 CODE_MAP_JSON = os.path.join(DB_DIR, "code_map.json")   # 中文名 -> 拼音代号
 
-OUT_DIR = os.path.join(AXIS_DIR, "data", "combat")
+OUT_DIR = os.path.join(str(db_data_dir()), "combat")
 RAW_DIR = os.path.join(OUT_DIR, "_raw")
 CHAR_DIR = os.path.join(OUT_DIR, "characters")
 INDEX_JSON = os.path.join(OUT_DIR, "index.json")
 
-# 请求间隔：实测连发会断连，1.2s 比较稳，全量 65 个约 2 分钟
-DELAY = 1.2
-RETRIES = 4
-
-# urllib 降级到 curl 只提示一次（模块级状态，避免每个文件都刷一行日志）
-_CURL_WARNED = False
 
 # skill.type 中文枚举 -> 剧本里的 slot（core/script_parser.py 的 action type）
 SKILL_TYPE_MAP = {
@@ -222,110 +206,8 @@ def parse_multiplier(text: str) -> dict | None:
 
 
 # ---------------------------------------------------------------- 网络
-
-def _request_curl(url: str) -> bytes:
-    """
-    用系统 curl 子进程发请求 —— 这是默认通道，不是兜底。
-
-    为什么：2026-11 实测 static.nanoka.cc 对 urllib 的请求持续超时
-    （ReadTimeout / RemoteDisconnected），同一个 URL 换成 curl 秒过。
-    差别在 TLS 指纹和连接方式，服务端按指纹限速，改 header 改不掉。
-    所以默认走 curl，只有在系统没有 curl 时才退回 urllib。
-
-    为什么用临时文件而不是 -w 拼在 stdout 后面：body 是多行 JSON，
-    状态码拼在尾部后没法可靠切分（rfind 换行会切掉最后一行）。
-    -o 写文件、-w 只吐状态码，两者互不干扰。
-    """
-    exe = shutil.which("curl")
-    if not exe:
-        raise RuntimeError("系统里没有 curl")
-    last = ""
-    for attempt in range(RETRIES):
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".curl") as tf:
-            tmp = tf.name
-        try:
-            proc = subprocess.run(
-                [exe, "-s", "-m", "180", "--compressed",
-                 "-A", HEADERS["User-Agent"],
-                 "-H", f"Referer: {HEADERS['Referer']}",
-                 "-o", tmp, "-w", "%{http_code}", url],
-                capture_output=True,
-            )
-            code = proc.stdout.decode("ascii", "replace").strip()
-            body = b""
-            if os.path.exists(tmp):
-                with open(tmp, "rb") as f:
-                    body = f.read()
-        finally:
-            try:
-                os.unlink(tmp)
-            except OSError:
-                pass
-
-        # 关键：curl 被 -m 截断时 https_code 仍然是 200（响应头早就到了），
-        # 只有退出码能反映"传输没完成"。不查它就会拿到半截 JSON。
-        if proc.returncode != 0:
-            if proc.returncode == 22:      # curl 22 = HTTP 4xx/5xx（-f 才触发）
-                raise urllib.error.HTTPError(url, int(code or 0), "HTTP error", None, None)
-            last = f"exit{proc.returncode}/http{code or '000'}"
-            log.debug(f"curl 中断 {last}（第 {attempt + 1} 次）：{url}")
-            time.sleep(2.0 + attempt * 1.5)
-            continue
-
-        if code == "200" and body:
-            return body
-        if code == "404":
-            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
-        last = code or "000"
-        log.debug(f"curl {last}（第 {attempt + 1} 次）：{url}")
-        time.sleep(2.0 + attempt * 1.5)
-    raise RuntimeError(f"curl 拿不到（最后一次 {last}）：{url}")
-
-
-def _request(url: str) -> bytes:
-    """带退避重试的 GET。默认 curl，没装 curl 才用 urllib。"""
-    if shutil.which("curl"):
-        return _request_curl(url)
-
-    global _CURL_WARNED
-    if not _CURL_WARNED:
-        log.warning("系统没装 curl，退回 urllib（可能因指纹限速持续超时）")
-        _CURL_WARNED = True
-
-    last = None
-    for attempt in range(RETRIES):
-        try:
-            req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return resp.read()
-        except (urllib.error.URLError, urllib.error.HTTPError, OSError) as exc:
-            last = exc
-            if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
-                raise
-            time.sleep(2.0 + attempt * 1.5)
-    raise RuntimeError(f"请求失败（试了 {RETRIES} 次）：{url} -> {last}")
-
-
-def fetch_json(url: str):
-    return json.loads(_request(url).decode("utf-8"))
-
-
-def detect_version() -> str:
-    """
-    读站点页面里内嵌的 data-url，把当前版本号抠出来。
-
-    页面是 SvelteKit 渲染的，数据请求地址写在
-        <script type="application/json" data-url="https://static.nanoka.cc/ww/3.8/en/character/1509.json">
-    这个属性里。所以只需要拉一次页面，就能知道现在线上是哪个版本，
-    不用猜、也不用在代码里写死。
-    """
-    html = _request(SITE + "/character/1509").decode("utf-8", "replace")
-    m = re.search(r"static\.nanoka\.cc/ww/([\d.]+)/", html)
-    if not m:
-        raise RuntimeError("没能从站点页面里解析出版本号，请用 --version 手动指定")
-    return m.group(1)
-
-
+# 下载能力统一在 netfetch.py：curl 优先、-o 临时文件取状态码、批量并发。
+# 这里的 fetch_json / detect_version / CDN / HEADERS 都是从那导入的。
 # ---------------------------------------------------------------- 抽取
 
 def _num(v):

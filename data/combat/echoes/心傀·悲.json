@@ -1,0 +1,114 @@
+{
+ "game_id": "6000210",
+ "name_cn": "心傀·悲",
+ "name_en": "Kernel Puppet: Grief",
+ "code": "R20-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 0,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31098_UI.T_IconMonsterHead_31098_UI",
+ "skill_desc": "使用声骸技能，召唤心傀·悲，对敌人造成{0}的衍射伤害。\n技能冷却：{1}秒",
+ "skill_params": [
+  [
+   "72.00%",
+   "86.40%",
+   "100.80%",
+   "115.20%",
+   "129.60%"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_31098_UI.T_MstSkil_31098_UI",
+ "damage": {
+  "20014301": {
+   "element": 5,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    7200,
+    8640,
+    10080,
+    11520,
+    12960
+   ],
+   "energy": 180,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 7200,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "310000980",
+ "sets": [
+  {
+   "id": 35,
+   "name": "冥途夜行之灯",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriJingran.T_IconElementAttriJingran",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "生命提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色获得护盾时，自身暴击提升{0}，该效果可叠加{1}层，持续{2}秒，每{3}秒可触发一次。叠至满层时，自身造成的热熔伤害提升{4}。",
+     "params": [
+      "5%",
+      "4",
+      "5",
+      "0.5",
+      "15%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "name": "茜染怀想之花",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriCureA.T_IconElementAttriCureA",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "治疗效果提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "为队伍中角色提供治疗时，队伍中角色攻击提升{0}，持续{1}秒，同名效果之间不可叠加。上述效果持续期间，若角色获得同奏、响应同奏，攻击额外提升{2}。",
+     "params": [
+      "10%",
+      "30",
+      "15%"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}

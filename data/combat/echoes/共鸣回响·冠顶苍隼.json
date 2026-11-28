@@ -1,0 +1,161 @@
+{
+ "game_id": "6000194",
+ "name_cn": "共鸣回响·冠顶苍隼",
+ "name_en": "Reminiscence: Kronaclaw",
+ "code": "X55-",
+ "category": "",
+ "intensity": null,
+ "intensity_code": 1,
+ "cost": null,
+ "place": "",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32060_UI.T_IconMonsterHead_32060_UI",
+ "skill_desc": "使用声骸技能，幻形为冠顶苍隼，飞向高空对敌人造成至多八段{0}和两段{1}的气动伤害，随后跃下造成一段{2}的气动伤害。\n技能冷却：{3}秒",
+ "skill_params": [
+  [
+   "4.47%",
+   "5.36%",
+   "6.25%",
+   "7.15%",
+   "8.04%"
+  ],
+  [
+   "13.41%",
+   "16.09%",
+   "18.77%",
+   "21.45%",
+   "24.13%"
+  ],
+  [
+   "86.42%",
+   "103.70%",
+   "120.98%",
+   "138.27%",
+   "155.55%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "skill_param_rows": 5,
+ "skill_icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_32060_UI.T_MstSkil_32060_UI",
+ "damage": {
+  "20013001": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    447,
+    536,
+    625,
+    715,
+    804
+   ],
+   "energy": 0,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 447,
+   "weakness_lvl": 0
+  },
+  "20013003": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    1341,
+    1609,
+    1877,
+    2145,
+    2413
+   ],
+   "energy": 3,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 1341,
+   "weakness_lvl": 0
+  },
+  "20013006": {
+   "element": 4,
+   "related_property": "攻击",
+   "type": 5,
+   "rate_lv": [
+    8642,
+    10370,
+    12098,
+    13827,
+    15555
+   ],
+   "energy": 125,
+   "element_power": 0,
+   "hardness_lv": 10000,
+   "tough_lv": 8642,
+   "weakness_lvl": 0
+  }
+ },
+ "rarity": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "monster_info": "320000601",
+ "sets": [
+  {
+   "id": 27,
+   "name": "长路启航之星",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireA1.T_IconElementAttriFireA1",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升{0}，热熔伤害提升{1}，持续{2}秒。",
+     "params": [
+      "20%",
+      "20%",
+      "8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "name": "斑驳粉饰之沫",
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFireA2.T_IconElementAttriFireA2",
+   "color": "FFFFFF00",
+   "effects": [
+    {
+     "pieces": 2,
+     "desc": "热熔伤害提升{0}",
+     "params": [
+      "10%"
+     ]
+    },
+    {
+     "pieces": 5,
+     "desc": "角色为敌人添加【聚爆效应】时，自身获得下述效果：热熔伤害提升{0}，持续{1}秒。持续期间内施放延奏技能后，下一个变奏技能登场的角色热熔伤害提升{2}，持续{3}秒。",
+     "params": [
+      "10%",
+      "15",
+      "25%",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T21:39:42"
+ }
+}
