@@ -93,12 +93,19 @@ BASE_CSS = """
 
 
 def _page(title: str, subtitle: str, body: str, script: str) -> str:
+    # 四个页面之间的导航条。角色查询是日常主入口，其余三个是体检用。
+    nav = ('<div class="sub" style="margin:-6px 0 14px">'
+           '<a href="character_atlas.html">角色查询</a> · '
+           '<a href="character_table.html">角色表</a> · '
+           '<a href="weapon_table.html">武器表</a> · '
+           '<a href="echo_table.html">声骸表</a></div>')
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>{title}</title><style>{BASE_CSS}</style></head>
 <body>
 <h1>{title}</h1>
 <div class="sub">{subtitle}</div>
+{nav}
 {body}
 <script>
 {script}

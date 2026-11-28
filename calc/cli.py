@@ -5,6 +5,7 @@ calc 的命令行入口。
     python -m calc.cli 琳奈 --weapon 停驻之烟
     python -m calc.cli --all             # 全部 61 个角色
     python -m calc.cli --panel 琳奈       # 只在终端打印面板数字，不出页面
+    python -m calc.cli --atlas           # 单页查询界面（推荐，日常用这个）
 
 页面对着 docs/characters/<角色名>.html，可以直接双击打开。
 """
@@ -23,6 +24,7 @@ while True:
         break
 sys.path.insert(0, _root)
 
+from calc import atlas                                               # noqa: E402
 from calc.panel import panel_for                                     # noqa: E402
 from calc.report import OUT_DIR, write_character                     # noqa: E402
 from storage import dao                                              # noqa: E402
@@ -52,7 +54,15 @@ def main() -> None:
     ap.add_argument("--all", action="store_true", help="生成全部角色")
     ap.add_argument("--weapon", help="指定武器（默认取该类型白值最高的五星）")
     ap.add_argument("--panel", action="store_true", help="只在终端打印面板，不出页面")
+    ap.add_argument("--atlas", action="store_true",
+                    help="生成单页查询界面（所有角色嵌在一个 HTML 里）")
     args = ap.parse_args()
+
+    if args.atlas:
+        path = atlas.write()
+        print(f"已生成：{path}")
+        print(f"大小 {os.path.getsize(path) / 1024 / 1024:.2f} MB")
+        return
 
     if args.all:
         names = [c.name_cn for c in dao.list_characters()]
