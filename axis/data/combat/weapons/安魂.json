@@ -1,0 +1,321 @@
+{
+ "game_id": "21030076",
+ "name_cn": "安魂",
+ "name_en": "Lullaby",
+ "rarity": 5,
+ "weapon_type": "佩枪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21030076_UI.T_IconWeapon21030076_UI",
+ "desc": "So close to crumbling, the flower gave itself to the softness of dreams. There, its thoughts froze and its hopes set, until it withered in the lovely dream cradle.\nIt waits, and waits... It waits on for a prayer, an accident, a chance to bloom again and find its peace.",
+ "effect_name": "幻梦安魂语",
+ "effect_text": "生命值提升{0}。施放共鸣解放时，回复{1}点协奏能量，每{2}秒可触发1次。重击造成治疗时，队伍中的角色获得【落梦归魂】状态，持续{4}秒。【落梦归魂】持续期间，若该角色获得同奏或响应同奏，该角色攻击提升{3}，持续{7}秒，【落梦归魂】持续时间结束时移除该效果。重击造成治疗时，队伍中的登场角色获得{5}声骸技能伤害加成，持续{6}秒。同名效果之间不可叠加。",
+ "max_atk": 412.5,
+ "sub_stat": "共鸣效率",
+ "sub_value_max": 77.04,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "8",
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ],
+  [
+   "16%",
+   "20%",
+   "24%",
+   "28%",
+   "32%"
+  ],
+  [
+   "30",
+   "30",
+   "30",
+   "30",
+   "30"
+  ],
+  [
+   "24%",
+   "30%",
+   "36%",
+   "42%",
+   "48%"
+  ],
+  [
+   "30",
+   "30",
+   "30",
+   "30",
+   "30"
+  ],
+  [
+   "30",
+   "30",
+   "30",
+   "30",
+   "30"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "16",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "28%",
+   "value": 28.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "32%",
+   "value": 32.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 1,
+   "slot": 5,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 2,
+   "slot": 5,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 5,
+   "value_text": "36%",
+   "value": 36.0
+  },
+  {
+   "refine": 4,
+   "slot": 5,
+   "value_text": "42%",
+   "value": 42.0
+  },
+  {
+   "refine": 5,
+   "slot": 5,
+   "value_text": "48%",
+   "value": 48.0
+  },
+  {
+   "refine": 1,
+   "slot": 6,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 6,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 6,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 6,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 5,
+   "slot": 6,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 1,
+   "slot": 7,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 7,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 7,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 7,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 5,
+   "slot": 7,
+   "value_text": "30",
+   "value": 30.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

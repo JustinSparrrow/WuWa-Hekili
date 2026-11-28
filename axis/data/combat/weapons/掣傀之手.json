@@ -1,0 +1,210 @@
+{
+ "game_id": "21050016",
+ "name_cn": "掣傀之手",
+ "name_en": "Stringmaster",
+ "rarity": 5,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050016_UI.T_IconWeapon21050016_UI",
+ "desc": "The puppet's palm unfurls, releasing deadly strings with a menacing hum. The air crackles, immobilizing foes and leaving unhealable scars from rapid electric bolts.",
+ "effect_name": "密电增幅",
+ "effect_text": "全属性伤害加成提升{0}。造成共鸣技能伤害时，自身攻击提升{1}，可叠加{2}层，效果持续{3}秒。自身不在场时，该效果攻击额外提升{4}。",
+ "max_atk": 500.0,
+ "sub_stat": "暴击",
+ "sub_value_max": 36.0,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "2",
+   "2",
+   "2",
+   "2",
+   "2"
+  ],
+  [
+   "5",
+   "5",
+   "5",
+   "5",
+   "5"
+  ],
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "2",
+   "value": 2.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "2",
+   "value": 2.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "2",
+   "value": 2.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "2",
+   "value": 2.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "2",
+   "value": 2.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "24%",
+   "value": 24.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

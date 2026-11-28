@@ -1,0 +1,136 @@
+{
+ "game_id": "21050044",
+ "name_cn": "今州守望",
+ "name_en": "Jinzhou Keeper",
+ "rarity": 4,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050044_UI.T_IconWeapon21050044_UI",
+ "desc": "A weapon designed to commemorate the Midnight Rangers' vigilant protection of Jinzhou. \"Cast your gaze towards the north, where the city's silhouette fades, its gates veiled by the tranquil rain.\"",
+ "effect_name": "忠诚卫士",
+ "effect_text": "施放变奏技能时，自身攻击提升{0}，生命提升{1}，持续{2}秒。",
+ "max_atk": 387.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 36.45,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "8%",
+   "10%",
+   "12%",
+   "14%",
+   "16%"
+  ],
+  [
+   "10%",
+   "12.5%",
+   "15%",
+   "17.5%",
+   "20%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "8%",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "10%",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "14%",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "10%",
+   "value": 10.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "12.5%",
+   "value": 12.5
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "17.5%",
+   "value": 17.5
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "15",
+   "value": 15.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

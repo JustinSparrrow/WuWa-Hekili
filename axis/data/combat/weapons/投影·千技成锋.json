@@ -1,0 +1,23 @@
+{
+ "game_id": "80080009",
+ "name_cn": "投影·千技成锋",
+ "name_en": "Projection: Blade of a Thousand Arts",
+ "rarity": 5,
+ "weapon_type": "迅刀",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon80080009_UI.T_IconWeapon80080009_UI",
+ "desc": "A projection that reshapes the sword.\nThe silhouette of this sword clearly echoes ancient Huanglong craftsmanship, yet its creator gave it a radical redesign: swapping the traditional metallic edge for an ultra-fine energy jet.\nMuch like other entities from the Endstate Matrix, a familiar weapon has been digitally warped into something entirely unprecedented.",
+ "effect_name": "",
+ "effect_text": null,
+ "max_atk": null,
+ "sub_stat": null,
+ "sub_value_max": null,
+ "sub_is_percent": null,
+ "is_cosmetic": 1,
+ "param": [],
+ "refines": [],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

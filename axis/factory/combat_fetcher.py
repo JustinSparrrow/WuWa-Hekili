@@ -60,7 +60,10 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -107,6 +110,9 @@ INDEX_JSON = os.path.join(OUT_DIR, "index.json")
 # 请求间隔：实测连发会断连，1.2s 比较稳，全量 65 个约 2 分钟
 DELAY = 1.2
 RETRIES = 4
+
+# urllib 降级到 curl 只提示一次（模块级状态，避免每个文件都刷一行日志）
+_CURL_WARNED = False
 
 # skill.type 中文枚举 -> 剧本里的 slot（core/script_parser.py 的 action type）
 SKILL_TYPE_MAP = {
@@ -217,8 +223,75 @@ def parse_multiplier(text: str) -> dict | None:
 
 # ---------------------------------------------------------------- 网络
 
+def _request_curl(url: str) -> bytes:
+    """
+    用系统 curl 子进程发请求 —— 这是默认通道，不是兜底。
+
+    为什么：2026-11 实测 static.nanoka.cc 对 urllib 的请求持续超时
+    （ReadTimeout / RemoteDisconnected），同一个 URL 换成 curl 秒过。
+    差别在 TLS 指纹和连接方式，服务端按指纹限速，改 header 改不掉。
+    所以默认走 curl，只有在系统没有 curl 时才退回 urllib。
+
+    为什么用临时文件而不是 -w 拼在 stdout 后面：body 是多行 JSON，
+    状态码拼在尾部后没法可靠切分（rfind 换行会切掉最后一行）。
+    -o 写文件、-w 只吐状态码，两者互不干扰。
+    """
+    exe = shutil.which("curl")
+    if not exe:
+        raise RuntimeError("系统里没有 curl")
+    last = ""
+    for attempt in range(RETRIES):
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".curl") as tf:
+            tmp = tf.name
+        try:
+            proc = subprocess.run(
+                [exe, "-s", "-m", "180", "--compressed",
+                 "-A", HEADERS["User-Agent"],
+                 "-H", f"Referer: {HEADERS['Referer']}",
+                 "-o", tmp, "-w", "%{http_code}", url],
+                capture_output=True,
+            )
+            code = proc.stdout.decode("ascii", "replace").strip()
+            body = b""
+            if os.path.exists(tmp):
+                with open(tmp, "rb") as f:
+                    body = f.read()
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+        # 关键：curl 被 -m 截断时 https_code 仍然是 200（响应头早就到了），
+        # 只有退出码能反映"传输没完成"。不查它就会拿到半截 JSON。
+        if proc.returncode != 0:
+            if proc.returncode == 22:      # curl 22 = HTTP 4xx/5xx（-f 才触发）
+                raise urllib.error.HTTPError(url, int(code or 0), "HTTP error", None, None)
+            last = f"exit{proc.returncode}/http{code or '000'}"
+            log.debug(f"curl 中断 {last}（第 {attempt + 1} 次）：{url}")
+            time.sleep(2.0 + attempt * 1.5)
+            continue
+
+        if code == "200" and body:
+            return body
+        if code == "404":
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+        last = code or "000"
+        log.debug(f"curl {last}（第 {attempt + 1} 次）：{url}")
+        time.sleep(2.0 + attempt * 1.5)
+    raise RuntimeError(f"curl 拿不到（最后一次 {last}）：{url}")
+
+
 def _request(url: str) -> bytes:
-    """带退避重试的 GET。限速断连是常态，所以失败不立刻放弃。"""
+    """带退避重试的 GET。默认 curl，没装 curl 才用 urllib。"""
+    if shutil.which("curl"):
+        return _request_curl(url)
+
+    global _CURL_WARNED
+    if not _CURL_WARNED:
+        log.warning("系统没装 curl，退回 urllib（可能因指纹限速持续超时）")
+        _CURL_WARNED = True
+
     last = None
     for attempt in range(RETRIES):
         try:

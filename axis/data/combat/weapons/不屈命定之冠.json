@@ -1,0 +1,173 @@
+{
+ "game_id": "21020056",
+ "name_cn": "不屈命定之冠",
+ "name_en": "Defier's Thorn",
+ "rarity": 5,
+ "weapon_type": "迅刀",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21020056_UI.T_IconWeapon21020056_UI",
+ "desc": "The surging tides force the crown of thorns upon the knight, out of which the knight forges this sword.\nUnburdened by the crown, the knight waded through the roaring waves unwaveringly.",
+ "effect_name": "自由骑士之舞",
+ "effect_text": "生命提升{0}。施放变奏技能或普攻后{3}秒内，自身造成伤害无视目标{1}防御，当目标的风蚀效应不少于1层时，对目标造成的伤害加深{2}。",
+ "max_atk": 412.5,
+ "sub_stat": "生命",
+ "sub_value_max": 72.225,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "8%",
+   "10%",
+   "12%",
+   "14%",
+   "16%"
+  ],
+  [
+   "20%",
+   "25%",
+   "30%",
+   "35%",
+   "40%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "8%",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "10%",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "14%",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "25%",
+   "value": 25.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "35%",
+   "value": 35.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "40%",
+   "value": 40.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "15",
+   "value": 15.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

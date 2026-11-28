@@ -1,0 +1,136 @@
+{
+ "game_id": "21040094",
+ "name_cn": "酩酊的英雄志",
+ "name_en": "Legend of Drunken Hero",
+ "rarity": 4,
+ "weapon_type": "臂铠",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21040094_UI.T_IconWeapon21040094_UI",
+ "desc": "This weapon draws its design inspiration from the play—Legend of Drunken Hero.\nFrom the cup flows a liquid that grants courage and strength, empowering the hero to defy fate and turn the tide with his gauntlets. Yet in this intoxicating delight lies peril—dulled senses become the hero's undoing as enemies close in. Thus, in those wine-stained pages, one always read about triumphs followed by defeats.",
+ "effect_name": "修辞",
+ "effect_text": "对带有【异常效应】的怪物造成伤害时，自身攻击提升{0}，持续{1}秒，每秒可触发1次，可叠加{2}层。",
+ "max_atk": 462.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 18.225,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "4%",
+   "5%",
+   "6%",
+   "7%",
+   "8%"
+  ],
+  [
+   "10",
+   "10",
+   "10",
+   "10",
+   "10"
+  ],
+  [
+   "4",
+   "4",
+   "4",
+   "4",
+   "4"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "4%",
+   "value": 4.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "5%",
+   "value": 5.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "6%",
+   "value": 6.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "7%",
+   "value": 7.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "8%",
+   "value": 8.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

@@ -1,0 +1,247 @@
+{
+ "game_id": "21050036",
+ "name_cn": "星序协响",
+ "name_en": "Stellar Symphony",
+ "rarity": 5,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050027_UI.T_IconWeapon21050027_UI",
+ "desc": "A rectifier bearing an energy core that simulates the lifecycle of stars—an infinite loop that originates from a singularity and ends in explosive demise. The celestial debris collides in thunderous rumbles, heralding the birth of a new star.",
+ "effect_name": "群星迭律",
+ "effect_text": "生命提升{0}。施放共鸣解放时，回复自身{1}点协奏能量，每{2}秒可触发{3}次。共鸣技能造成治疗时，使附近队伍中所有角色的攻击提升{4}，持续{5}秒，同名效果之间不可叠加。",
+ "max_atk": 412.5,
+ "sub_stat": "共鸣效率",
+ "sub_value_max": 77.04,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "8",
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ],
+  [
+   "14%",
+   "17.5%",
+   "21%",
+   "24.5%",
+   "28%"
+  ],
+  [
+   "30",
+   "30",
+   "30",
+   "30",
+   "30"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "16",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "14%",
+   "value": 14.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "17.5%",
+   "value": 17.5
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "24.5%",
+   "value": 24.5
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "28%",
+   "value": 28.0
+  },
+  {
+   "refine": 1,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 5,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

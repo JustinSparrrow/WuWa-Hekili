@@ -1,0 +1,136 @@
+{
+ "game_id": "21030016",
+ "name_cn": "死与舞",
+ "name_en": "The Last Dance",
+ "rarity": 5,
+ "weapon_type": "佩枪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21030017_UI.T_IconWeapon21030017_UI",
+ "desc": "The radiant crystals, ever shattering and reshaping, beckon you into a treacherous dance, a gamble where life is the wager. Cortado, cortado... relentlessly draw each other in until all we can hear are our quivers. When the crimson finale arrives, remember, death comes for all.",
+ "effect_name": "缄默悼词",
+ "effect_text": "攻击提升{0}。施放变奏技能或共鸣解放时，自身共鸣技能伤害加成提升{1}，持续{2}秒。",
+ "max_atk": 500.0,
+ "sub_stat": "暴击伤害",
+ "sub_value_max": 72.0,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "48%",
+   "60%",
+   "72%",
+   "84%",
+   "96%"
+  ],
+  [
+   "5",
+   "5",
+   "5",
+   "5",
+   "5"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "48%",
+   "value": 48.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "60%",
+   "value": 60.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "72%",
+   "value": 72.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "84%",
+   "value": 84.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "96%",
+   "value": 96.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

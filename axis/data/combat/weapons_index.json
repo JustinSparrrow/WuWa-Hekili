@@ -1,0 +1,989 @@
+{
+ "source": "static.nanoka.cc",
+ "version": "3.8",
+ "lang": "zh",
+ "count": 98,
+ "updated_at": "2026-11-28T20:50:15",
+ "weapons": {
+  "21010015": {
+   "name_cn": "浩境粼光",
+   "name_en": "Lustrous Razor",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 587.5,
+   "sub_stat": "攻击",
+   "effect_name": "扬波无止",
+   "file": "weapons/浩境粼光.json"
+  },
+  "21010016": {
+   "name_cn": "苍鳞千嶂",
+   "name_en": "Verdant Summit",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "金戈铁马",
+   "file": "weapons/苍鳞千嶂.json"
+  },
+  "21010024": {
+   "name_cn": "异响空灵",
+   "name_en": "Discord",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "咏叹之音",
+   "file": "weapons/异响空灵.json"
+  },
+  "21010026": {
+   "name_cn": "时和岁稔",
+   "name_en": "Ages of Harvest",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "承天之祐",
+   "file": "weapons/时和岁稔.json"
+  },
+  "21010034": {
+   "name_cn": "重破刃-41型",
+   "name_en": "Broadblade#41",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 412.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "兼收并蓄",
+   "file": "weapons/重破刃-41型.json"
+  },
+  "21010036": {
+   "name_cn": "焰痕",
+   "name_en": "Wildfire Mark",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "闪耀星火",
+   "file": "weapons/焰痕.json"
+  },
+  "21010044": {
+   "name_cn": "永夜长明",
+   "name_en": "Dauntless Evernight",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 337.5,
+   "sub_stat": "防御",
+   "effect_name": "枕戈待旦",
+   "file": "weapons/永夜长明.json"
+  },
+  "21010045": {
+   "name_cn": "源能机锋",
+   "name_en": "Radiance Cleaver",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "拓界者",
+   "file": "weapons/源能机锋.json"
+  },
+  "21010046": {
+   "name_cn": "驭冕铸雷之权",
+   "name_en": "Thunderflare Dominion",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 675.0,
+   "sub_stat": "暴击",
+   "effect_name": "炽烈权霆",
+   "file": "weapons/驭冕铸雷之权.json"
+  },
+  "21010056": {
+   "name_cn": "昙切",
+   "name_en": "Kumokiri",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "命弦",
+   "file": "weapons/昙切.json"
+  },
+  "21010064": {
+   "name_cn": "东落",
+   "name_en": "Helios Cleaver",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 412.5,
+   "sub_stat": "攻击",
+   "effect_name": "潜能蕴蓄",
+   "file": "weapons/东落.json"
+  },
+  "21010066": {
+   "name_cn": "宙算仪轨",
+   "name_en": "Starfield Calibrator",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 412.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "定解",
+   "file": "weapons/宙算仪轨.json"
+  },
+  "21010074": {
+   "name_cn": "纹秋",
+   "name_en": "Autumntrace",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 412.5,
+   "sub_stat": "暴击",
+   "effect_name": "锋芒所向",
+   "file": "weapons/纹秋.json"
+  },
+  "21010076": {
+   "name_cn": "千般渡",
+   "name_en": "Thousandfold Deliverance",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": 412.5,
+   "sub_stat": "生命",
+   "effect_name": "召鬼呼星",
+   "file": "weapons/千般渡.json"
+  },
+  "21010084": {
+   "name_cn": "凋亡频移",
+   "name_en": "Waning Redshift",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "彼岸眼瞳",
+   "file": "weapons/凋亡频移.json"
+  },
+  "21010094": {
+   "name_cn": "容赦的沉思录",
+   "name_en": "Meditations on Mercy",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "修辞",
+   "file": "weapons/容赦的沉思录.json"
+  },
+  "21010104": {
+   "name_cn": "金穹",
+   "name_en": "Aureate Zenith",
+   "rarity": 4,
+   "type": "长刃",
+   "max_atk": 412.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "狩潮之誓",
+   "file": "weapons/金穹.json"
+  },
+  "21020015": {
+   "name_cn": "千古洑流",
+   "name_en": "Emerald of Genesis",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "流涡无垠",
+   "file": "weapons/千古洑流.json"
+  },
+  "21020016": {
+   "name_cn": "赫奕流明",
+   "name_en": "Blazing Brilliance",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "丹煌灼羽",
+   "file": "weapons/赫奕流明.json"
+  },
+  "21020017": {
+   "name_cn": "心之锚",
+   "name_en": "Somnoire Anchor",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "喵呜！",
+   "file": "weapons/心之锚.json"
+  },
+  "21020024": {
+   "name_cn": "行进序曲",
+   "name_en": "Overture",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "咏叹之音",
+   "file": "weapons/行进序曲.json"
+  },
+  "21020026": {
+   "name_cn": "裁春",
+   "name_en": "Red Spring",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "终始之外",
+   "file": "weapons/裁春.json"
+  },
+  "21020034": {
+   "name_cn": "瞬斩刀-18型",
+   "name_en": "Sword#18",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 387.5,
+   "sub_stat": "攻击",
+   "effect_name": "踔时之进",
+   "file": "weapons/瞬斩刀-18型.json"
+  },
+  "21020036": {
+   "name_cn": "不灭航路",
+   "name_en": "Unflickering Valor",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 412.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "欢笑海",
+   "file": "weapons/不灭航路.json"
+  },
+  "21020044": {
+   "name_cn": "不归孤军",
+   "name_en": "Commando of Conviction",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 412.5,
+   "sub_stat": "攻击",
+   "effect_name": "一往无前",
+   "file": "weapons/不归孤军.json"
+  },
+  "21020045": {
+   "name_cn": "镭射切变",
+   "name_en": "Laser Shearer",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "先觉者",
+   "file": "weapons/镭射切变.json"
+  },
+  "21020046": {
+   "name_cn": "血誓盟约",
+   "name_en": "Bloodpact's Pledge",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "和鸣谐振",
+   "file": "weapons/血誓盟约.json"
+  },
+  "21020056": {
+   "name_cn": "不屈命定之冠",
+   "name_en": "Defier's Thorn",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 412.5,
+   "sub_stat": "生命",
+   "effect_name": "自由骑士之舞",
+   "file": "weapons/不屈命定之冠.json"
+  },
+  "21020064": {
+   "name_cn": "西升",
+   "name_en": "Lunar Cutter",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 412.5,
+   "sub_stat": "攻击",
+   "effect_name": "天时引动",
+   "file": "weapons/西升.json"
+  },
+  "21020066": {
+   "name_cn": "裁竹",
+   "name_en": "Emerald Sentence",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "人定",
+   "file": "weapons/裁竹.json"
+  },
+  "21020074": {
+   "name_cn": "飞景",
+   "name_en": "Lumingloss",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 387.5,
+   "sub_stat": "攻击",
+   "effect_name": "白刃疾风",
+   "file": "weapons/飞景.json"
+  },
+  "21020076": {
+   "name_cn": "永远的启明星",
+   "name_en": "Everbright Polestar",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "逐星",
+   "file": "weapons/永远的启明星.json"
+  },
+  "21020084": {
+   "name_cn": "永续坍缩",
+   "name_en": "Endless Collapse",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "彼岸眼瞳",
+   "file": "weapons/永续坍缩.json"
+  },
+  "21020086": {
+   "name_cn": "灼霜",
+   "name_en": "Frostburn",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "再无我",
+   "file": "weapons/灼霜.json"
+  },
+  "21020094": {
+   "name_cn": "风流的寓言诗",
+   "name_en": "Fables of Wisdom",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "修辞",
+   "file": "weapons/风流的寓言诗.json"
+  },
+  "21020096": {
+   "name_cn": "天之苍苍",
+   "name_en": "Azure Oath",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "千仞无枝",
+   "file": "weapons/天之苍苍.json"
+  },
+  "21020104": {
+   "name_cn": "翼锋",
+   "name_en": "Feather Edge",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": 412.5,
+   "sub_stat": "暴击",
+   "effect_name": "狩潮之誓",
+   "file": "weapons/翼锋.json"
+  },
+  "21020106": {
+   "name_cn": "云琅",
+   "name_en": "Glint of Clouds",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "却邪",
+   "file": "weapons/云琅.json"
+  },
+  "21020107": {
+   "name_cn": "沉冥",
+   "name_en": "Unspoken Rue",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "囚雷困雨",
+   "file": "weapons/沉冥.json"
+  },
+  "21030015": {
+   "name_cn": "停驻之烟",
+   "name_en": "Static Mist",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "削肉蚀骨",
+   "file": "weapons/停驻之烟.json"
+  },
+  "21030016": {
+   "name_cn": "死与舞",
+   "name_en": "The Last Dance",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击伤害",
+   "effect_name": "缄默悼词",
+   "file": "weapons/死与舞.json"
+  },
+  "21030024": {
+   "name_cn": "华彩乐段",
+   "name_en": "Cadenza",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "咏叹之音",
+   "file": "weapons/华彩乐段.json"
+  },
+  "21030026": {
+   "name_cn": "林间的咏叹调",
+   "name_en": "Woodland Aria",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "长夏咏颂",
+   "file": "weapons/林间的咏叹调.json"
+  },
+  "21030034": {
+   "name_cn": "穿击枪-26型",
+   "name_en": "Pistols#26",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 387.5,
+   "sub_stat": "攻击",
+   "effect_name": "穷理洞彻",
+   "file": "weapons/穿击枪-26型.json"
+  },
+  "21030036": {
+   "name_cn": "光影双生",
+   "name_en": "Lux & Umbra",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "复归于火",
+   "file": "weapons/光影双生.json"
+  },
+  "21030044": {
+   "name_cn": "无眠烈火",
+   "name_en": "Undying Flame",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 412.5,
+   "sub_stat": "攻击",
+   "effect_name": "赤胆丹心",
+   "file": "weapons/无眠烈火.json"
+  },
+  "21030045": {
+   "name_cn": "相位涟漪",
+   "name_en": "Phasic Homogenizer",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "洞见者",
+   "file": "weapons/相位涟漪.json"
+  },
+  "21030046": {
+   "name_cn": "溢彩荧辉",
+   "name_en": "Spectrum Blaster",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "考勤豁免协议",
+   "file": "weapons/溢彩荧辉.json"
+  },
+  "21030056": {
+   "name_cn": "蜃影",
+   "name_en": "Spectral Trigger",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "沉梦",
+   "file": "weapons/蜃影.json"
+  },
+  "21030064": {
+   "name_cn": "飞逝",
+   "name_en": "Novaburst",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 412.5,
+   "sub_stat": "攻击",
+   "effect_name": "一息万变",
+   "file": "weapons/飞逝.json"
+  },
+  "21030066": {
+   "name_cn": "碎骨",
+   "name_en": "Skull Thrasher",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击伤害",
+   "effect_name": "独醒",
+   "file": "weapons/碎骨.json"
+  },
+  "21030074": {
+   "name_cn": "奔雷",
+   "name_en": "Thunderbolt",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 387.5,
+   "sub_stat": "攻击",
+   "effect_name": "锐不可当",
+   "file": "weapons/奔雷.json"
+  },
+  "21030076": {
+   "name_cn": "安魂",
+   "name_en": "Lullaby",
+   "rarity": 5,
+   "type": "佩枪",
+   "max_atk": 412.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "幻梦安魂语",
+   "file": "weapons/安魂.json"
+  },
+  "21030084": {
+   "name_cn": "悖论喷流",
+   "name_en": "Relativistic Jet",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "彼岸眼瞳",
+   "file": "weapons/悖论喷流.json"
+  },
+  "21030094": {
+   "name_cn": "叙别的罗曼史",
+   "name_en": "Romance in Farewell",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "修辞",
+   "file": "weapons/叙别的罗曼史.json"
+  },
+  "21030104": {
+   "name_cn": "阳焰",
+   "name_en": "Solar Flame",
+   "rarity": 4,
+   "type": "佩枪",
+   "max_atk": 412.5,
+   "sub_stat": "暴击",
+   "effect_name": "狩潮之誓",
+   "file": "weapons/阳焰.json"
+  },
+  "21040015": {
+   "name_cn": "擎渊怒涛",
+   "name_en": "Abyss Surges",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "攻击",
+   "effect_name": "噬渊沦亡",
+   "file": "weapons/擎渊怒涛.json"
+  },
+  "21040016": {
+   "name_cn": "诸方玄枢",
+   "name_en": "Verity's Handle",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "探源逐本",
+   "file": "weapons/诸方玄枢.json"
+  },
+  "21040024": {
+   "name_cn": "呼啸重音",
+   "name_en": "Marcato",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "咏叹之音",
+   "file": "weapons/呼啸重音.json"
+  },
+  "21040026": {
+   "name_cn": "悲喜剧",
+   "name_en": "Tragicomedy",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "愚人欢歌",
+   "file": "weapons/悲喜剧.json"
+  },
+  "21040034": {
+   "name_cn": "钢影拳-21丁型",
+   "name_en": "Gauntlets#21D",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 387.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "谋定入微",
+   "file": "weapons/钢影拳-21丁型.json"
+  },
+  "21040036": {
+   "name_cn": "焰光裁定",
+   "name_en": "Blazing Justice",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "破暗者",
+   "file": "weapons/焰光裁定.json"
+  },
+  "21040044": {
+   "name_cn": "袍泽之固",
+   "name_en": "Amity Accord",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 337.5,
+   "sub_stat": "防御",
+   "effect_name": "无衣长歌",
+   "file": "weapons/袍泽之固.json"
+  },
+  "21040045": {
+   "name_cn": "脉冲协臂",
+   "name_en": "Pulsation Bracer",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "攻关者",
+   "file": "weapons/脉冲协臂.json"
+  },
+  "21040046": {
+   "name_cn": "万物持存的注释",
+   "name_en": "Moongazer's Sigil",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "昼月缀界",
+   "file": "weapons/万物持存的注释.json"
+  },
+  "21040056": {
+   "name_cn": "白昼之脊",
+   "name_en": "Daybreaker's Spine",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "缝合晨昏",
+   "file": "weapons/白昼之脊.json"
+  },
+  "21040064": {
+   "name_cn": "骇行",
+   "name_en": "Hollow Mirage",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 412.5,
+   "sub_stat": "攻击",
+   "effect_name": "旋星相佑",
+   "file": "weapons/骇行.json"
+  },
+  "21040066": {
+   "name_cn": "昭日译注",
+   "name_en": "Solsworn Ciphers",
+   "rarity": 5,
+   "type": "臂铠",
+   "max_atk": 587.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "近日点",
+   "file": "weapons/昭日译注.json"
+  },
+  "21040074": {
+   "name_cn": "金掌",
+   "name_en": "Stonard",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 412.5,
+   "sub_stat": "暴击",
+   "effect_name": "破壁攻坚",
+   "file": "weapons/金掌.json"
+  },
+  "21040084": {
+   "name_cn": "尘云旋臂",
+   "name_en": "Celestial Spiral",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "彼岸眼瞳",
+   "file": "weapons/尘云旋臂.json"
+  },
+  "21040094": {
+   "name_cn": "酩酊的英雄志",
+   "name_en": "Legend of Drunken Hero",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "修辞",
+   "file": "weapons/酩酊的英雄志.json"
+  },
+  "21040104": {
+   "name_cn": "凌空",
+   "name_en": "Aether Strike",
+   "rarity": 4,
+   "type": "臂铠",
+   "max_atk": 412.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "狩潮之誓",
+   "file": "weapons/凌空.json"
+  },
+  "21050015": {
+   "name_cn": "漪澜浮录",
+   "name_en": "Cosmic Ripples",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 500.0,
+   "sub_stat": "攻击",
+   "effect_name": "浮波万顷",
+   "file": "weapons/漪澜浮录.json"
+  },
+  "21050016": {
+   "name_cn": "掣傀之手",
+   "name_en": "Stringmaster",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "密电增幅",
+   "file": "weapons/掣傀之手.json"
+  },
+  "21050017": {
+   "name_cn": "渊海回声",
+   "name_en": "Call of the Abyss",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "天星瞭望",
+   "file": "weapons/渊海回声.json"
+  },
+  "21050024": {
+   "name_cn": "奇幻变奏",
+   "name_en": "Variation",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "咏叹之音",
+   "file": "weapons/奇幻变奏.json"
+  },
+  "21050026": {
+   "name_cn": "琼枝冰绡",
+   "name_en": "Rime-Draped Sprouts",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击伤害",
+   "effect_name": "景外之景",
+   "file": "weapons/琼枝冰绡.json"
+  },
+  "21050027": {
+   "name_cn": "大海的馈赠",
+   "name_en": "Ocean's Gift",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "渔获",
+   "file": "weapons/大海的馈赠.json"
+  },
+  "21050034": {
+   "name_cn": "鸣动仪-25型",
+   "name_en": "Rectifier#25",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 337.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "创制开先",
+   "file": "weapons/鸣动仪-25型.json"
+  },
+  "21050036": {
+   "name_cn": "星序协响",
+   "name_en": "Stellar Symphony",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 412.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "群星迭律",
+   "file": "weapons/星序协响.json"
+  },
+  "21050044": {
+   "name_cn": "今州守望",
+   "name_en": "Jinzhou Keeper",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 387.5,
+   "sub_stat": "攻击",
+   "effect_name": "忠诚卫士",
+   "file": "weapons/今州守望.json"
+  },
+  "21050045": {
+   "name_cn": "玻色星仪",
+   "name_en": "Boson Astrolabe",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 525.0,
+   "sub_stat": "共鸣效率",
+   "effect_name": "观测者",
+   "file": "weapons/玻色星仪.json"
+  },
+  "21050046": {
+   "name_cn": "和光回唱",
+   "name_en": "Luminous Hymn",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "衔枝者赞诗",
+   "file": "weapons/和光回唱.json"
+  },
+  "21050056": {
+   "name_cn": "海的呢喃",
+   "name_en": "Whispers of Sirens",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击伤害",
+   "effect_name": "在海中",
+   "file": "weapons/海的呢喃.json"
+  },
+  "21050064": {
+   "name_cn": "异度",
+   "name_en": "Comet Flare",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 412.5,
+   "sub_stat": "生命",
+   "effect_name": "重光护持",
+   "file": "weapons/异度.json"
+  },
+  "21050066": {
+   "name_cn": "幽冥的忘忧章",
+   "name_en": "Lethean Elegy",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "安魂曲",
+   "file": "weapons/幽冥的忘忧章.json"
+  },
+  "21050074": {
+   "name_cn": "清音",
+   "name_en": "Augment",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 412.5,
+   "sub_stat": "暴击",
+   "effect_name": "刚柔并出",
+   "file": "weapons/清音.json"
+  },
+  "21050076": {
+   "name_cn": "赝作的矮星",
+   "name_en": "Forged Dwarf Star",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 500.0,
+   "sub_stat": "暴击",
+   "effect_name": "寂静",
+   "file": "weapons/赝作的矮星.json"
+  },
+  "21050084": {
+   "name_cn": "核熔星盘",
+   "name_en": "Fusion Accretion",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "彼岸眼瞳",
+   "file": "weapons/核熔星盘.json"
+  },
+  "21050086": {
+   "name_cn": "存帧",
+   "name_en": "Freeze Frame",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "光殉",
+   "file": "weapons/存帧.json"
+  },
+  "21050094": {
+   "name_cn": "虚饰的华尔兹",
+   "name_en": "Waltz in Masquerade",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 462.5,
+   "sub_stat": "攻击",
+   "effect_name": "修辞",
+   "file": "weapons/虚饰的华尔兹.json"
+  },
+  "21050096": {
+   "name_cn": "栖霞饮露",
+   "name_en": "Firstlight's Herald",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 412.5,
+   "sub_stat": "共鸣效率",
+   "effect_name": "簪春",
+   "file": "weapons/栖霞饮露.json"
+  },
+  "21050104": {
+   "name_cn": "曜光",
+   "name_en": "Radiant Dawn",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": 412.5,
+   "sub_stat": "暴击伤害",
+   "effect_name": "狩潮之誓",
+   "file": "weapons/曜光.json"
+  },
+  "21050116": {
+   "name_cn": "玉阙玄华",
+   "name_en": "Blooming Jadehaven",
+   "rarity": 5,
+   "type": "音感仪",
+   "max_atk": 587.5,
+   "sub_stat": "暴击",
+   "effect_name": "百巧琢锋",
+   "file": "weapons/玉阙玄华.json"
+  },
+  "80080001": {
+   "name_cn": "投影·心之锚",
+   "name_en": "Projection: Somnoire Anchor",
+   "rarity": 4,
+   "type": "迅刀",
+   "max_atk": null,
+   "sub_stat": null,
+   "effect_name": "",
+   "file": "weapons/投影·心之锚.json"
+  },
+  "80080007": {
+   "name_cn": "投影·桃夭灼灼",
+   "name_en": "Projection - Peach Blossom",
+   "rarity": 5,
+   "type": "长刃",
+   "max_atk": null,
+   "sub_stat": null,
+   "effect_name": "",
+   "file": "weapons/投影·桃夭灼灼.json"
+  },
+  "80080008": {
+   "name_cn": "投影·大海的馈赠",
+   "name_en": "Projection: Ocean's Gift",
+   "rarity": 4,
+   "type": "音感仪",
+   "max_atk": null,
+   "sub_stat": null,
+   "effect_name": "",
+   "file": "weapons/投影·大海的馈赠.json"
+  },
+  "80080009": {
+   "name_cn": "投影·千技成锋",
+   "name_en": "Projection: Blade of a Thousand Arts",
+   "rarity": 5,
+   "type": "迅刀",
+   "max_atk": null,
+   "sub_stat": null,
+   "effect_name": "",
+   "file": "weapons/投影·千技成锋.json"
+  }
+ }
+}

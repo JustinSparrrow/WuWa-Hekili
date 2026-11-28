@@ -53,7 +53,9 @@ import combat_fetcher as cf                         # noqa: E402  复用解析�
 # 同上：数据跟着 axis 模块走，本文件在 axis/factory/，上一级是 axis/
 AXIS_DIR = os.path.dirname(HERE)
 DEFAULT_DB = os.path.join(AXIS_DIR, "data", "combat.db")
-INDEX_JSON = os.path.join(AXIS_DIR, "data", "combat", "index.json")
+COMBAT_DIR = os.path.join(AXIS_DIR, "data", "combat")
+INDEX_JSON = os.path.join(COMBAT_DIR, "index.json")
+WEAPON_DIR = os.path.join(COMBAT_DIR, "weapons")          # weapon_fetcher 的抽取结果
 
 PRAGMA = """
 PRAGMA journal_mode = WAL;
@@ -149,6 +151,42 @@ CREATE TABLE IF NOT EXISTS chain (
   UNIQUE(character_id, level)
 );
 
+-- 武器：一把一行，只存 90 级终态（和角色同样的取舍）
+-- 特效只留原文 + 参数，不做结构化：一条特效里塞了条件、触发方式、状态名、
+-- 叠层规则，硬解析必错，错了还看不出来（数值长得都很合理）。结构化留给
+-- 后面专门的 effect 表，那里有 source_text 兜底和人工校对。
+CREATE TABLE IF NOT EXISTS weapon (
+  id             INTEGER PRIMARY KEY,
+  dataset_id     INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  game_id        TEXT NOT NULL,
+  name_cn        TEXT NOT NULL,
+  name_en        TEXT,
+  rarity         INTEGER,
+  weapon_type_id INTEGER REFERENCES weapon_type(id),
+  icon           TEXT,
+  desc           TEXT,
+  effect_name    TEXT,
+  effect_text    TEXT,
+  max_atk        REAL,
+  sub_stat       TEXT,
+  sub_value_max  REAL,
+  sub_is_percent INTEGER,
+  is_cosmetic    INTEGER NOT NULL DEFAULT 0,   -- 1 = 外观皮肤（投影系列），无数值
+  UNIQUE(dataset_id, game_id)
+);
+
+-- 精炼参数：{0}{1}... 每个占位符 × 五档
+-- 存成行而不是 JSON，是为了能直接问"哪些武器的攻击加成满精炼超过 20%"
+CREATE TABLE IF NOT EXISTS weapon_refine (
+  id         INTEGER PRIMARY KEY,
+  weapon_id  INTEGER NOT NULL REFERENCES weapon(id) ON DELETE CASCADE,
+  refine     INTEGER NOT NULL,
+  slot       INTEGER NOT NULL,
+  value_text TEXT,
+  value      REAL,
+  UNIQUE(weapon_id, refine, slot)
+);
+
 -- 唯一不参与重建的表：用文本业务键，重建多少次都不会断链
 CREATE TABLE IF NOT EXISTS observed_value (
   id            INTEGER PRIMARY KEY,
@@ -172,12 +210,17 @@ CREATE INDEX IF NOT EXISTS idx_param_label      ON skill_param(label);
 CREATE INDEX IF NOT EXISTS idx_char_name        ON character(name_cn);
 CREATE INDEX IF NOT EXISTS idx_char_code        ON character(code);
 CREATE INDEX IF NOT EXISTS idx_obs_subject      ON observed_value(character_key, subject_kind, field);
+CREATE INDEX IF NOT EXISTS idx_weapon_name      ON weapon(name_cn);
+CREATE INDEX IF NOT EXISTS idx_weapon_type      ON weapon(weapon_type_id);
+CREATE INDEX IF NOT EXISTS idx_weapon_rarity    ON weapon(rarity);
+CREATE INDEX IF NOT EXISTS idx_wref_stat        ON weapon_refine(weapon_id, refine);
 """
 
 DROP_VIEWS = """
 DROP VIEW IF EXISTS v_action;
 DROP VIEW IF EXISTS v_concert;
 DROP VIEW IF EXISTS v_cooldown;
+DROP VIEW IF EXISTS v_weapon;
 """
 
 # effective = 有实测用实测，没有用解包值。上层只认这一列，不关心数据来源。
@@ -216,6 +259,21 @@ FROM v_action WHERE kind = 'concert';
 CREATE VIEW v_cooldown AS
 SELECT character, slot, label, effective AS cd_seconds
 FROM v_action WHERE kind = 'cd';
+
+-- 武器速查：副属性值已按 is_percent 换算成人和游戏里看到的数字
+CREATE VIEW v_weapon AS
+SELECT w.name_cn, w.name_en, w.rarity,
+       wt.name_cn AS type,
+       w.max_atk,
+       w.sub_stat,
+       w.sub_value_max,
+       CASE WHEN w.sub_is_percent = 1 THEN 'percent' ELSE 'flat' END AS sub_kind,
+       w.effect_name,
+       w.effect_text,
+       w.is_cosmetic
+FROM weapon w
+LEFT JOIN weapon_type wt ON wt.id = w.weapon_type_id
+WHERE w.dataset_id = (SELECT MAX(id) FROM dataset);
 """
 
 
@@ -267,7 +325,8 @@ def _load_raws(raw_dir: str) -> list:
         return []
     groups: dict = {}
     for fn in sorted(os.listdir(raw_dir)):
-        if not fn.endswith(".json"):
+        # 跳过 _names.json 这类辅助文件：它以 .json 结尾但不是角色数据
+        if not fn.endswith(".json") or fn.startswith("_"):
             continue
         try:
             with open(os.path.join(raw_dir, fn), encoding="utf-8") as f:
@@ -330,6 +389,52 @@ def _insert_character(cur: sqlite3.Cursor, obj: dict, dataset_id: int) -> int:
     return cid
 
 
+def _load_weapons() -> list:
+    """读 weapon_fetcher 的抽取结果（不是 _raw，_raw 里是没拆过的原始结构）。"""
+    if not os.path.isdir(WEAPON_DIR):
+        return []
+    out = []
+    for fn in sorted(os.listdir(WEAPON_DIR)):
+        if not fn.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(WEAPON_DIR, fn), encoding="utf-8") as f:
+                out.append(json.load(f))
+        except (OSError, json.JSONDecodeError):
+            log.warning("跳过坏武器文件 %s", fn)
+    return out
+
+
+def _weapon_type_id(cur: sqlite3.Cursor, name: str | None) -> int | None:
+    """武器类型按中文名查 id。查不到返回 NULL 而不是报错 —— 新品类型先入库再补映射。"""
+    if not name:
+        return None
+    row = cur.execute("SELECT id FROM weapon_type WHERE name_cn = ?", (name,)).fetchone()
+    return row[0] if row else None
+
+
+def _insert_weapon(cur: sqlite3.Cursor, obj: dict, dataset_id: int) -> int:
+    cur.execute(
+        """INSERT INTO weapon(dataset_id, game_id, name_cn, name_en, rarity,
+                              weapon_type_id, icon, desc, effect_name, effect_text,
+                              max_atk, sub_stat, sub_value_max, sub_is_percent, is_cosmetic)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (dataset_id, obj.get("game_id"), obj.get("name_cn"), obj.get("name_en"),
+         obj.get("rarity"), _weapon_type_id(cur, obj.get("weapon_type")),
+         obj.get("icon"), obj.get("desc"), obj.get("effect_name"), obj.get("effect_text"),
+         obj.get("max_atk"), obj.get("sub_stat"), obj.get("sub_value_max"),
+         obj.get("sub_is_percent"), obj.get("is_cosmetic") or 0),
+    )
+    wid = cur.lastrowid
+    for r in obj.get("refines") or []:
+        cur.execute(
+            """INSERT INTO weapon_refine(weapon_id, refine, slot, value_text, value)
+               VALUES(?,?,?,?,?)""",
+            (wid, r.get("refine"), r.get("slot"), r.get("value_text"), r.get("value")),
+        )
+    return wid
+
+
 def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Connection:
     raw_dir = raw_dir or os.path.join(AXIS_DIR, "data", "combat", "_raw")
     meta = _read_index_meta()
@@ -356,6 +461,7 @@ def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Conn
     # 只清本数据集的数据。级联会把 skill/skill_param/chain/tag/trait 一起带走，
     # observed_value 因为用文本键、没有外键，不受影响。
     cur.execute("DELETE FROM character WHERE dataset_id = ?", (dataset_id,))
+    cur.execute("DELETE FROM weapon WHERE dataset_id = ?", (dataset_id,))
 
     codes = cf._load_code_map()
     groups = _load_raws(raw_dir)
@@ -370,25 +476,47 @@ def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Conn
         total_chars += 1
         total_params += sum(len(s.get("params") or []) for s in obj.get("skills") or [])
 
+    weapons = _load_weapons()
+    for w in weapons:
+        _insert_weapon(cur, w, dataset_id)
+
     conn.commit()
     conn.executescript(DROP_VIEWS)
     conn.executescript(VIEWS)
     conn.commit()
 
-    log.info("建库完成：%d 角色 / %d 参数 -> %s", total_chars, total_params, db_path)
-    print(f"建库完成：{total_chars} 个角色，{total_params} 条参数，数据集 v{version}")
+    log.info("建库完成：%d 角色 / %d 参数 / %d 武器 -> %s",
+             total_chars, total_params, len(weapons), db_path)
+    print(f"建库完成：{total_chars} 个角色，{total_params} 条参数，{len(weapons)} 把武器，"
+          f"数据集 v{version}")
     print(f"数据库：{db_path}")
     return conn
 
 
+_NAMES_CACHE: dict | None = None
+
+
+def _raw_names() -> dict:
+    """
+    game_id -> 英文名。
+
+    zh 版角色 JSON 里没有英文名（只有中文 name），所以抓取时单独存了一份
+    `_raw/_names.json`。之前这里错从 index.json 的 `name` 字段取，而那个字段
+    存的是中文名，导致 61 个角色的 name_en 全是中文。
+    """
+    global _NAMES_CACHE
+    if _NAMES_CACHE is None:
+        path = os.path.join(AXIS_DIR, "data", "combat", "_raw", "_names.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _NAMES_CACHE = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            _NAMES_CACHE = {}
+    return _NAMES_CACHE
+
+
 def _en_of(game_id: str) -> str | None:
-    """索引里存着英文名，_raw 里没有，建库时补回来。"""
-    try:
-        with open(INDEX_JSON, encoding="utf-8") as f:
-            rec = (json.load(f).get("characters") or {}).get(game_id)
-        return (rec or {}).get("name")
-    except (OSError, json.JSONDecodeError):
-        return None
+    return _raw_names().get(str(game_id))
 
 
 # ---------------------------------------------------------------- 命令
@@ -398,7 +526,8 @@ def cmd_stats(db_path: str) -> None:
     cur = conn.cursor()
     print(f"数据库 {db_path}（{os.path.getsize(db_path) / 1024:.0f} KB）\n")
     tables = ["dataset", "character", "character_tag", "character_trait",
-              "skill", "skill_param", "chain", "observed_value"]
+              "skill", "skill_param", "chain",
+              "weapon", "weapon_refine", "observed_value"]
     for t in tables:
         n = cur.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
         print(f"  {t:<18} {n:>6} 行")
@@ -406,6 +535,16 @@ def cmd_stats(db_path: str) -> None:
     print("\n参数分类：")
     for kind, n in cur.execute("SELECT kind, COUNT(*) FROM skill_param GROUP BY kind ORDER BY 2 DESC"):
         print(f"  {kind:<10} {n:>5}")
+
+    print("\n武器分布：")
+    for r in cur.execute("""SELECT rarity, COUNT(*), SUM(CASE WHEN effect_text IS NULL
+                                                     THEN 1 ELSE 0 END)
+                            FROM weapon WHERE is_cosmetic = 0
+                            GROUP BY rarity ORDER BY rarity DESC"""):
+        print(f"  {r[0]}★  {r[1]:>3} 把（{r[2]} 把无特效文本）")
+    n_cos = cur.execute("SELECT COUNT(*) FROM weapon WHERE is_cosmetic = 1").fetchone()[0]
+    if n_cos:
+        print(f"  另有 {n_cos} 把外观投影（无数值，已标记 is_cosmetic）")
 
     print("\n数据集：")
     for row in cur.execute("SELECT id, version, lang, fetched_at FROM dataset"):
@@ -419,6 +558,17 @@ def cmd_stats(db_path: str) -> None:
         print(f"  {r[0]:<8} {r[1]:<24} {r[2]} 段  {r[3]}")
     if not rows:
         print("  （无数据，检查是否已建库）")
+
+    print("\n抽查（五星武器）：")
+    rows = cur.execute(
+        "SELECT name_cn, type, max_atk, sub_stat, sub_value_max, sub_kind, effect_name "
+        "FROM v_weapon WHERE rarity = 5 ORDER BY name_cn LIMIT 5"
+    ).fetchall()
+    for r in rows:
+        val = f"{r[4]}{'%' if r[5] == 'percent' else ''}"
+        print(f"  {r[0]:<10}{r[1]:<6} ATK {r[2]:<7} {r[3]:<12}{val:<8}{r[6] or '-'}")
+    if not rows:
+        print("  （无武器数据，先跑 weapon_fetcher.py）")
 
 
 def cmd_sql(db_path: str, sql: str) -> None:

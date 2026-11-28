@@ -1,0 +1,173 @@
+{
+ "game_id": "21010015",
+ "name_cn": "浩境粼光",
+ "name_en": "Lustrous Razor",
+ "rarity": 5,
+ "weapon_type": "长刃",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010015_UI.T_IconWeapon21010015_UI",
+ "desc": "Gaze upon this Broadblade, its sharp edges gleaming in the frigid air. Wield it to feel power coursing through you like a raging river.",
+ "effect_name": "扬波无止",
+ "effect_text": "共鸣效率提升{0}。施放共鸣技能时，共鸣解放伤害加成提升{1}，可叠加{2}层，持续{3}秒。",
+ "max_atk": 587.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 36.45,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12.8%",
+   "16%",
+   "19.2%",
+   "22.4%",
+   "25.6%"
+  ],
+  [
+   "7%",
+   "8.75%",
+   "10.5%",
+   "12.25%",
+   "14%"
+  ],
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "12",
+   "12",
+   "12",
+   "12",
+   "12"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12.8%",
+   "value": 12.8
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "19.2%",
+   "value": 19.2
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "22.4%",
+   "value": 22.4
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "25.6%",
+   "value": 25.6
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "7%",
+   "value": 7.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "8.75%",
+   "value": 8.75
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "10.5%",
+   "value": 10.5
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "12.25%",
+   "value": 12.25
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "14%",
+   "value": 14.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "12",
+   "value": 12.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

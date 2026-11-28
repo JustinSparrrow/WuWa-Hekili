@@ -1,0 +1,210 @@
+{
+ "game_id": "21030074",
+ "name_cn": "奔雷",
+ "name_en": "Thunderbolt",
+ "rarity": 4,
+ "weapon_type": "佩枪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21030074_UI.T_IconWeapon21030074_UI",
+ "desc": "These Pistols are ceremonial weapons used in Huanglong's Magistrate Inauguration Ceremonies. The golden ginkgo leaf pattern symbolizes Huanglong's resilience, thriving in a world that has left it behind.",
+ "effect_name": "锐不可当",
+ "effect_text": "造成普攻或重击伤害时，自身共鸣技能伤害加成提升{0}，可叠加{1}层，持续{2}秒。每{3}秒可触发{4}次。",
+ "max_atk": 387.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 36.45,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "7%",
+   "11%",
+   "15%",
+   "19%",
+   "23%"
+  ],
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "10",
+   "10",
+   "10",
+   "10",
+   "10"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "7%",
+   "value": 7.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "11%",
+   "value": 11.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "19%",
+   "value": 19.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "23%",
+   "value": 23.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

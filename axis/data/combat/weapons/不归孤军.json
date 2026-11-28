@@ -1,0 +1,99 @@
+{
+ "game_id": "21020044",
+ "name_cn": "不归孤军",
+ "name_en": "Commando of Conviction",
+ "rarity": 4,
+ "weapon_type": "迅刀",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21020044_UI.T_IconWeapon21020044_UI",
+ "desc": "A weapon designed to commemorate the Midnight Rangers' courage. \"A thousand echoes carry the war's tale, as spirits unite in resounding gorges of valor.”",
+ "effect_name": "一往无前",
+ "effect_text": "施放变奏技能时，自身攻击提升{0}。持续{1}秒。",
+ "max_atk": 412.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 30.375,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "15%",
+   "18.75%",
+   "22.5%",
+   "26.25%",
+   "30%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "18.75%",
+   "value": 18.75
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "22.5%",
+   "value": 22.5
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "26.25%",
+   "value": 26.25
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

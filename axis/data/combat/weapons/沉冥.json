@@ -1,0 +1,284 @@
+{
+ "game_id": "21020107",
+ "name_cn": "沉冥",
+ "name_en": "Unspoken Rue",
+ "rarity": 5,
+ "weapon_type": "迅刀",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21020107_UI.T_IconWeapon21020107_UI",
+ "desc": "With this canopy, she sheltered all life and sealed the Evil Miasma. The Blight Rain ceased, the Miasmic Thunder fell silent, and a deep darkness lies trapped upon the canopy's surface. Beneath it linger the shadows of no return, always walking by her side.",
+ "effect_name": "囚雷困雨",
+ "effect_text": "攻击提升{0}。未拥有并获得同奏时，导电伤害提升{1}，持续{3}秒。\n未拥有并获得同奏时，队伍中角色获得【羁念】效果并移除【怅念】，导电伤害加成提升{2}，持续{3}秒。同名效果之间不可叠加。\n自身的协奏能量消耗，且消耗值低于{4}点时，获得【怅念】效果并移除队伍中角色的【羁念】，自身导电伤害额外提升{5}，持续{6}秒， 切换至其他角色时，该效果提前结束。",
+ "max_atk": 587.5,
+ "sub_stat": "暴击",
+ "sub_value_max": 24.3,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "30%",
+   "37.5%",
+   "45%",
+   "52.5%",
+   "60%"
+  ],
+  [
+   "24%",
+   "30%",
+   "36%",
+   "42%",
+   "48%"
+  ],
+  [
+   "30",
+   "30",
+   "30",
+   "30",
+   "30"
+  ],
+  [
+   "100",
+   "100",
+   "100",
+   "100",
+   "100"
+  ],
+  [
+   "40%",
+   "50%",
+   "60%",
+   "70%",
+   "80%"
+  ],
+  [
+   "14",
+   "14",
+   "14",
+   "14",
+   "14"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "37.5%",
+   "value": 37.5
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "45%",
+   "value": 45.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "52.5%",
+   "value": 52.5
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "60%",
+   "value": 60.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "36%",
+   "value": 36.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "42%",
+   "value": 42.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "48%",
+   "value": 48.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "100",
+   "value": 100.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "100",
+   "value": 100.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "100",
+   "value": 100.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "100",
+   "value": 100.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "100",
+   "value": 100.0
+  },
+  {
+   "refine": 1,
+   "slot": 5,
+   "value_text": "40%",
+   "value": 40.0
+  },
+  {
+   "refine": 2,
+   "slot": 5,
+   "value_text": "50%",
+   "value": 50.0
+  },
+  {
+   "refine": 3,
+   "slot": 5,
+   "value_text": "60%",
+   "value": 60.0
+  },
+  {
+   "refine": 4,
+   "slot": 5,
+   "value_text": "70%",
+   "value": 70.0
+  },
+  {
+   "refine": 5,
+   "slot": 5,
+   "value_text": "80%",
+   "value": 80.0
+  },
+  {
+   "refine": 1,
+   "slot": 6,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 2,
+   "slot": 6,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 3,
+   "slot": 6,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 4,
+   "slot": 6,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 6,
+   "value_text": "14",
+   "value": 14.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "game_id": "21050064",
+ "name_cn": "异度",
+ "name_en": "Comet Flare",
+ "rarity": 4,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050064_UI.T_IconWeapon21050064_UI",
+ "desc": "A Rectifier born born from an aerial phenomenon. Capturing the essence of an alien star, its design is delicate and lightweight, yet it remains sturdy and adaptable.",
+ "effect_name": "重光护持",
+ "effect_text": "造成普攻或重击伤害时，治疗效果加成提升{0}，持续{1}秒，可叠加{2}层，每{3}秒可触发{4}次。",
+ "max_atk": 412.5,
+ "sub_stat": "生命",
+ "sub_value_max": 30.375,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "3%",
+   "3.75%",
+   "4.5%",
+   "5.25%",
+   "6%"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ],
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "0.6",
+   "0.6",
+   "0.6",
+   "0.6",
+   "0.6"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "3%",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "3.75%",
+   "value": 3.75
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "4.5%",
+   "value": 4.5
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "5.25%",
+   "value": 5.25
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "6%",
+   "value": 6.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "0.6",
+   "value": 0.6
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "0.6",
+   "value": 0.6
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "0.6",
+   "value": 0.6
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "0.6",
+   "value": 0.6
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "0.6",
+   "value": 0.6
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "1",
+   "value": 1.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

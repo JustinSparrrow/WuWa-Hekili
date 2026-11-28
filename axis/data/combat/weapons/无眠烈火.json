@@ -1,0 +1,99 @@
+{
+ "game_id": "21030044",
+ "name_cn": "无眠烈火",
+ "name_en": "Undying Flame",
+ "rarity": 4,
+ "weapon_type": "佩枪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21030044_UI.T_IconWeapon21030044_UI",
+ "desc": "A weapon designed to commemorate the Midnight Rangers' dedication. \"Let my body ablaze, flames dance to banish all evil's haze.\"",
+ "effect_name": "赤胆丹心",
+ "effect_text": "施放变奏技能时，自身共鸣技能伤害加成提升{0}。持续{1}秒。",
+ "max_atk": 412.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 30.375,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "20%",
+   "25%",
+   "30%",
+   "35%",
+   "40%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "25%",
+   "value": 25.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "35%",
+   "value": 35.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "40%",
+   "value": 40.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "15",
+   "value": 15.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

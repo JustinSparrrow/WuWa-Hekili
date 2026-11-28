@@ -1,0 +1,247 @@
+{
+ "game_id": "21050015",
+ "name_cn": "漪澜浮录",
+ "name_en": "Cosmic Ripples",
+ "rarity": 5,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050015_UI.T_IconWeapon21050015_UI",
+ "desc": "Take hold of the frozen Rectifier, a powerful tool imbued with the energy of the celestial lake. Let it lead you to ultimate knowledge and vanquish all obstacles in your path.",
+ "effect_name": "浮波万顷",
+ "effect_text": "共鸣效率提升{0}。造成普攻伤害时，普攻伤害加成提升{1}，可叠加{2}层，持续{3}秒，每{4}秒可触发{5}次。",
+ "max_atk": 500.0,
+ "sub_stat": "攻击",
+ "sub_value_max": 54.0,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12.8%",
+   "16%",
+   "19.2%",
+   "22.4%",
+   "25.6%"
+  ],
+  [
+   "3.2%",
+   "4%",
+   "4.8%",
+   "5.6%",
+   "6.4%"
+  ],
+  [
+   "5",
+   "5",
+   "5",
+   "5",
+   "5"
+  ],
+  [
+   "8",
+   "8",
+   "8",
+   "8",
+   "8"
+  ],
+  [
+   "0.5",
+   "0.5",
+   "0.5",
+   "0.5",
+   "0.5"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12.8%",
+   "value": 12.8
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "19.2%",
+   "value": 19.2
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "22.4%",
+   "value": 22.4
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "25.6%",
+   "value": 25.6
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "3.2%",
+   "value": 3.2
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "4%",
+   "value": 4.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "4.8%",
+   "value": 4.8
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "5.6%",
+   "value": 5.6
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "6.4%",
+   "value": 6.4
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "0.5",
+   "value": 0.5
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "0.5",
+   "value": 0.5
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "0.5",
+   "value": 0.5
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "0.5",
+   "value": 0.5
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "0.5",
+   "value": 0.5
+  },
+  {
+   "refine": 1,
+   "slot": 5,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 5,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 5,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 5,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 5,
+   "value_text": "1",
+   "value": 1.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

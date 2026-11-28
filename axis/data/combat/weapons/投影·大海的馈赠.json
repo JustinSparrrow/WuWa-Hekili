@@ -1,0 +1,23 @@
+{
+ "game_id": "80080008",
+ "name_cn": "投影·大海的馈赠",
+ "name_en": "Projection: Ocean's Gift",
+ "rarity": 4,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050036_UI.T_IconWeapon21050036_UI",
+ "desc": "To fishers, the sea is their field of harvest. Harvest means hope.",
+ "effect_name": "",
+ "effect_text": null,
+ "max_atk": null,
+ "sub_stat": null,
+ "sub_value_max": null,
+ "sub_is_percent": null,
+ "is_cosmetic": 1,
+ "param": [],
+ "refines": [],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

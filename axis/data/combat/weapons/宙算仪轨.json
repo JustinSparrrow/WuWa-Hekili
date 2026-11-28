@@ -1,0 +1,247 @@
+{
+ "game_id": "21010066",
+ "name_cn": "宙算仪轨",
+ "name_en": "Starfield Calibrator",
+ "rarity": 5,
+ "weapon_type": "长刃",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010066_UI.T_IconWeapon21010066_UI",
+ "desc": "Every pattern can be observed. Every phenomenon can be understood.\nThe ideal may lie light-years away, yet the path toward it rests within her own hands.",
+ "effect_name": "定解",
+ "effect_text": "防御提升{0}。施放共鸣技能时，回复自身{1}点协奏能量，每{2}秒可触发{3}次。造成治疗时，使附近队伍中所有角色的暴击伤害提升{4}，持续{5}秒，同名效果之间不可叠加。",
+ "max_atk": 412.5,
+ "sub_stat": "共鸣效率",
+ "sub_value_max": 77.04,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "16%",
+   "20%",
+   "24%",
+   "28%",
+   "32%"
+  ],
+  [
+   "8",
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ],
+  [
+   "20%",
+   "25%",
+   "30%",
+   "35%",
+   "40%"
+  ],
+  [
+   "4",
+   "4",
+   "4",
+   "4",
+   "4"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "28%",
+   "value": 28.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "32%",
+   "value": 32.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "16",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "25%",
+   "value": 25.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "35%",
+   "value": 35.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "40%",
+   "value": 40.0
+  },
+  {
+   "refine": 1,
+   "slot": 5,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 2,
+   "slot": 5,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 3,
+   "slot": 5,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 4,
+   "slot": 5,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 5,
+   "slot": 5,
+   "value_text": "4",
+   "value": 4.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

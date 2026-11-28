@@ -1,0 +1,136 @@
+{
+ "game_id": "21030024",
+ "name_cn": "华彩乐段",
+ "name_en": "Cadenza",
+ "rarity": 4,
+ "weapon_type": "佩枪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21030024_UI.T_IconWeapon21030024_UI",
+ "desc": "An ascending crescendo. These pistols unleash bullets with the force of thunder, tearing through the heavens like a symphony of destruction.",
+ "effect_name": "咏叹之音",
+ "effect_text": "施放共鸣技能时，回复{0}点协奏能量，每{1}秒可触发{2}次。",
+ "max_atk": 337.5,
+ "sub_stat": "共鸣效率",
+ "sub_value_max": 51.84,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "8",
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  [
+   "20",
+   "20",
+   "20",
+   "20",
+   "20"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "16",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "20",
+   "value": 20.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "1",
+   "value": 1.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

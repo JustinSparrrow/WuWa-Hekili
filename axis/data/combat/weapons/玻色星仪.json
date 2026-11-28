@@ -1,0 +1,173 @@
+{
+ "game_id": "21050045",
+ "name_cn": "玻色星仪",
+ "name_en": "Boson Astrolabe",
+ "rarity": 5,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon_21050045_UI.T_IconWeapon_21050045_UI",
+ "desc": "Spacetrek Collective \"Synth Armament\" Series\nModel: SCSA-LHRi-RCTF325062\n\nForged from compound technology that fuses Exostrider biomorphic components with Tacetite, this weapon offers two core features: frequency auto-adaptation and user binding. Its power scales directly with the wielder's Forte, growing sharper through dedicated Forte training.\n\nComposed of a spectral ring-lens and layered glass plates, the device captures even the faintest frequency shifts. Like a guiding star that leads the seekers through a sea of tangled thoughts, it maps possibilities before they take shape. Ideal for the path observers who perceive the world a step ahead.",
+ "effect_name": "观测者",
+ "effect_text": "攻击提升{0}。队伍中的角色施放【谐度破坏技】后，自身攻击提升{1}，普攻伤害加成提升{2}，持续{3}秒。",
+ "max_atk": 525.0,
+ "sub_stat": "共鸣效率",
+ "sub_value_max": 38.88,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "12%",
+   "13.5%",
+   "15%",
+   "16.5%",
+   "18%"
+  ],
+  [
+   "12%",
+   "13.5%",
+   "15%",
+   "16.5%",
+   "18%"
+  ],
+  [
+   "14",
+   "14",
+   "14",
+   "14",
+   "14"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "13.5%",
+   "value": 13.5
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "16.5%",
+   "value": 16.5
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "13.5%",
+   "value": 13.5
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "16.5%",
+   "value": 16.5
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "14",
+   "value": 14.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

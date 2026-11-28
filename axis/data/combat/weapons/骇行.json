@@ -1,0 +1,173 @@
+{
+ "game_id": "21040064",
+ "name_cn": "骇行",
+ "name_en": "Hollow Mirage",
+ "rarity": 4,
+ "weapon_type": "臂铠",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21040064_UI.T_IconWeapon21040064_UI",
+ "desc": "The Gauntlets born from the strange phenomenon in the sky. The blacksmith infused the feelings of witnessing the strange star into the weapon, making it look hollow and light, but it can exert a tremendous momentum while protecting the user.",
+ "effect_name": "旋星相佑",
+ "effect_text": "施放共鸣解放时，获得{0}层【铁甲】效果，每层使攻击和防御提升{1}，可叠加{2}层，每次受到伤害时减少{3}层。",
+ "max_atk": 412.5,
+ "sub_stat": "攻击",
+ "sub_value_max": 30.375,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "3%",
+   "3.5%",
+   "4%",
+   "4.5%",
+   "5%"
+  ],
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "3%",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "3.5%",
+   "value": 3.5
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "4%",
+   "value": 4.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "4.5%",
+   "value": 4.5
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "5%",
+   "value": 5.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "1",
+   "value": 1.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

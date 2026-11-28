@@ -1,0 +1,247 @@
+{
+ "game_id": "21030046",
+ "name_cn": "溢彩荧辉",
+ "name_en": "Spectrum Blaster",
+ "rarity": 5,
+ "weapon_type": "佩枪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21030046_UI.T_IconWeapon21030046_UI",
+ "desc": "Prismatic light dances at her fingertips, arcs of color carving radiant trails.\nEvery rushing hue converges upon her aim, and at last, she reaches a sky where nothing lies beyond her sight.",
+ "effect_name": "考勤豁免协议",
+ "effect_text": "攻击提升{0}。施放变奏技能或普攻伤害命中时，使自身普攻伤害加成提升{1}，持续{2}秒。每次自身施放普攻技能期间为目标附加【震谐·偏移】或【集谐·偏移】时，使队伍中的角色造成的伤害提升{3}，最多叠加{4}层，持续{5}秒，同名效果之间不可叠加。",
+ "max_atk": 587.5,
+ "sub_stat": "暴击",
+ "sub_value_max": 24.3,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "36%",
+   "45%",
+   "54%",
+   "63%",
+   "72%"
+  ],
+  [
+   "4",
+   "4",
+   "4",
+   "4",
+   "4"
+  ],
+  [
+   "8%",
+   "10%",
+   "12%",
+   "14%",
+   "16%"
+  ],
+  [
+   "3",
+   "3",
+   "3",
+   "3",
+   "3"
+  ],
+  [
+   "30",
+   "30",
+   "30",
+   "30",
+   "30"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "36%",
+   "value": 36.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "45%",
+   "value": 45.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "54%",
+   "value": 54.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "63%",
+   "value": 63.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "72%",
+   "value": 72.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "4",
+   "value": 4.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "8%",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "10%",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "14%",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "16%",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "3",
+   "value": 3.0
+  },
+  {
+   "refine": 1,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 2,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  },
+  {
+   "refine": 5,
+   "slot": 5,
+   "value_text": "30",
+   "value": 30.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

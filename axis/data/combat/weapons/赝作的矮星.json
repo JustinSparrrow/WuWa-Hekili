@@ -1,0 +1,210 @@
+{
+ "game_id": "21050076",
+ "name_cn": "赝作的矮星",
+ "name_en": "Forged Dwarf Star",
+ "rarity": 5,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050076_UI.T_IconWeapon21050076_UI",
+ "desc": "Dream dissolves like foam, leaving only a silent white dwarf.\nYet the light that once swept the cosmos remains.\nShe waits in quiescence until her borrowed light finds its way back to the main sequence star.",
+ "effect_name": "寂静",
+ "effect_text": "攻击提升{0}。附加聚爆效应或集谐·偏移后，共鸣解放伤害加成提升{1}，持续{2}秒。该效果生效期间，队伍中的角色附加聚爆效应或集谐·偏移后，该角色攻击提升{3}，持续{4}秒，同名效果之间不可叠加。",
+ "max_atk": 500.0,
+ "sub_stat": "暴击",
+ "sub_value_max": 36.0,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "36%",
+   "45%",
+   "54%",
+   "63%",
+   "72%"
+  ],
+  [
+   "5",
+   "5",
+   "5",
+   "5",
+   "5"
+  ],
+  [
+   "24%",
+   "30%",
+   "36%",
+   "42%",
+   "48%"
+  ],
+  [
+   "15",
+   "15",
+   "15",
+   "15",
+   "15"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "36%",
+   "value": 36.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "45%",
+   "value": 45.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "54%",
+   "value": 54.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "63%",
+   "value": 63.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "72%",
+   "value": 72.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "5",
+   "value": 5.0
+  },
+  {
+   "refine": 1,
+   "slot": 3,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 2,
+   "slot": 3,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 3,
+   "slot": 3,
+   "value_text": "36%",
+   "value": 36.0
+  },
+  {
+   "refine": 4,
+   "slot": 3,
+   "value_text": "42%",
+   "value": 42.0
+  },
+  {
+   "refine": 5,
+   "slot": 3,
+   "value_text": "48%",
+   "value": 48.0
+  },
+  {
+   "refine": 1,
+   "slot": 4,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 2,
+   "slot": 4,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 4,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 4,
+   "slot": 4,
+   "value_text": "15",
+   "value": 15.0
+  },
+  {
+   "refine": 5,
+   "slot": 4,
+   "value_text": "15",
+   "value": 15.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "game_id": "21050096",
+ "name_cn": "栖霞饮露",
+ "name_en": "Firstlight's Herald",
+ "rarity": 5,
+ "weapon_type": "音感仪",
+ "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050096_UI.T_IconWeapon21050096_UI",
+ "desc": "Dawn's glow my paper, morning dew my ink, with brush in hand, a scroll of ceaseless landscapes I paint.\nSo the legend goes: when the divine bird lowers its gaze, the mountains hush and the rivers still.\nYet, when it raises its head again to loose a piercing cry, the slumbering sun shall rise from beyond the sea of clouds.",
+ "effect_name": "簪春",
+ "effect_text": "生命提升{0}。施放共鸣解放时，回复自身{1}点协奏能量，每20秒可触发1次。每次附加霜渐效应时，获得【染雪色】，持续6秒；每次造成治疗时，获得【生漪】，持续6秒。若自身为队伍中登场角色时附加过霜渐效应且造成过治疗，则下次施放延奏技能时获得6秒的【染雪色】与【生漪】。自身同时持有【染雪色】和【生漪】时，附近队伍中所有角色攻击提升{2}。同名效果之间不可叠加。",
+ "max_atk": 412.5,
+ "sub_stat": "共鸣效率",
+ "sub_value_max": 77.04,
+ "sub_is_percent": 1,
+ "is_cosmetic": 0,
+ "param": [
+  [
+   "12%",
+   "15%",
+   "18%",
+   "21%",
+   "24%"
+  ],
+  [
+   "8",
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  [
+   "20%",
+   "25%",
+   "30%",
+   "35%",
+   "40%"
+  ]
+ ],
+ "refines": [
+  {
+   "refine": 1,
+   "slot": 0,
+   "value_text": "12%",
+   "value": 12.0
+  },
+  {
+   "refine": 2,
+   "slot": 0,
+   "value_text": "15%",
+   "value": 15.0
+  },
+  {
+   "refine": 3,
+   "slot": 0,
+   "value_text": "18%",
+   "value": 18.0
+  },
+  {
+   "refine": 4,
+   "slot": 0,
+   "value_text": "21%",
+   "value": 21.0
+  },
+  {
+   "refine": 5,
+   "slot": 0,
+   "value_text": "24%",
+   "value": 24.0
+  },
+  {
+   "refine": 1,
+   "slot": 1,
+   "value_text": "8",
+   "value": 8.0
+  },
+  {
+   "refine": 2,
+   "slot": 1,
+   "value_text": "10",
+   "value": 10.0
+  },
+  {
+   "refine": 3,
+   "slot": 1,
+   "value_text": "12",
+   "value": 12.0
+  },
+  {
+   "refine": 4,
+   "slot": 1,
+   "value_text": "14",
+   "value": 14.0
+  },
+  {
+   "refine": 5,
+   "slot": 1,
+   "value_text": "16",
+   "value": 16.0
+  },
+  {
+   "refine": 1,
+   "slot": 2,
+   "value_text": "20%",
+   "value": 20.0
+  },
+  {
+   "refine": 2,
+   "slot": 2,
+   "value_text": "25%",
+   "value": 25.0
+  },
+  {
+   "refine": 3,
+   "slot": 2,
+   "value_text": "30%",
+   "value": 30.0
+  },
+  {
+   "refine": 4,
+   "slot": 2,
+   "value_text": "35%",
+   "value": 35.0
+  },
+  {
+   "refine": 5,
+   "slot": 2,
+   "value_text": "40%",
+   "value": 40.0
+  }
+ ],
+ "source": {
+  "version": "3.8",
+  "has_detail": true,
+  "fetched_at": "2026-11-28T20:50:15"
+ }
+}
