@@ -75,7 +75,7 @@ while True:
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 
-from utils.paths import project_root             # noqa: E402
+from hekili.utils.paths import project_root             # noqa: E402
 
 _ROOT = project_root()                            # 项目根
 _DB_DIR = _HERE / "db"

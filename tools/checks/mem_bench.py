@@ -46,7 +46,7 @@ while True:
         break
 sys.path.insert(0, _root)
 
-from utils.paths import project_root  # noqa: E402
+from hekili.utils.paths import project_root  # noqa: E402
 ROOT = str(project_root())
 
 # 必须在导入 PySide6 之前设置，否则会拉起真实窗口
@@ -54,9 +54,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication
 
-from core.director import Director
-from ui.overlay_window import HekiliOverlay
-from utils.asset_manager import AssetManager
+from hekili.core.director import Director
+from hekili.ui.overlay_window import HekiliOverlay
+from hekili.utils.asset_manager import AssetManager
 from mem_probe import sample_memory
 
 

@@ -28,7 +28,8 @@ while True:
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from core.director import (MODE_ANY, MODE_HOLD, MODE_TAP, Director,
+from hekili.utils.paths import project_root  # noqa: E402
+from hekili.core.director import (MODE_ANY, MODE_HOLD, MODE_TAP, Director,
                                   classify_press, is_long_press, is_tap,
                                   press_matches)
 
@@ -738,7 +739,8 @@ class TestFullRoutinePlayback(unittest.TestCase):
     这里关掉时间轴（timing_enabled=False），只验证手势规则本身。
     """
 
-    ROOT = _root
+    # 资源根（hekili/），不是仓库根——configs/ 跟着包走
+    ROOT = str(project_root())
 
     def _play_routine(self, path):
         with open(path, "r", encoding="utf-8") as f:

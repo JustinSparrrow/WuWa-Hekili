@@ -36,7 +36,7 @@ while True:
         break
 sys.path.insert(0, _root)
 
-from utils.paths import project_root  # noqa: E402
+from hekili.utils.paths import project_root  # noqa: E402
 
 ROOT = str(project_root())
 CHARS_DIR = os.path.join(ROOT, "assets", "characters")

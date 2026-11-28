@@ -25,7 +25,7 @@ while True:
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from ui.asset_factory import AssetFactoryWindow, main  # noqa: E402,F401
+from hekili.ui.asset_factory import AssetFactoryWindow, main  # noqa: E402,F401
 
 __all__ = ["AssetFactoryWindow", "main"]
 

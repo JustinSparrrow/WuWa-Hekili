@@ -23,9 +23,14 @@ while True:
         break
 if _root not in sys.path:
     sys.path.insert(0, _root)
-ROOT = _root
 
-from core.script_parser import ScriptParser, LEVEL_ERROR, LEVEL_WARNING  # noqa: E402
+from hekili.utils.paths import project_root  # noqa: E402
+
+# 注意两个根不是一回事：上面的 _root 是仓库根（给 sys.path 用），
+# 而 configs/ assets/ 跟着 hekili/ 包走，所以资源路径必须用 project_root()。
+ROOT = str(project_root())
+
+from hekili.core.script_parser import ScriptParser, LEVEL_ERROR, LEVEL_WARNING  # noqa: E402
 from tools.checks.routine_lint import lint_routine  # noqa: E402
 
 TEAM = {
@@ -277,7 +282,7 @@ class TestRoutineLint(unittest.TestCase):
         cls.asset_mgr = None
         assets = os.path.join(ROOT, "assets", "characters")
         if os.path.isdir(assets):
-            from utils.asset_manager import AssetManager
+            from hekili.utils.asset_manager import AssetManager
             cls.asset_mgr = AssetManager(assets)
             cls.asset_mgr.clear_cache()
 

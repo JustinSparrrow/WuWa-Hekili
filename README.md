@@ -78,48 +78,62 @@ python main.py   # 需要管理员权限，见下
 
 ```
 WuWa_Hekili/
-├── main.py                 入口：把窗口和后台线程串起来
+├── main.py                 薄入口：加 sys.path，转交 hekili.app（打包也用它）
 ├── build.bat               一键打包（版本号只在文件顶部改一处）
 ├── requirements.txt        运行依赖
-├── config.json             你的设置（不入库，首次运行自动生成）
-├── core/                   领域逻辑（不依赖 Qt，能跑在无窗口环境）
-│   ├── director.py         状态机：指针 / 闸门 / 缓冲 / 并行 / 回退
-│   └── script_parser.py    黑话 ↔ 剧本 JSON 的分层解析器
-├── ui/                     表现层（只画，不做判定）
-│   ├── theme.py            设计系统：调色板 / 字体 / 圆角 / 玻璃面板 / 全局 QSS
-│   ├── frame.py            管理窗口的无边框玻璃外壳（GlassWindow）
-│   ├── overlay_window.py   悬浮窗 + 并行轨小窗
-│   ├── widgets.py          单格控件（纯自绘）/ 图片缓存 / 编辑器行
-│   ├── start_menu.py       启动器（最近用的轴 + 四个入口）
-│   ├── settings_window.py  按键映射 + 外观
-│   ├── routine_selector.py 剧本选择
-│   ├── routine_uploader.py 剧本编辑器
-│   └── asset_factory.py    素材工坊（录像框选 → 裁技能图标）
-├── utils/                  基础设施
-│   ├── paths.py            项目根目录的唯一判定入口（打包前后都覆盖）
-│   ├── input_listener.py   输入监听线程 + 按压时长测量
-│   ├── asset_manager.py    图标查找（三级降级 + 来源诊断）
-│   ├── character_meta.py   角色元素 / 中文名查询
-│   ├── config_manager.py   配置读写
-│   └── logger.py           滚动日志（项目根/logs）
-├── configs/routines/       剧本（可以分享给别人的"轴"）
-├── assets/                 素材（见 assets/README.md）
-├── tools/                  辅助工具（见 tools/README.md）
-│   ├── factory/            素材生产：图标下载、wiki 爬虫
+│
+├── hekili/                 【模块一】实时连招提示
+│   ├── app.py              应用初始化 + 主循环（原 main.py 的主体）
+│   ├── core/               领域逻辑（不依赖 Qt，能跑在无窗口环境）
+│   │   ├── director.py     状态机：指针 / 闸门 / 缓冲 / 并行 / 回退
+│   │   └── script_parser.py 黑话 ↔ 剧本 JSON 的分层解析器
+│   ├── ui/                 表现层（只画，不做判定）
+│   │   ├── theme.py        设计系统：调色板 / 字体 / 圆角 / 玻璃面板 / 全局 QSS
+│   │   ├── frame.py        管理窗口的无边框玻璃外壳（GlassWindow）
+│   │   ├── overlay_window.py 悬浮窗 + 并行轨小窗
+│   │   ├── widgets.py      单格控件（纯自绘）/ 图片缓存 / 编辑器行
+│   │   ├── start_menu.py   启动器（最近用的轴 + 四个入口）
+│   │   ├── settings_window.py 按键映射 + 外观
+│   │   ├── routine_selector.py 剧本选择
+│   │   ├── routine_uploader.py 剧本编辑器
+│   │   └── asset_factory.py 素材工坊（录像框选 → 裁技能图标）
+│   ├── utils/              基础设施
+│   │   ├── paths.py        两个根的唯一定义（package_root / repo_root）
+│   │   ├── input_listener.py 输入监听线程 + 按压时长测量
+│   │   ├── asset_manager.py 图标查找（三级降级 + 来源诊断）
+│   │   ├── character_meta.py 角色元素 / 中文名查询
+│   │   ├── config_manager.py 配置读写
+│   │   └── logger.py       滚动日志
+│   ├── configs/routines/   剧本（可以分享给别人的"轴"）
+│   ├── assets/             素材（见 assets/README.md）
+│   ├── config.json         你的设置（不入库，首次运行自动生成）
+│   └── logs/               运行日志
+│
+├── axis/                   【模块二】战斗轴模拟（在建）
+│   ├── data/combat.db      61 角色战斗数值（10 表 3 视图）
+│   ├── data/combat/        JSON 快照 + _raw 原始缓存
+│   └── factory/            抓取与建库脚本
+│
+├── tools/                  开发工装，两个模块共用（见 tools/README.md）
+│   ├── factory/            素材生产：图标下载、wiki 爬虫、角色档案
 │   ├── checks/             检查与观测：剧本体检、内存探针
 │   └── build/              打包辅助：版本信息、体积统计
 ├── tests/                  回归测试（89 项）
 └── docs/                   文档（见 docs/README.md）
     ├── changelog/          每次改动的完整记录（v1.1 起）
+    ├── combat-db-design.md 战斗数据库设计
     └── gaps-assessment.md  缺口评估与路线图
 ```
 
-三条约定，改代码前值得知道：
+四条约定，改代码前值得知道：
 
 1. **分层单向**：`ui → core → utils`。`core` 不 import PySide6，`utils` 不反向依赖上层。
-2. **README 只写在有约定的目录**。`assets/` `configs/` `tools/` `tests/` `docs/` 各有一份；
+   v3.0 之后模块名带前缀：`from hekili.core.director import Director`。
+2. **两个根别混**：`package_root()` 是 `hekili/`（assets/configs/config.json/logs 都在这儿），
+   `repo_root()` 是仓库根（`tools/` `tests/` 这些包外脚本用）。资源路径一律走前者。
+3. **README 只写在有约定的目录**。`assets/` `configs/` `tools/` `tests/` `docs/` 各有一份；
    `core/` `ui/` `utils/` 的说明在各自 `__init__.py` 的 docstring 里（不会和代码脱节）。
-3. **改完跑测试**：三套共 89 项，`python tests/test_script_parser.py` 等。
+4. **改完跑测试**：三套共 89 项，`python tests/test_script_parser.py` 等。
 
 ---
 

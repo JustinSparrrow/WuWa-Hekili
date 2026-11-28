@@ -8,8 +8,8 @@ import tempfile
 # 把项目根目录加入路径，这样才能导入 utils
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from utils.config_manager import ConfigManager
-from utils.asset_manager import AssetManager
+from hekili.utils.config_manager import ConfigManager
+from hekili.utils.asset_manager import AssetManager
 
 
 class TestCoreModules(unittest.TestCase):

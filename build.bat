@@ -109,8 +109,8 @@ echo [3/6] 正在打包 (首次约 1-3 分钟)...
 %PYEXE% -m PyInstaller -D -w --uac-admin --clean --noconfirm ^
     -n "%APPNAME%" ^
     --version-file "build\version_info.txt" ^
-    --add-data "assets\characters;assets\characters" ^
-    --add-data "assets\input;assets\input" ^
+    --add-data "hekili\assets\characters;assets\characters" ^
+    --add-data "hekili\assets\input;assets\input" ^
     --add-data "tools\factory\factory_config.json;tools\factory" ^
     --exclude-module tkinter ^
     --exclude-module matplotlib ^
@@ -131,7 +131,7 @@ xcopy "dist\%APPNAME%" "%OUTDIR%\" /E /I /Y >nul
 if errorlevel 1 goto :fail
 
 rem 剧本放 exe 同级 (project_root() 打包后就是 exe 目录)
-xcopy "configs" "%OUTDIR%\configs\" /E /I /Y >nul
+xcopy "hekili\configs" "%OUTDIR%\configs\" /E /I /Y >nul
 if not exist "%OUTDIR%\configs\routines" mkdir "%OUTDIR%\configs\routines"
 
 if exist "README.md" copy "README.md" "%OUTDIR%\" /Y >nul

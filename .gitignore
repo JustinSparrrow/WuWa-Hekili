@@ -30,12 +30,15 @@ __pycache__/
 htmlcov/
 
 # ============================================================ 大体积 / 生成素材
+# 注意：v3.0 把 assets 移进了 hekili/，这几条规则必须跟着改路径。
+# 用**相对仓库根的全路径**而不是 assets/xxx——否则目录一挪，ignore 就静默失效，
+# git 会试图把 2.6G 录像塞进库里（实测会把磁盘写满）。
 # 2.6G 录像，纯调试用，不入库
-assets/video
+/hekili/assets/video
 # 临时素材目录（工厂中间产物）
-assets/characters_temp
+/hekili/assets/characters_temp
 # 外来按键提示素材原始包
-assets/kenney_input-prompts_1.4.1
+/hekili/assets/kenney_input-prompts_1.4.1
 
 # ============================================================ 生成产物（截图 / 临时文件）
 # UI 截图是 `tools/preview_ui.py` 的产物，随时可重生成，不入库；README 保留

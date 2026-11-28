@@ -37,21 +37,22 @@ while True:
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from utils.paths import project_root  # noqa: E402
+from hekili.utils.paths import project_root, repo_root  # noqa: E402
 
+# 两个根都要：资源（configs/assets）跟着包走，而 docs/ 属于仓库、在包外
 ROOT = str(project_root())
+DOCS_UI = os.path.join(str(repo_root()), "docs", "ui")
 
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget
 
-from ui import theme
-from ui.overlay_window import (GEO_CUR, MARGIN, HekiliOverlay,
+from hekili.ui import theme
+from hekili.ui.overlay_window import (GEO_CUR, MARGIN, HekiliOverlay,
                                ParallelTrackWindow)
-from utils.asset_manager import AssetManager
+from hekili.utils.asset_manager import AssetManager
 
 DEFAULT_ROUTINE = os.path.join(ROOT, "configs", "routines", "爱琳莫轮椅轴.json")
-DOCS_UI = os.path.join(ROOT, "docs", "ui")
 BACKDROP = os.path.join(DOCS_UI, "backdrop.jpg")
 
 
