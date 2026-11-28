@@ -47,11 +47,15 @@ def recent_routine() -> dict | None:
             data = json.load(f)
 
         team_map = {int(k): v for k, v in data.get("team_config", {}).items()}
+        # 步数走 dao.count_axes：这里以前自己 len(opener_script)，
+        # 手写轴（只有 original_* 文本）会显示成 0 步
+        from storage import dao
+        opener, loop = dao.count_axes(data)
         return {
             "name": os.path.splitext(os.path.basename(latest))[0],
             "team": [team_map[i] for i in sorted(team_map)],
-            "opener": len(data.get("opener_script", [])),
-            "loop": len(data.get("loop_script", [])),
+            "opener": opener,
+            "loop": loop,
         }
     except Exception as e:
         log.debug(f"读取最近剧本失败（不影响启动）: {e}")

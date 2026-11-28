@@ -755,8 +755,11 @@ def check_routine(r: Routine, conn: sqlite3.Connection | None = None) -> Routine
         if close:
             conn.close()
 
-    empty = tuple(k for k in ("opener_script", "loop_script")
-                  if not (r.raw.get(k) or []))
+    # 空脚本用 count_axes 判，不直接看 `*_script` 是否存在 ——
+    # 手写轴只有 `original_*` 文本，直接看 list 会把健康的轴标成"过时"。
+    opener, loop = count_axes(r.raw)
+    empty = tuple(k for k, n in (("opener_script", opener), ("loop_script", loop))
+                  if n == 0)
     return RoutineHealth(name=r.name, missing_chars=missing,
                          empty_scripts=empty, is_active=r.is_active)
 
@@ -876,27 +879,38 @@ def save_routine(name: str, raw: dict, *, file_name: str | None = None,
             conn.close()
 
 
-def count_steps(raw: dict) -> int:
+def count_axes(raw: dict) -> tuple[int, int]:
     """
-    动作数，给列表显示"这轴多长"。
+    两根轴各多少个动作：`(启动, 循环)`。
 
-    两种表示都认：`*_script`（list，编辑器产物）和 `original_*`（文本，手写产物）。
-    只看一种会数出 0 —— 编辑器存的文件里 `*_script` 是 list，`original_*` 才是文本。
+    **`*_script` 有就以它为准，`original_*` 只在它缺的时候顶上。**
+    两者是"编译产物 vs 源文本"的关系，不是同一根轴的两半 ——
+    相加会把同一根轴数两遍。真实例子：`爱琳莫轮椅轴.json` 里
+    `opener_script` 49 项 + `original_opener` 一整行原文，相加得 92，
+    实际是 90。
 
-    公开而不是私有：`tools/factory/routine_indexer.py` 导入时也要算一遍，
-    两边各写一份必然漂移（改了一边漏另一边，数字对不上还找不到原因）。
+    `original_*` 是紧凑手写文本（`爱aaaa莫aaazr2...`），只能按空白切词，
+    所以它是**近似值**；`*_script` 是解析后的动作数组，长度就是准确值。
+
+    唯一实现，不要在各处重写：数字对不上时没人知道该信哪个。
     """
-    n = 0
-    for key in ("opener_script", "loop_script"):
-        v = raw.get(key)
-        if isinstance(v, list):
-            n += len(v)
-    for key in ("original_opener", "original_loop"):
-        v = raw.get(key)
+    def one(script_key: str, text_key: str) -> int:
+        v = raw.get(script_key)
+        if isinstance(v, list) and v:
+            return len(v)
+        v = raw.get(text_key)
         if isinstance(v, str):
             lines = [ln.split("//")[0].strip() for ln in v.splitlines()]
-            n += len([w for ln in lines for w in ln.split() if w])
-    return n
+            return len([w for ln in lines for w in ln.split() if w])
+        return 0
+
+    return one("opener_script", "original_opener"), one("loop_script", "original_loop")
+
+
+def count_steps(raw: dict) -> int:
+    """两根轴的动作总数。存库时用它填 `routine.step_count`。"""
+    opener, loop = count_axes(raw)
+    return opener + loop
 
 
 # ---------------------------------------------------------------- 体检

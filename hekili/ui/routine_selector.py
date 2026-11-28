@@ -206,13 +206,21 @@ class RoutineSelector(GlassWindow):
 
     @staticmethod
     def _describe_routine(r) -> str:
-        """从库里的元数据拼副标题，**不打开文件**。"""
+        """
+        从库里的元数据拼副标题，**不打开文件**。
+
+        步数一律走 `dao.count_axes` —— 以前这里自己 `len(raw["opener_script"])`，
+        手写轴（只有 `original_*` 文本）会显示成 0 步，和库里存的 `step_count` 对不上。
+        """
+        try:
+            from storage import dao
+            opener, loop = dao.count_axes(r.raw)
+        except Exception:                         # noqa: BLE001
+            opener = loop = 0
         parts = []
-        script = r.raw.get("opener_script")
-        loop = r.raw.get("loop_script")
-        if isinstance(script, list) and isinstance(loop, list):
-            parts.append(f"启动 {len(script)} 步")
-            parts.append(f"循环 {len(loop)} 步")
+        if opener or loop:
+            parts.append(f"启动 {opener} 步")
+            parts.append(f"循环 {loop} 步")
         elif r.step_count:
             parts.append(f"{r.step_count} 步")
         team = " / ".join(v for v in (r.team or {}).values() if v)
@@ -222,12 +230,12 @@ class RoutineSelector(GlassWindow):
 
     @staticmethod
     def _describe(path: str) -> str:
-        """兜底路径用：读出两条轴的长度，拼成一行副标题。"""
+        """库读不到时的兜底：读文件，步数同样走 `dao.count_axes`。"""
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            opener = len(data.get("opener_script", []))
-            loop = len(data.get("loop_script", []))
+            from storage import dao
+            opener, loop = dao.count_axes(data)
             team = " / ".join(data.get("team_config", {}).values())
             parts = [f"启动 {opener} 步", f"循环 {loop} 步"]
             if team:

@@ -87,6 +87,7 @@ echo   回归测试...
 %PYEXE% hekili\tests\test_script_parser.py >nul 2>&1 || goto :test_fail
 %PYEXE% hekili\tests\test_director_press.py >nul 2>&1 || goto :test_fail
 %PYEXE% hekili\tests\test_managers.py >nul 2>&1 || goto :test_fail
+%PYEXE% storage\tests\test_routine_count.py >nul 2>&1 || goto :test_fail
 echo   三套测试全部通过
 echo.
 
@@ -216,6 +217,7 @@ echo   [错误] 回归测试没通过, 先修好再打包:
 echo          %PYEXE% hekili\tests\test_script_parser.py
 echo          %PYEXE% hekili\tests\test_director_press.py
 echo          %PYEXE% hekili\tests\test_managers.py
+echo          %PYEXE% storage\tests\test_routine_count.py
 goto :fail
 
 :fail
