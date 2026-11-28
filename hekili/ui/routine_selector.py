@@ -20,8 +20,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QPushButton, QStyle,
                                QStyledItemDelegate, QVBoxLayout, QWidget)
 
-import hekili.ui.theme as theme
-from hekili.ui.frame import GlassWindow
+import ui.theme as theme
+from ui.frame import GlassWindow
 from hekili.utils.logger import log
 from hekili.utils.paths import project_root
 
@@ -250,46 +250,15 @@ class RoutineSelector(GlassWindow):
         """
         当前选中的剧本 → 文件路径。
 
-        优先用 `configs/routines/` 里的原文件（用户可能正在编辑器里改它）。
-        原文件不在（打包后只读目录、或者轴是下载进来的只有库里有），
-        就把库里的 `raw_json` 导出到临时文件 —— 保持"传路径给下游"的接口不变，
-        `start_execution` / `_preflight` / director 一行都不用动。
+        **逻辑在 `hekili.api.resolve_routine_path`**，这里只负责把列表选中的
+        名字取出来。两处各写一份的话，一边改了"原文件优先"另一边没改，
+        表现是"从这个窗口进和从页面进，加载的不是同一份内容" —— 极难查。
         """
         item = self.list_widget.currentItem()
         if item is None:
             return None
-        key = item.data(Qt.ItemDataRole.UserRole)
-
-        # 1. 原文件
-        candidate = os.path.join(self._routines_dir, key)
-        if os.path.exists(candidate):
-            return candidate
-
-        # 2. 老路径：key 就是文件名
-        try:
-            from storage import dao
-            r = dao.get_routine(key)
-        except Exception:                         # noqa: BLE001
-            r = None
-        if r is None:
-            return candidate                       # 交给下游报错，比这里静默返回 None 好
-
-        if r.file_name:
-            p = os.path.join(self._routines_dir, r.file_name)
-            if os.path.exists(p):
-                return p
-
-        return self._export(r)
-
-    @staticmethod
-    def _export(r) -> str:
-        """把库里的剧本写成临时 JSON，返回路径。"""
-        import tempfile
-        fd, path = tempfile.mkstemp(suffix=".json", prefix="hekili_routine_")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(r.raw, f, ensure_ascii=False, indent=2)
-        log.debug(f"从库导出剧本到临时文件: {path}")
-        return path
+        from hekili import api
+        return api.resolve_routine_path(item.data(Qt.ItemDataRole.UserRole))
 
     def on_start_clicked(self):
         path = self._current_path()

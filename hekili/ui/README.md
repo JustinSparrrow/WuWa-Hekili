@@ -1,28 +1,38 @@
-# ui —— 窗口与主题
+# hekili/ui —— 这个模块自己的窗口
 
 只负责画。**不判断"下一步是什么"**，那在 `core/director`。
+
+## 这里放什么，不放什么
+
+判据：**这个窗口的生死跟着谁走**。
+
+| 跟着模块内部状态走（留这里） | 跟着用户点导航走（在 `shell/`） |
+|---|---|
+| 悬浮窗 —— 必须和 director 同生共死 | 主窗口 |
+| 编辑器 / 设置 / 素材工坊 —— 屏幕位置固定，独立开窗更顺手 | 连招提示页面 |
+
+主界面和「连招提示」页面搬到了 `shell/`，因为 `calc` / `axis` 也要进同一个外壳，
+主界面不能住在 hekili 包里。
 
 ## 文件
 
 | 文件 | 职责 |
 |---|---|
 | `overlay_window.py` | 主悬浮窗（技能格、元素弧、按键提示） |
-| `start_menu.py` | 启动菜单（最近剧本、角色头像墙） |
-| `routine_selector.py` | 剧本选择/下载 |
-| `routine_uploader.py` | 剧本上传 |
-| `settings_window.py` | 设置 |
-| `frame.py` | `GlassWindow` 基类（毛玻璃窗口） |
-| `widgets.py` | 通用控件 |
-| `theme.py` | 配色、字体、圆角 |
+| `routine_selector.py` | 剧本选择（独立窗口，可从页面或悬浮窗唤起） |
+| `routine_uploader.py` | 剧本编辑器（黑话 → 预览 → 保存） |
+| `settings_window.py` | 设置（按键映射 + 外观） |
 | `asset_factory.py` | **开发工具**，不是运行时界面（切图标用） |
+
+主题、`GlassWindow` 基类、通用控件都在顶层 `ui/` 包，**不在这个目录**。
 
 ## 四条硬约定（违反会静默出错）
 
 **① 颜色必须写 `theme.X`，不能 `from ui.theme import X`**
 
 ```python
-from hekili.ui.theme import GOLD      # ✗ 导入期拷贝了值，切主题不跟
-theme.GOLD                            # ✓ 每次读都是当前主题
+from ui.theme import GOLD      # ✗ 导入期拷贝了值，切主题不跟
+theme.GOLD                     # ✓ 每次读都是当前主题
 ```
 
 缓存主题相关的计算结果时，用 `theme.generation()` 判过期。
@@ -38,7 +48,8 @@ QSS 的圆角在混合 DPI 下会有锯齿，而且不受 `paintEvent` 控制。
 
 **④ 不用 QtWebEngine**
 
-+100MB 只为了排版，锅在 QSS 上。
++100MB 只为了排版，锅在 QSS 上。需要网页结果时用系统浏览器打开
+（见 `shell/pages/calc_page.py`）。
 
 ## 素材查找
 
@@ -48,7 +59,7 @@ QSS 的圆角在混合 DPI 下会有锯齿，而且不受 `paintEvent` 控制。
 ## 看效果
 
 ```bash
-python tools/preview_ui.py --shot              # 暗色截图
+python tools/preview_ui.py --shot               # 暗色截图
 python tools/preview_ui.py --shot --theme light # 日间配色
 ```
 

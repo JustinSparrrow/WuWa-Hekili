@@ -19,9 +19,9 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
-import hekili.ui.theme as theme
-from hekili.ui.frame import GlassWindow
-from hekili.ui.widgets import get_cached_pixmap
+import ui.theme as theme
+from ui.frame import GlassWindow
+from ui.widgets import get_cached_pixmap
 from hekili.utils.config_manager import config
 from hekili.utils.logger import log
 from hekili.utils.paths import project_root

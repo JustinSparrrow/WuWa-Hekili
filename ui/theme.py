@@ -233,6 +233,21 @@ def element_cn(element: str | None) -> str:
     return info["cn"] if info else ""
 
 
+# 中文元素名 → 内部 key。数据库里存的是中文（"冷凝"），配色表用英文 key。
+# 这层转换放在这里而不是各页面自己写 dict：写两份迟早有一份漏新元素。
+_CN_TO_KEY = {v["cn"]: k for k, v in ELEMENTS.items()}
+
+
+def element_key(name: str | None) -> str:
+    """中文或英文元素名都接受，统一成内部 key（glacio / fusion / ...）。"""
+    s = (name or "").strip()
+    if not s:
+        return ""
+    if s.lower() in ELEMENTS:
+        return s.lower()
+    return _CN_TO_KEY.get(s, "")
+
+
 # ============================================================ 字体
 
 _FAMILIES: list[str] | None = None

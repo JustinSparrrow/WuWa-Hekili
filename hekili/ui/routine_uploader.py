@@ -8,9 +8,9 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtGui import QPixmap
 
-import hekili.ui.theme as theme
+import ui.theme as theme
 from hekili.core.script_parser import ScriptParser
-from hekili.ui.frame import GlassWindow, SectionTitle
+from ui.frame import GlassWindow, SectionTitle
 from hekili.utils.asset_manager import AssetManager
 from hekili.utils.logger import log
 from hekili.utils.paths import project_root
@@ -263,7 +263,7 @@ class RoutineUploaderWindow(GlassWindow):
             current_char_id = 1
             team_dict = {str(cid): name for name, (cid, name, al) in self.temp_team_mapping.items()}
 
-            from hekili.ui.widgets import ActionEditorRow  # 局部导入防止循环引用
+            from ui.widgets import ActionEditorRow  # 局部导入防止循环引用
 
             for i, act in enumerate(script):
                 char_name = team_dict.get(str(current_char_id), "Unknown")

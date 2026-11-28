@@ -35,8 +35,8 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QFontMetricsF, QLinearGradie
                            QPainter, QPainterPath, QPen, QPixmap, QRadialGradient)
 from PySide6.QtWidgets import QApplication, QMainWindow, QMenu, QWidget
 
-import hekili.ui.theme as theme
-from hekili.ui.widgets import ActionWidget, get_cached_pixmap
+import ui.theme as theme
+from ui.widgets import ActionWidget, get_cached_pixmap
 from hekili.utils.character_meta import element_of, name_cn
 from hekili.utils.config_manager import config
 

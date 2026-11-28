@@ -1,0 +1,56 @@
+# shell —— 程序外壳
+
+主窗口、导航、模块页面。**只做装配，不含业务**。
+
+这个目录里搜不到 `import calc.core` / `import hekili.core` —— 页面只调各模块的
+`api.py`。业务规则写在这里就等于绕过了模块的对外接口，以后模块内部一改就断。
+
+## 为什么单独抽出来
+
+原来 `hekili/app.py` 同时干三件事：管主窗口、管导航、管战斗生命周期。
+`calc` 和 `axis` 要接进来时，**没有一个中立的地方放它们的入口** ——
+只能把 calc 的界面塞进 `hekili/ui/`，等于承认"calc 住在 hekili 包里"。
+
+现在：
+
+```
+shell/          ← 谁都能被装进来
+├── app.py            装配表：哪个页面归哪个导航项、哪个信号连到哪
+├── main_window.py    主窗口（左导航 + QStackedWidget）
+├── nav.py            左侧导航（自绘，选中项带金色竖条）
+├── page.py           页面基类
+└── pages/            home / hekili_page / calc_page
+```
+
+## 加一个模块页面要动的地方
+
+1. 模块里加 `api.py`（门面），只暴露外壳要用的东西
+2. `shell/pages/<模块>_page.py`：`class FooPage(Page)`，填 `title` / `subtitle`
+3. `shell/app.py` 里三行：构造、`win.register(...)`、连信号
+
+导航栏不用改 —— `register()` 会顺着加一项。**顺序就是注册顺序。**
+
+## 三条约定
+
+**① 页面不是窗口**
+
+`Page` 没有边框、没有标题栏、不能拖动。标题由 `MainWindow` 统一画
+（`PageHeader`），否则三个模块的字号/间距会各写各的，一眼看出是拼的。
+
+**② 数据刷新放 `on_show()`，不要放 `__init__`**
+
+页面只构造一次。用户可能在别处新建了轴、导入了新角色，每次切回来都该看到最新的。
+`__init__` 里读的数据会一直停在打开那一刻。
+
+**③ 起战斗这类"改变程序状态"的动作发信号，别直接调**
+
+```python
+self.start_routine.emit(path)      # ✓ 外壳决定切哪个页、要不要隐藏主窗口
+controller.start(path)             # ✗ 页面替外壳做了决定
+```
+
+## 不需要 QtWebEngine
+
+`calc` 的结果是网页。做法是**生成 HTML + 系统浏览器打开**，
+不是嵌一个浏览器内核进来（+100MB）。表单本身用 Qt 控件，
+即时的几个数字直接画在页面上，需要细看时再点开网页。

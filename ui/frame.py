@@ -19,7 +19,7 @@ from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRectF, Qt
 from PySide6.QtGui import QFontMetricsF, QPainter, QPixmap
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-import hekili.ui.theme as theme
+import ui.theme as theme
 
 SHADOW = 18          # 四周留给外阴影的空白
 HEADER_H = 60        # 自绘标题栏高度

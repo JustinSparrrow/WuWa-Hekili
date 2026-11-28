@@ -47,7 +47,7 @@ from PySide6.QtCore import QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget
 
-from hekili.ui import theme
+import ui.theme as theme
 from hekili.ui.overlay_window import (GEO_CUR, MARGIN, HekiliOverlay,
                                ParallelTrackWindow)
 from hekili.utils.asset_manager import AssetManager

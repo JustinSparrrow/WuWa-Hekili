@@ -18,8 +18,7 @@ from PySide6.QtCore import (Property, QEasingCurve, QPointF, QRectF, Qt,
 from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-import hekili.ui.theme as theme
-from hekili.utils.character_meta import element_of
+import ui.theme as theme
 
 # ============================================================
 # 图片缓存：路径 -> QPixmap

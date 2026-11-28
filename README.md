@@ -78,62 +78,83 @@ python main.py   # 需要管理员权限，见下
 
 ```
 WuWa_Hekili/
-├── main.py                 薄入口：加 sys.path，转交 hekili.app（打包也用它）
+├── main.py                 薄入口：加 sys.path，转交 shell.app（打包也用它）
 ├── build.bat               一键打包（版本号只在文件顶部改一处）
 ├── requirements.txt        运行依赖
 │
+├── shell/                  【外壳】主窗口 + 导航 + 模块页面
+│   ├── app.py              QApplication + 装配：哪个页面归哪个导航项、哪个信号连到哪
+│   ├── main_window.py      主窗口（左导航 + QStackedWidget），只画标题和切页
+│   ├── nav.py              左侧导航栏（自绘，带选中竖条）
+│   ├── page.py             页面基类（Page）：没有边框的"内容区块"
+│   ├── widgets.py          页面共用控件：头像行、模块入口卡、文字级次
+│   └── pages/              各模块的页面
+│       ├── home.py         首页：上次用的轴 + 两个模块入口 + 数据概况
+│       ├── hekili_page.py  连招提示：轴列表 + 状态 + 开打
+│       └── calc_page.py    配装计算：参数表单 + 即时结果 + 生成网页
+│
+├── ui/                     【共享表现层】和业务无关，不 import 任何模块
+│   ├── theme.py            设计系统：调色板 / 字体 / 圆角 / 玻璃面板 / 全局 QSS
+│   ├── frame.py            窗口外壳 GlassWindow（无边框玻璃卡片 + 自绘标题栏）
+│   ├── widgets.py          战斗格控件（纯自绘）/ 图片缓存 / 编辑器行
+│   └── card.py             分组卡片容器
+│
 ├── hekili/                 【模块一】实时连招提示
-│   ├── app.py              应用初始化 + 主循环（原 main.py 的主体）
-│   ├── core/               领域逻辑（不依赖 Qt，能跑在无窗口环境）
+│   ├── api.py              **对外门面**：外壳只 import 这个
+│   ├── controller.py       运行时控制器：起/停战斗、悬浮窗、输入线程
+│   ├── core/               领域逻辑（不依赖 Qt）
 │   │   ├── director.py     状态机：指针 / 闸门 / 缓冲 / 并行 / 回退
 │   │   └── script_parser.py 黑话 ↔ 剧本 JSON 的分层解析器
-│   ├── ui/                 表现层（只画，不做判定）
-│   │   ├── theme.py        设计系统：调色板 / 字体 / 圆角 / 玻璃面板 / 全局 QSS
-│   │   ├── frame.py        管理窗口的无边框玻璃外壳（GlassWindow）
-│   │   ├── overlay_window.py 悬浮窗 + 并行轨小窗
-│   │   ├── widgets.py      单格控件（纯自绘）/ 图片缓存 / 编辑器行
-│   │   ├── start_menu.py   启动器（最近用的轴 + 四个入口）
-│   │   ├── settings_window.py 按键映射 + 外观
-│   │   ├── routine_selector.py 剧本选择
-│   │   ├── routine_uploader.py 剧本编辑器
-│   │   └── asset_factory.py 素材工坊（录像框选 → 裁技能图标）
-│   ├── utils/              基础设施
-│   │   ├── paths.py        两个根的唯一定义（package_root / repo_root）
-│   │   ├── input_listener.py 输入监听线程 + 按压时长测量
-│   │   ├── asset_manager.py 图标查找（三级降级 + 来源诊断）
-│   │   ├── character_meta.py 角色元素 / 中文名查询
-│   │   ├── config_manager.py 配置读写
-│   │   └── logger.py       滚动日志
+│   ├── ui/                 这个模块自己的窗口（悬浮窗 / 编辑器 / 设置 / 素材工坊）
+│   ├── utils/              paths / input_listener / asset_manager / config / logger
+│   ├── tests/              89 项回归测试
 │   ├── configs/routines/   剧本（可以分享给别人的"轴"）
-│   ├── assets/             素材（见 assets/README.md）
-│   ├── config.json         你的设置（不入库，首次运行自动生成）
+│   ├── assets/             纯界面资源（按键图标）
 │   └── logs/               运行日志
 │
-├── axis/                   【模块二】战斗轴模拟（在建）
-│   ├── data/combat.db      61 角色战斗数值（10 表 3 视图）
-│   ├── data/combat/        JSON 快照 + _raw 原始缓存
+├── calc/                   【模块二】配装计算与查询
+│   ├── api.py              **对外门面**
+│   ├── cli.py              命令行入口
+│   ├── core/               zones(乘区) panel(面板) scaling(缩放) build(配装)
+│   ├── sources/            buff_parse echo chain passive outro effects
+│   ├── analysis/           damage compare support audit verify
+│   ├── render/             report atlas entry outro_page（生成 HTML）
+│   ├── tests/              65 项回归测试
+│   └── out/                生成物落点（gitignore）
+│
+├── axis/                   【模块三】战斗轴模拟（在建）
 │   └── factory/            抓取与建库脚本
 │
-├── tools/                  开发工装，两个模块共用（见 tools/README.md）
-│   ├── factory/            素材生产：图标下载、wiki 爬虫、角色档案
-│   ├── checks/             检查与观测：剧本体检、内存探针
-│   └── build/              打包辅助：版本信息、体积统计
-├── tests/                  回归测试（89 项）
-└── docs/                   文档（见 docs/README.md）
-    ├── changelog/          每次改动的完整记录（v1.1 起）
-    ├── combat-db-design.md 战斗数据库设计
-    └── gaps-assessment.md  缺口评估与路线图
+├── storage/                【数据层】唯一 SQL 出口
+│   ├── connection.py       连接 / 建库 / WAL / icons_dir()
+│   ├── dao.py              查询函数（返回 dataclass）
+│   ├── schema.sql          表结构（20 表）
+│   ├── views.sql           查询口径（7 视图）
+│   └── tests/              步数口径等数据层测试
+│
+├── data/                   数据根（运行时从这里读）
+│   ├── combat.db           配表库
+│   ├── combat/             JSON 快照 + _raw 原始缓存
+│   ├── icons/characters/   角色技能图标（入库数据的实体）
+│   └── video/              素材工厂的输入录屏（不进发布包）
+│
+├── tools/                  开发工装（factory / checks / build）
+└── docs/                   文档（changelog / 设计稿 / 公式推导）
+```
+
+**依赖方向只能朝下，不允许反向**：
+
+```
+shell ──→ 模块的 api ──→ 模块内部 ──→ storage ──→ sqlite3
+  └────→ ui（共享表现层，谁都能用，它不依赖任何人）
 ```
 
 四条约定，改代码前值得知道：
 
-1. **分层单向**：`ui → core → utils`。`core` 不 import PySide6，`utils` 不反向依赖上层。
-   v3.0 之后模块名带前缀：`from hekili.core.director import Director`。
-2. **两个根别混**：`package_root()` 是 `hekili/`（assets/configs/config.json/logs 都在这儿），
-   `repo_root()` 是仓库根（`tools/` `tests/` 这些包外脚本用）。资源路径一律走前者。
-3. **README 只写在有约定的目录**。`assets/` `configs/` `tools/` `tests/` `docs/` 各有一份；
-   `core/` `ui/` `utils/` 的说明在各自 `__init__.py` 的 docstring 里（不会和代码脱节）。
-4. **改完跑测试**：三套共 89 项，`python tests/test_script_parser.py` 等。
+1. **模块不认识外壳**：`hekili` / `calc` 里不许出现 `import shell`。需要"打开某个窗口/弹个提示"时发信号或返回值，由外壳决定怎么做。
+2. **外壳只碰 `api.py`**：页面里不 import `calc.core.damage` 这种内部模块，只 import `calc.api`。内部怎么重构，外壳不用跟着改。
+3. **两个根别混**：`package_root()` 是 `hekili/`（configs/logs 在这儿），`repo_root()` 是仓库根（`tools/` 这些包外脚本用）；数据一律走 `storage.connection.data_dir()` / `icons_dir()`。
+4. **改完跑测试**：`calc` 65 项 + `hekili` 89 项 + `storage` 7 项，见各自 `tests/README.md`。
 
 ---
 

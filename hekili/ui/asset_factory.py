@@ -32,8 +32,8 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QLabel,
                                QLineEdit, QPushButton, QSlider, QVBoxLayout,
                                QWidget)
 
-import hekili.ui.theme as theme
-from hekili.ui.frame import GlassWindow, SectionTitle
+import ui.theme as theme
+from ui.frame import GlassWindow, SectionTitle
 from hekili.utils.paths import project_root
 
 
