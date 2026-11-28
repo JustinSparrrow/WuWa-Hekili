@@ -8,16 +8,16 @@ Kuro Games 从未发布伤害公式。2026-11 检索的四个独立来源，全�
 
 | 来源 | 版本 | 可信度 | 特点 |
 |---|---|---|---|
-| [CoconutCore](https://github.com/d4rkOfficial/wuwa-afyg-tool/blob/main/docs/coconut-core.md)（椰果工具箱） | 3.7 | **最高** | 开源、TypeScript 源码级、有版本演化链（1.0→2.0→3.0→3.7）、Unlicense 公有领域 |
+| 某开源社区实现（代号 CC） | 3.7 | **最高** | TypeScript 源码级、有版本演化链（1.0→2.0→3.0→3.7）、Unlicense 公有领域，可逐条审查 |
 | [wutheringtools.com/info/formulas](https://www.wutheringtools.com/info/formulas) | 现行 | 高 | 自称与 Wuthering Waves Wiki 同源，公式写成一行 |
 | [Wuthering Waves Wiki · Resistance](https://wutheringwaves.fandom.com/wiki/Resistance) | 现行 | 高 | 只讲抗性分段函数，但给的是精确分段而非近似 |
 | 中文社区多篇（233乐园 / GameKee / 现代战舰DL） | 1.x~3.x | 中 | 术语解释最清楚（增伤 vs 加深），数值口径偶有出入 |
 
 **四家的框架完全一致**：多层乘区连乘、同区相加异区相乘、暴击用期望、防御与抗性各占一区。
-差异只在**新区**（3.0 集谐/谐度、3.7 同奏）和**数值口径**，所以以下以 CoconutCore 为主干，用其它三家交叉补。
+差异只在**新区**（3.0 集谐/谐度、3.7 同奏）和**数值口径**，所以以下以该开源实现为主干，用其它三家交叉补。
 
 > 判断可信度的方法：不看谁写得漂亮，看**三个互不相干的来源是否给出同一个表达式**。
-> 比如防御区，CoconutCore 的 `charTerm/(defEff+charTerm)` 和中文社区的
+> 比如防御区，它的 `charTerm/(defEff+charTerm)` 和中文社区的
 > `1520/(1512+1520)=50.1%` 能对上，才算站得住。
 
 ## 1. 总公式
@@ -49,7 +49,7 @@ Kuro Games 从未发布伤害公式。2026-11 检索的四个独立来源，全�
 
 1. **固定值（flat）不吃百分比**。声骸副词条里的「攻击 +30」「攻击 +40」是固定值，
    直接加在最后。而「攻击 +11.6%」进百分比。
-2. **取整时机**。CoconutCore 是 `base + Math.round(flat + base*pct/100)`，
+2. **取整时机**。该实现是 `base + Math.round(flat + base*pct/100)`，
    不是 `round(base*(1+pct/100))`。面板数值差 0.5 时会导致后续乘区算出不同结果。
 
 > 我们现在的 `calc/panel.py` 只做了 `base × (1 + pct)`，**没有 flat 项**。
