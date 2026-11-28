@@ -1,0 +1,195 @@
+"""
+单段伤害计算：把面板、乘区、敌人参数合成一个数，并且**每一步都能溯源**。
+
+为什么要出「明细」而不只是「结果」
+----------------------------------
+"这套配装打 8734" 这句话无法验证。有用的是：
+
+    攻击      1754        ← 面板
+    × 倍率    300%        ← 技能
+    × 增伤    1.76        ← 共鸣技能+76%
+    × 加深    1.00
+    × 暴击    1.24        ← 暴击 52.5% / 暴伤 271%
+    × 防御    0.501       ← 90 级打 90 级
+    × 抗性    0.90        ← 10% 抗性
+    = 8694
+
+漏了哪一项、哪一项算错了，一眼能看出来。只给结果就只能靠"感觉不对"。
+
+和 `compare.py` 的关系
+----------------------
+compare 问的是"哪套更好"，damage 问的是"这套打多少"。
+前者把防御/抗性约掉（同一角色同一敌人，两套配装这两项一样），
+后者必须算。所以 compare 调这里的函数时传 `enemy=None`，防御区回 1.0。
+**公式只有这一份**，compare 不另写。
+
+「视为 XX 伤害」这个改写
+-----------------------
+仇远的延奏：「造成 100%攻击的气动伤害，**此次伤害视为声骸技能伤害**」。
+这类描述会改变伤害归属 —— 它吃「声骸技能增伤」而不是「气动增伤」。
+不处理的话，带声骸增伤的配装会被系统性低估。见 `effective_damage_type()`。
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from calc.sources import effects as E
+from calc.core.build import Build, resolve
+from calc.core.panel import compute_panel
+from calc.core.zones import (bonus_multiplier, deepen_multiplier, crit_expectation,
+                        defense_multiplier, defense_multiplier_same_level,
+                        enemy_defense, resist_multiplier)
+from storage import dao
+
+# 「此次伤害视为声骸技能伤害」「该伤害视为共鸣解放伤害」
+_AS_TYPE_RE = re.compile(r"(?:此次|该|本)?伤害视为\s*([\u4e00-\u9fa5]{2,6}伤害)")
+
+
+@dataclass(frozen=True)
+class Enemy:
+    """敌人参数。默认 90 级 10% 抗性 —— 大世界普通怪的常见值。"""
+    level: int = 90
+    res: float = 10.0
+
+
+@dataclass(frozen=True)
+class DamageResult:
+    """一段伤害的完整拆解。所有乘区单独留一份，页面和终端都能用。"""
+    total: float = 0.0
+    atk: float = 0.0
+    base_atk: float = 0.0       # 角色白值 + 武器白值，未加成
+    motion: float = 0.0
+    scaling: str = "attack"     # 这段伤害乘的是什么属性
+    st_base: float = 0.0        # 实际参与相乘的基数（攻击 / 生命 / 防御）
+    bonus: float = 0.0          # 增伤，百分数
+    deepen: float = 0.0         # 加深，百分数
+    def_pen: float = 0.0
+    res_down: float = 0.0
+    crit_rate: float = 0.0
+    crit_dmg: float = 0.0
+    energy_regen: float = 100.0  # 不参与伤害，但对比时要看
+    def_mult: float = 1.0
+    res_mult: float = 1.0
+    damage_type: str | None = None
+    element: str | None = None
+    steps: list[tuple[str, str]] = field(default_factory=list)
+
+    @property
+    def crit_mult(self) -> float:
+        return crit_expectation(self.crit_rate, self.crit_dmg)
+
+
+def effective_damage_type(desc: str | None, fallback: str | None = None) -> str | None:
+    """
+    技能文案里的「视为 XX 伤害」会改写伤害归属。
+
+    这是**伤害类型判定链**的第 1 层（最高优先级）：文案明说了就以文案为准，
+    不要靠技能 slot 去猜。我们数据库里的 `skill_slot` 只知道技能从哪个页签来，
+    而「视为声骸技能伤害」的延奏，页签是延奏，伤害归属却是声骸。
+    """
+    if desc:
+        m = _AS_TYPE_RE.search(desc)
+        if m:
+            return m.group(1)
+    return fallback
+
+
+def _merge_panel(*dicts: dict | None) -> dict[str, float]:
+    """多份面板加成相加。**不能用一个覆盖另一个** —— 声骸和武器各自都给攻击%。"""
+    out: dict[str, float] = {}
+    for d in dicts:
+        for k, v in (d or {}).items():
+            out[k] = out.get(k, 0.0) + v
+    return out
+
+
+def compute(build: Build, *, motion: float = 100.0,
+            damage_type: str | None = None, element: str | None = None,
+            enemy: Enemy | None = None, include_outro: bool = False,
+            defense_ignored: bool = False) -> DamageResult | None:
+    """
+    一套配装、一个技能的期望伤害。
+
+    `motion` 是倍率（百分数，300 表示 300%）。默认 100% —— 这样返回值的
+    大小就等于"每 100% 倍率打多少"，方便把不同技能横向比。
+    `enemy=None` 或 `defense_ignored=True` 时防御区记 1.0（只比相对差异时用）。
+    """
+    got = resolve(build)
+    if got is None:
+        return None
+    ch, weapon, traits = got
+
+    effs = E.collect(build, include_outro=include_outro)
+    echo_panel = build.echo.panel_bonus() if build.echo else None
+    echo_detail = build.echo.panel_entries() if build.echo else None
+
+    panel = compute_panel(
+        ch, weapon, traits, include_traits=True,
+        extra=_merge_panel(echo_panel, E.panel_bonus(effs)),
+        extra_detail=echo_detail,
+    )
+
+    dt = damage_type
+    el = element if element is not None else ch.element
+    zones = E.zone_sums(effs, damage_type=dt, element=el)
+
+    bonus = zones.get("bonusDmg", 0.0)
+    deepen = zones.get("deepenDmg", 0.0)
+    def_pen = zones.get("defPen", 0.0)
+    res_down = zones.get("resDown", 0.0)
+
+    # 缩放属性：绝大多数角色乘攻击，但生命/防御缩放的角色乘错了会差 20~60 倍。
+    # 见 calc/scaling.py —— 那个配置是人工维护的，默认 attack。
+    from calc.core import scaling as SC
+    sc = SC.of(build.character)
+    base = SC.base_value(panel, sc)
+
+    d = base * (motion / 100)
+    d *= deepen_multiplier(deepen)
+    d *= bonus_multiplier(bonus)
+    cm = crit_expectation(panel.crit_rate, panel.crit_dmg)
+    d *= cm
+
+    if enemy is not None and not defense_ignored:
+        dm = defense_multiplier(enemy_defense(enemy.level), 90, 0.0, def_pen)
+        rm = resist_multiplier(enemy.res, 0.0, res_down)
+    else:
+        dm = rm = 1.0
+    d *= dm
+    d *= rm
+
+    steps = [
+        (SC.SCALING_CN.get(sc, "攻击"), f"{base:g}"),
+        ("倍率", f"{motion:g}%"),
+        ("增伤", f"+{bonus:g}% → ×{bonus_multiplier(bonus):.3f}"),
+        ("加深", f"+{deepen:g}% → ×{deepen_multiplier(deepen):.3f}"),
+        ("暴击", f"{panel.crit_rate:g}% / {panel.crit_dmg:g}% → ×{cm:.3f}"),
+        ("防御", f"×{dm:.3f}" if enemy else "不计（只看相对）"),
+        ("抗性", f"×{rm:.3f}" if enemy else "不计（只看相对）"),
+    ]
+
+    return DamageResult(
+        total=round(d, 1), atk=panel.atk, base_atk=panel.base_atk, motion=motion,
+        scaling=sc, st_base=base,
+        bonus=bonus, deepen=deepen, def_pen=def_pen, res_down=res_down,
+        crit_rate=panel.crit_rate, crit_dmg=panel.crit_dmg,
+        energy_regen=panel.energy_regen,
+        def_mult=round(dm, 4), res_mult=round(rm, 4),
+        damage_type=dt, element=el, steps=steps,
+    )
+
+
+def index(build: Build, *, damage_type: str | None = None,
+          element: str | None = None, include_outro: bool = False) -> float:
+    """
+    配装对比用的「裸伤指数」：100% 倍率、不计防御抗性的期望伤害。
+
+    防御区和抗性区是公因子（同一角色打同一只怪，两套配装完全一样），
+    约掉不影响排序。名字里的"裸"就是这个意思 —— 它是**相对量**，
+    不能当实际伤害念出来。
+    """
+    r = compute(build, motion=100.0, damage_type=damage_type, element=element,
+                enemy=None, include_outro=include_outro)
+    return r.total if r else 0.0

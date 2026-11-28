@@ -125,10 +125,6 @@ class Token:
     duration_ms: Optional[int] = None
     repeat: int = 1
 
-    @property
-    def span_end(self):
-        return self.col + self.length
-
 
 @dataclass
 class Step:

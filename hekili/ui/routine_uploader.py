@@ -160,8 +160,8 @@ class RoutineUploaderWindow(GlassWindow):
             # 资源根（v3.0 后是 hekili/ 目录）。别再用 dirname 数层数——
             # 包结构一改就静默算错，而且错得很远。
             root_dir = str(project_root())
-        base_dir = str(project_root())
-        assets_path = os.path.join(base_dir, "assets", "characters")
+        from storage.connection import icons_dir
+        assets_path = str(icons_dir())
         if not os.path.exists(assets_path): return ["Unknown"]
         chars = sorted(
             [d for d in os.listdir(assets_path) if os.path.isdir(os.path.join(assets_path, d)) and d != "_general"])
@@ -247,9 +247,8 @@ class RoutineUploaderWindow(GlassWindow):
 
         # 2. 复用资源管理器（首次预览时创建，之后沿用其路径缓存）
         if self.asset_mgr is None:
-            base_dir = str(project_root())
-            assets_path = os.path.join(base_dir, "assets", "characters")
-            self.asset_mgr = AssetManager(assets_path)
+            # 不传路径 → 走 storage.connection.icons_dir()
+            self.asset_mgr = AssetManager()
 
         self.opener_widgets = []
         self.loop_widgets = []
@@ -341,6 +340,24 @@ class RoutineUploaderWindow(GlassWindow):
         with open(file_path, 'w', encoding='utf-8') as f:
             json.dump(save_data, f, ensure_ascii=False, indent=4)
 
+        # 同时写库。文件是**导出载体**（方便备份/分享），库才是列表的数据源 ——
+        # 只写文件的话，选择窗要等下一次 `routine_indexer` 导入才看得到新轴，
+        # 表现为"保存成功但列表里没有"，这是最难查的一类问题。
+        self._save_to_db(name, save_data)
+
         QMessageBox.information(self, "完成", "流程已保存。")
         self.routine_saved.emit(file_path)
         self.close()
+
+    @staticmethod
+    def _save_to_db(name: str, data: dict) -> None:
+        """
+        写库。失败**不影响文件已保存**，只记日志 ——
+        用户的创作不能因为数据库出问题就丢掉。
+        """
+        try:
+            from storage import dao
+            dao.save_routine(name, data, file_name=f"{name}.json")
+            log.info(f"剧本已入库: {name}")
+        except Exception as e:                    # noqa: BLE001
+            log.error(f"剧本写库失败（文件已保存）: {e}")

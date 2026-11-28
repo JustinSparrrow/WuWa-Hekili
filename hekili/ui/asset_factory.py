@@ -61,14 +61,15 @@ PREVIEW_PAD = 10          # 画布四周留白，别让画面贴边
 
 
 def _assets_dir() -> str:
-    """素材根目录。打包后资源在 _internal 下，开发时在项目根。"""
-    if getattr(sys, "frozen", False):
-        exe_root = os.path.dirname(sys.executable)
-        internal = os.path.join(exe_root, "_internal")
-        if os.path.isdir(os.path.join(internal, "assets")):
-            return os.path.join(internal, "assets", "characters")
-        return os.path.join(exe_root, "assets", "characters")
-    return os.path.join(str(project_root()), "assets", "characters")
+    """
+    图标输出目录（`data/icons/characters`）。
+
+    这里和运行时**必须指同一个地方**，否则切完图存一处、程序去另一处找，
+    表现是"切图成功但界面没变"。所以统一走 `storage.connection.icons_dir()`，
+    不自已拼 `_internal/assets`。
+    """
+    from storage.connection import icons_dir
+    return str(icons_dir())
 
 
 def _factory_config() -> str:
@@ -132,11 +133,6 @@ class VideoCanvas(QWidget):
         self._rebuild()
         self.update()
 
-    def clear_frame(self):
-        self._raw = None
-        self._disp = None
-        self._img = None
-        self.update()
 
     def _rebuild(self):
         """

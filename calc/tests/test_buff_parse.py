@@ -1,0 +1,245 @@
+"""
+文本解析：每一条都是**真实踩过的坑**。
+
+这里的用例不是"覆盖率驱动"，是"错过的才写"。每条注释里的例子都来自真实
+游戏文案，改判定顺序或正则最容易悄悄弄坏其中一条 —— 而弄坏的表现不是
+报错，是"这个角色算出来偏低/偏高一点"，没人会发现。
+
+    python calc/tests/test_buff_parse.py
+"""
+
+import os
+import sys
+import unittest
+
+_root = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_root, "main.py")):
+    _parent = os.path.dirname(_root)
+    if _parent == _root:
+        break
+    _root = _parent
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
+from calc.sources import buff_parse as bp        # noqa: E402
+
+
+def _one(text, zone=None):
+    """取第一条（或指定乘区的第一条）buff。"""
+    bs = bp.inline_buffs(text)
+    if zone:
+        bs = [b for b in bs if b.zone == zone]
+    return bs[0] if bs else None
+
+
+class TestZonePriority(unittest.TestCase):
+    """判定顺序即优先级。这几条顺序写反都不会报错。"""
+
+    def test_crit_dmg_not_bonus(self):
+        """
+        「暴击伤害提升100%」必须判成 critDmg。
+
+        因为在「伤害加成/提升」之前判，否则会被归成 `bonusDmg<暴击伤害>`
+        —— 数值一样，但那是增伤区不是暴击。散华 5 阶共鸣链踩过。
+        """
+        b = _one("共鸣回路冰绽的暴击伤害提升100%")
+        self.assertEqual(b.zone, "critDmg")
+        self.assertEqual(b.value, 100)
+        # 面板属性不该挂伤害类型（否则会拼出 critDmg<暴击伤害> 这种自己限定自己）
+        self.assertIsNone(b.damage_type)
+
+    def test_mult_boost_not_bonus(self):
+        """
+        「伤害**倍率**提升」是抬高倍率，不是增伤。
+
+        今汐「变奏技能蟠龙清辉伤害倍率增加50%」= 那一段 ×1.5，
+        判成增伤会算成 +50%（差很多，因为增伤是加法）。
+        """
+        b = _one("变奏技能蟠龙清辉伤害倍率增加50%")
+        self.assertEqual(b.zone, "multBoost")
+
+    def test_each_layer_is_not_interval(self):
+        """
+        「每层」的「每」不是频率词。
+
+        忌炎 6 阶「每层【锐意之势】使…伤害倍率提升120%」曾被判成 interval，
+        倍率提升整条丢失。
+        """
+        b = _one("每层【锐意之势】使共鸣解放苍躣八荒·后动的伤害倍率提升120%")
+        self.assertEqual(b.zone, "multBoost")
+        self.assertEqual(b.value, 120)
+
+    def test_real_interval_still_works(self):
+        """
+        反过来，「每15秒可触发1次」仍要判成 interval。
+
+        注意它**不会**作为独立 buff 出现 —— 时效会被回填到主效果的
+        `cooldown` 上。所以断言的是 atkPct 的 cooldown，不是找一条 zone=interval。
+        """
+        b = _one("攻击提升10%，每15秒可触发1次")
+        self.assertEqual(b.zone, "atkPct")
+        self.assertEqual(b.cooldown, 15)
+
+
+class TestDamageType(unittest.TestCase):
+    """伤害类型的限定词。这几条都出现过「抢走」的情况。"""
+
+    def test_effect_damage_type(self):
+        """「聚爆效应**伤害**加深」——效应直接修饰伤害，是类型。"""
+        b = _one("目标受到的聚爆效应伤害加深60%")
+        self.assertEqual(b.damage_type, "聚爆效应伤害")
+
+    def test_effect_on_enemy_is_not_type(self):
+        """
+        「对拥有【异常效应】的**目标**造成的**气动伤害**」——
+        异常效应是敌人的状态条件，气动才是归属。
+
+        卡提希娅延奏踩过：判成「气动 + 异常效应伤害」双重限定。
+        """
+        b = _one("对拥有【异常效应】的目标造成的气动伤害加深17.5%")
+        self.assertEqual(b.element, "气动")
+        self.assertIsNone(b.damage_type)
+
+    def test_skill_name_is_not_type(self):
+        """
+        「施放**延奏技能**·XX时，导电伤害加深20%」——
+        技能名里的「延奏技能」不能当伤害类型，会把「导电」挤掉。
+
+        吟霖 / 丹瑾 / 秋水三条都踩过。
+        """
+        b = _one("施放延奏技能·XX时，下一位登场角色导电伤害加深20%")
+        self.assertEqual(b.element, "导电")
+        self.assertIsNone(b.damage_type)
+
+    def test_all_attribute_is_not_type(self):
+        """
+        「所有角色**全属性**伤害加成」——全属性=所有元素，不限定。
+
+        今汐 4 阶曾被截成「有角色全属性伤害」。
+        """
+        b = _one("附近队伍中所有角色全属性伤害加成提升20%")
+        self.assertIsNone(b.damage_type)
+        self.assertIsNone(b.element)
+
+    def test_pronoun_is_not_type(self):
+        """「受到**该**伤害」——代词不是类型。赞妮延奏踩过。"""
+        b = _one("造成全伤害加成10%，受到该伤害提升")
+        if b is not None:
+            self.assertNotIn("该", b.damage_type or "")
+
+
+class TestTiming(unittest.TestCase):
+    """时效（持续/冷却/层数）必须挂到效果上，不能是独立 buff。"""
+
+    def test_same_sentence(self):
+        """同句内的时效属于本句主效果。"""
+        b = _one("忌炎的攻击提升28%，持续15秒，每15秒可触发1次")
+        self.assertEqual(b.zone, "atkPct")
+        self.assertEqual(b.duration, 15)
+        self.assertEqual(b.cooldown, 15)
+        self.assertAlmostEqual(b.uptime, 1.0)      # 15/15 = 100%
+
+    def test_cross_sentence_pure_timing(self):
+        """
+        本句没时效，且**下一句是纯时效句** → 继承。
+
+        穗穗：「…冷凝伤害提升240%。每25秒最多触发1次。」
+        """
+        b = _one("造成的冷凝伤害提升240%。每25秒最多触发1次。")
+        self.assertEqual(b.duration or 0, 0)       # 一次性，没有持续
+        self.assertEqual(b.cooldown, 25)
+
+    def test_no_cross_sentence_with_own_effect(self):
+        """
+        下一句自己有主效果时**不继承**。
+
+        「攻击+10%。暴击+5%，持续8秒。」里那个 8 秒属于暴击，不属于攻击。
+        继承的话攻击也会被安上 8 秒持续。
+        """
+        bs = bp.inline_buffs("攻击提升10%。暴击提升5%，持续8秒。")
+        atk = next(b for b in bs if b.zone == "atkPct")
+        self.assertIsNone(atk.duration)
+
+    def test_stacks(self):
+        """「可叠加N层」记在 stacks，不当独立 buff。"""
+        b = _one("攻击提升6%，可叠加2层，持续10秒")
+        self.assertEqual(b.stacks, 2)
+        self.assertEqual(b.duration, 10)
+
+
+class TestConditional(unittest.TestCase):
+    """只对单次攻击生效的加成，不能当常驻。"""
+
+    def test_once_attack_is_conditional(self):
+        """
+        穗穗「使**该次攻击**的暴击率提升80%」——覆盖率不到 5%。
+
+        按常驻算，裸伤从 295 虚高到 1393（全角色最高）。
+        """
+        bs = bp.inline_buffs(
+            "并使该次攻击的暴击率提升80%，造成的冷凝伤害提升240%。每25秒最多触发1次。")
+        self.assertTrue(bs)
+        for b in bs:
+            self.assertTrue(b.conditional, f"{b.zone} 应该被标为条件性")
+
+    def test_normal_buff_not_conditional(self):
+        """普通的「施放技能时，持续N秒」不算条件性 —— 循环里能维持覆盖。"""
+        b = _one("施放变奏技能时，攻击提升20%，持续8秒")
+        self.assertFalse(b.conditional)
+
+
+class TestNoise(unittest.TestCase):
+    """三类会混进结果的噪音，长得都像正常数据。"""
+
+    def test_conversion_formula_skipped(self):
+        """
+        「每超过1%共鸣效率**计算为**0.2%伤害提升」是换算比率，不是固定加成。
+
+        穗穗一条延奏曾因此多出 4 条垃圾（1 / 0.2 / 0.12 / 0.1）。
+        """
+        bs = bp.inline_buffs(
+            "每超过1%的共鸣效率计算为0.2%的伤害提升，上限12%。")
+        self.assertEqual(bs, [], "换算公式不该产出 buff")
+
+    def test_fullwidth_percent(self):
+        """
+        全角「％」要能解析。今汐「衍射属性伤害加成提升20％」曾整条消失。
+        """
+        b = _one("今汐的衍射属性伤害加成提升20％")
+        self.assertIsNotNone(b)
+        self.assertEqual(b.value, 20)
+        self.assertEqual(b.element, "衍射")
+
+    def test_damage_motion_not_buff(self):
+        """「造成100%攻击的伤害」是倍率，不是加成。"""
+        bs = bp.inline_buffs("对周围的目标造成总计菲比攻击528.41%的衍射伤害。")
+        self.assertEqual(bs, [])
+
+
+class TestTemplate(unittest.TestCase):
+    """模板路径（武器 / 共鸣链）：一维参数 + 时效回填。"""
+
+    def test_flat_params(self):
+        from storage import dao
+        text = dao.render_flat("攻击提升{0}，持续{1}秒。", ["28%", "15"])
+        b = bp.inline_buffs(text)[0]
+        self.assertEqual(b.zone, "atkPct")
+        self.assertEqual(b.value, 28)
+        self.assertEqual(b.duration, 15)
+
+    def test_render_flat_vs_template(self):
+        """
+        `render_flat` 处理一维，`render_template` 处理二维。
+
+        把一维喂给 `render_template`，`params[slot][level-1]` 会取到字符串的
+        第 N 个字符，或者 TypeError 走 except 保留 `{0}` —— 两种都不报错。
+        """
+        from storage import dao
+        self.assertEqual(dao.render_flat("生命提升{0}", ["10%"]), "生命提升10%")
+        # 二维才会按档位取
+        self.assertEqual(dao.render_template("生命提升{0}", [["5%", "10%"]], 2),
+                         "生命提升10%")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

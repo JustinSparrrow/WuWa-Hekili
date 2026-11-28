@@ -50,7 +50,7 @@
 ----
     tools/factory/db/characters.json          汇总（中文名为 key）
     tools/factory/db/name_map.json            中文 → 英文名对照（需要人工补）
-    assets/characters/Character_Occupation.txt  仅 --occupation 时写入
+    data/icons/characters/Character_Occupation.txt  仅 --occupation 时写入
 """
 
 import argparse
@@ -77,16 +77,17 @@ if str(_root) not in sys.path:
 
 from hekili.utils.paths import project_root             # noqa: E402
 
-_ROOT = project_root()                            # 项目根
+_ROOT = project_root()                            # 项目根（hekili/）
+from storage.connection import icons_dir          # 图标在 data/icons/characters
 _DB_DIR = _HERE / "db"
 _AGG_PATH = _DB_DIR / "characters.json"
 _NAME_MAP_PATH = _DB_DIR / "name_map.json"
-_OCCUPATION_PATH = _ROOT / "assets" / "characters" / "Character_Occupation.txt"
+_OCCUPATION_PATH = icons_dir() / "Character_Occupation.txt"
 
 LIST_URL = "https://wiki.kurobbs.com/mc/catalogue/list?fid=1099&sid=1105"
 BASE_URL = "https://wiki.kurobbs.com"
 
-# 武器中文 → 英文（英文要和 assets/characters 下的子目录名一致）
+# 武器中文 → 英文（英文要和 data/icons/characters 下的子目录名一致）
 WEAPON_MAP = {
     "迅刀": "sword",
     "长刃": "broadblade",
@@ -367,7 +368,7 @@ def build_name_map(characters):
         merged.setdefault(name_cn, "")
 
     # 顺便看看 assets 里有哪些英文目录还没被任何中文名认领
-    chars_dir = _ROOT / "assets" / "characters"
+    chars_dir = icons_dir()
     known_en = {v for v in merged.values() if v}
     orphan_dirs = []
     if chars_dir.is_dir():
@@ -431,7 +432,7 @@ def write_occupation(characters, name_map):
         "# 角色 → 武器类型映射",
         "# 由 tools/factory/wiki_spider.py --occupation 生成（与原有条目合并）",
         "# 用途：普攻/重击在角色专属目录找不到图时，按武器类型落到",
-        "#       assets/characters/_general/normal_attack/<武器>/",
+        "#       data/icons/characters/_general/normal_attack/<武器>/",
         f"# 生成时间：{datetime.now():%Y-%m-%d %H:%M}",
         "",
     ]

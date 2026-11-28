@@ -76,7 +76,8 @@ CHARACTERS_JSON = os.path.join(DB_DIR, "characters.json")   # wiki_spider 产出
 NAME_MAP_JSON = os.path.join(DB_DIR, "name_map.json")       # 中文名 -> 项目英文名
 CODE_MAP_JSON = os.path.join(DB_DIR, "code_map.json")       # 中文名 -> 拼音代号（可手工改）
 
-ASSETS_DIR = os.path.join(ROOT, "assets", "characters")
+from storage.connection import icons_dir
+ASSETS_DIR = str(icons_dir())
 
 # 后缀 -> (项目子目录, 文件名主干)
 #

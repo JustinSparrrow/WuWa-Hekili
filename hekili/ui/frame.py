@@ -213,12 +213,7 @@ class GlassWindow(QWidget):
 
     # ------------------------------------------------------------ 工具
 
-    def add_widget(self, widget, stretch=0):
-        self.body_layout.addWidget(widget, stretch)
-        return widget
 
-    def add_stretch(self, stretch=1):
-        self.body_layout.addStretch(stretch)
 
 
 class SectionTitle(QWidget):

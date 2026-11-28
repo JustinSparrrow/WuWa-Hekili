@@ -194,7 +194,7 @@ def shot_mode(routine_path, out_dir, theme_name="dark"):
     prefix = "" if theme_name == "dark" else f"{theme_name}_"
     data = json.load(open(routine_path, "r", encoding="utf-8"))
     team = {int(k): v for k, v in data["team_config"].items()}
-    mgr = AssetManager(os.path.join(ROOT, "assets", "characters"))
+    mgr = AssetManager()            # 默认走 icons_dir()
     flat = walk_script(data["opener_script"], team)
 
     app = QApplication.instance() or QApplication(sys.argv)
@@ -268,7 +268,7 @@ def live_mode(routine_path, theme_name="dark"):
     theme.apply(theme_name)
     data = json.load(open(routine_path, "r", encoding="utf-8"))
     team = {int(k): v for k, v in data["team_config"].items()}
-    mgr = AssetManager(os.path.join(ROOT, "assets", "characters"))
+    mgr = AssetManager()            # 默认走 icons_dir()
     flat = walk_script(data["opener_script"], team)
 
     app = QApplication.instance() or QApplication(sys.argv)

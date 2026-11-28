@@ -150,6 +150,19 @@ class Echo:
     skill_param_rows: int = 0
 
 
+@dataclass(frozen=True)
+class SetEffect:
+    """
+    一条套装效果。`pieces` 是触发档位 —— **不只是 2 和 5**：
+    3.x 有 5 套是 3 件套、1 套是 1 件套（碎梦亡鬼之魇）。
+    所以查询时不能写 `pieces IN (2,5)`，要按「≤ 实际件数的最大档」取。
+    """
+    set_name: str
+    pieces: int
+    desc: str | None
+    params: tuple[str, ...] = ()
+
+
 # ---------------------------------------------------------------- 文本渲染
 
 def render_template(template: str | None, params: list | None, level: int) -> str:
@@ -171,6 +184,30 @@ def render_template(template: str | None, params: list | None, level: int) -> st
     return _SLOT_RE.sub(sub, template)
 
 
+def render_flat(template: str | None, params: list | tuple | None) -> str:
+    """
+    一维参数渲染 —— 声骸套装效果用这个，不是 `render_template`。
+
+    两者的 params 形状**不一样**，混用会静默出错：
+
+        武器   params[占位符][精炼档]     → 二维（同一个 `{0}` 有 5 个精炼值）
+        套装   params[占位符]             → 一维（只有一个值，没有精炼概念）
+
+    把一维的喂给 `render_template`，`params[slot][level-1]` 会取到字符串的
+    第 N 个字符，或者直接 TypeError 走 except 保留 `{0}`。两种都不报错，
+    只会在页面上留下一个没人注意的 `{0}`。
+    """
+    if not template:
+        return ""
+    def sub(m: re.Match) -> str:
+        slot = int(m.group(1))
+        try:
+            return str(params[slot])
+        except (IndexError, TypeError):
+            return m.group(0)
+    return _SLOT_RE.sub(sub, template)
+
+
 # ---------------------------------------------------------------- 角色
 
 def get_character(name: str, conn: sqlite3.Connection | None = None) -> CharacterMeta | None:
@@ -187,6 +224,35 @@ def get_character(name: str, conn: sqlite3.Connection | None = None) -> Characte
             LEFT JOIN weapon_type w  ON w.id = c.weapon_id
             WHERE c.name_cn = ? AND c.dataset_id = (SELECT MAX(id) FROM dataset)
         """, (name,)).fetchone()
+        return CharacterMeta(*row) if row else None
+    finally:
+        if close:
+            conn.close()
+
+
+def get_character_by_en(name_en: str,
+                        conn: sqlite3.Connection | None = None) -> CharacterMeta | None:
+    """
+    按**英文名**查角色。剧本和 `team_config` 用的是英文名（`Aemeath`），
+    而 `get_character` 按中文名查 —— 两条路都要有，别在调用处自己拼。
+
+    注意 `name_en` **不唯一**：漂泊者四形态的英文名带冒号（`Rover: Havoc`），
+    是唯一的；但历史上出现过同英文名多行（皮肤）。这里取 id 最小的那行，
+    和建库时去重的规则一致。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        row = conn.execute("""
+            SELECT c.name_cn, c.name_en, c.code, c.rarity,
+                   e.name_cn AS element, w.name_cn AS weapon_type,
+                   c.hp_90, c.atk_90, c.def_90
+            FROM character c
+            LEFT JOIN element e      ON e.id = c.element_id
+            LEFT JOIN weapon_type w  ON w.id = c.weapon_id
+            WHERE c.name_en = ? AND c.dataset_id = (SELECT MAX(id) FROM dataset)
+            ORDER BY c.id LIMIT 1
+        """, (name_en,)).fetchone()
         return CharacterMeta(*row) if row else None
     finally:
         if close:
@@ -392,7 +458,49 @@ def weapon_effect(weapon: Weapon, refine: int = 1) -> str:
     return render_template(weapon.effect_text, weapon.params, refine)
 
 
+def get_weapon(name_cn: str, conn: sqlite3.Connection | None = None) -> Weapon | None:
+    """
+    按中文名取一把武器（含外观投影 —— 名字能被精确叫出来就说明调用方知道自己在要什么）。
+
+    走 list_weapons 而不是另写 SQL：SQL 只允许出现在这一层，
+    同一个查询写两遍，改口径时必然漏一处。
+    """
+    for w in list_weapons(min_rarity=1, include_cosmetic=True, conn=conn):
+        if w.name_cn == name_cn:
+            return w
+    return None
+
+
 # ---------------------------------------------------------------- 声骸
+
+def echo_set_effects(set_name: str | None = None,
+                     conn: sqlite3.Connection | None = None) -> list[SetEffect]:
+    """
+    套装效果的**结构化**版本。`list_echo_sets` 给的是拼好的文本，这里给档位。
+
+    为什么必须分档返回：一套 5 件套有 2 件和 5 件两条效果，
+    「带了几件」决定哪几条生效。拼成一坨文本就没法判了。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    sql = """SELECT s.name_cn, e.pieces, e.desc, e.params_json
+             FROM echo_set_effect e JOIN echo_set s ON s.id = e.set_id
+             WHERE s.dataset_id = (SELECT MAX(id) FROM dataset)"""
+    args: list = []
+    if set_name:
+        sql += " AND s.name_cn = ?"
+        args.append(set_name)
+    sql += " ORDER BY s.name_cn, e.pieces"
+    try:
+        out = []
+        for name, pieces, desc, pj in conn.execute(sql, args):
+            out.append(SetEffect(set_name=name, pieces=pieces, desc=desc,
+                                 params=tuple(json.loads(pj)) if pj else ()))
+        return out
+    finally:
+        if close:
+            conn.close()
+
 
 def list_echo_sets(conn: sqlite3.Connection | None = None) -> list[EchoSet]:
     close = conn is None
@@ -517,6 +625,278 @@ def echo_cost_profile(conn: sqlite3.Connection | None = None) -> dict[str, int]:
     finally:
         if close:
             conn.close()
+
+
+# ---------------------------------------------------------------- 图标 / 动作时长
+
+@dataclass(frozen=True)
+class SkillIcon:
+    character: str | None      # None = 全角色共用的通用图（_general/）
+    category: str
+    file_name: str
+    rel_path: str
+
+
+def list_skill_icons(character: str | None = None,
+                     category: str | None = None,
+                     conn: sqlite3.Connection | None = None) -> list[SkillIcon]:
+    """
+    图标索引。**运行时不要用它找图** —— hekili 的 AssetManager 直接扫目录，
+    有变体匹配和跨目录降级。这张表是给"查缺"和打包自检用的。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    sql = ["""SELECT c.name_cn, i.category, i.file_name, i.rel_path
+              FROM skill_icon i
+              -- 必须 LEFT JOIN：通用图（_general/）的 character_id 是 NULL，
+              -- INNER JOIN 会把它们全过滤掉，表现是"通用库一张图都没有"
+              LEFT JOIN character c ON c.id = i.character_id
+              WHERE i.dataset_id = (SELECT MAX(id) FROM dataset)"""]
+    args: list = []
+    if character:
+        sql.append("AND c.name_cn = ?")
+        args.append(character)
+    if category:
+        sql.append("AND i.category = ?")
+        args.append(category)
+    sql.append("ORDER BY c.name_cn, i.category, i.file_name")
+    try:
+        return [SkillIcon(*r) for r in conn.execute(" ".join(sql), args)]
+    finally:
+        if close:
+            conn.close()
+
+
+
+def action_time(character: str, action_type: str | None = None,
+                conn: sqlite3.Connection | None = None) -> dict[str, int]:
+    """
+    动作时长（毫秒）。`{动作类型: 时长}`，同一类型有多段时取 variant 最小的。
+
+    **这张表默认是空的**，数据只能人工实测 —— wiki 不写、解包没有帧数字段。
+    查不到返回空 dict，调用方自己决定用什么默认值。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    sql = ["""SELECT a.action_type, a.variant, a.duration_ms
+              FROM action_time a JOIN character c ON c.id = a.character_id
+              WHERE c.name_cn = ?
+                AND c.dataset_id = (SELECT MAX(id) FROM dataset)"""]
+    args: list = [character]
+    if action_type:
+        sql.append("AND a.action_type = ?")
+        args.append(action_type)
+    sql.append("ORDER BY a.action_type, a.variant")
+    try:
+        out: dict[str, int] = {}
+        for t, _v, ms in conn.execute(" ".join(sql), args):
+            out.setdefault(t, ms)      # 只留第一条（variant 最小的那段）
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+# ---------------------------------------------------------------- 剧本
+
+@dataclass(frozen=True)
+class Routine:
+    name: str
+    file_name: str | None
+    team: dict
+    aliases: dict
+    initial_char: int
+    step_count: int
+    source: str | None
+    updated_at: str | None
+    raw: dict                     # 解析后的完整 JSON
+    is_active: bool = True
+
+
+@dataclass(frozen=True)
+class RoutineHealth:
+    """一条轴的健康状况。「过时」是**算出来的**，不存字段。"""
+    name: str
+    missing_chars: tuple[str, ...] = ()   # 队伍里引用了库里没有的角色
+    empty_scripts: tuple[str, ...] = ()   # opener/loop 都没动作
+    is_active: bool = True
+
+    @property
+    def ok(self) -> bool:
+        return not self.missing_chars and not self.empty_scripts
+
+    def reasons(self) -> list[str]:
+        out = []
+        if self.missing_chars:
+            out.append("队伍里有库里没有的角色：" + "、".join(self.missing_chars))
+        if self.empty_scripts:
+            out.append("没有动作：" + "、".join(self.empty_scripts))
+        return out
+
+
+def check_routine(r: Routine, conn: sqlite3.Connection | None = None) -> RoutineHealth:
+    """
+    检查一条轴还能不能用。
+
+    **实时算，不存字段**：角色补回库了、脚本修好了，状态要立刻变成正常。
+    存成 `stale=1` 的话得等下一次导入才更新，而没人记得导入。
+
+    检查两件事：
+    - 队伍里的角色在库里还在不在（版本更新删角色 / 名字改了）
+    - opener 和 loop 是不是**都**没动作（解析失败的典型表现）
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        names = [v for v in (r.team or {}).values() if v]
+        missing = tuple(n for n in names
+                        if get_character_by_en(n, conn=conn) is None)
+    finally:
+        if close:
+            conn.close()
+
+    empty = tuple(k for k in ("opener_script", "loop_script")
+                  if not (r.raw.get(k) or []))
+    return RoutineHealth(name=r.name, missing_chars=missing,
+                         empty_scripts=empty, is_active=r.is_active)
+
+
+def set_routine_active(name: str, active: bool,
+                       conn: sqlite3.Connection | None = None) -> None:
+    """启用/停用一条轴。停用不删 —— 用户可能只是暂时不用。"""
+    close = conn is None
+    conn = conn or connect()
+    try:
+        conn.execute("UPDATE routine SET is_active = ? WHERE name = ?",
+                     (1 if active else 0, name))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+def _to_routine(row) -> Routine:
+    keys = row.keys()
+    return Routine(
+        name=row["name"],
+        file_name=row["file_name"],
+        team=json.loads(row["team_json"]) if row["team_json"] else {},
+        aliases=json.loads(row["aliases_json"]) if row["aliases_json"] else {},
+        initial_char=row["initial_char"] or 1,
+        step_count=row["step_count"] or 0,
+        source=row["source"],
+        updated_at=row["updated_at"],
+        raw=json.loads(row["raw_json"]),
+        is_active=bool(row["is_active"]) if "is_active" in keys else True,
+    )
+
+
+def list_routines(order: str = "updated_at", *, active_only: bool = False,
+                  conn: sqlite3.Connection | None = None) -> list[Routine]:
+    """
+    剧本列表。
+
+    `order` 可选 `updated_at`（默认，最近改的在前）/ `name` / `step_count`。
+    `active_only=True` 只返回启用的（启动菜单用）；默认全给，
+    选择窗要把停用的也列出来，只是排在后面。
+
+    **停用的永远排在启用的后面**，不管 `order` 怎么指定 —— 停用是
+    "我不想用它"，不该因为"最近改过"就冒到顶上。
+
+    `raw_json` 坏掉的行会被跳过，而不是让整个列表崩 —— 一条脏数据
+    不该让剧本选择窗打不开。
+    """
+    col = {"updated_at": "updated_at DESC", "name": "name",
+           "step_count": "step_count DESC"}.get(order, "updated_at DESC")
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    where = "WHERE is_active = 1" if active_only else ""
+    try:
+        out = []
+        for row in conn.execute(
+                f"SELECT * FROM routine {where} ORDER BY is_active DESC, {col}"):
+            try:
+                out.append(_to_routine(row))
+            except (json.JSONDecodeError, KeyError) as e:
+                print(f"[dao] 剧本 {row['name']} 的 raw_json 坏了，跳过：{e}")
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+def get_routine(name: str, conn: sqlite3.Connection | None = None) -> Routine | None:
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        row = conn.execute("SELECT * FROM routine WHERE name = ?", (name,)).fetchone()
+        return _to_routine(row) if row else None
+    except (json.JSONDecodeError, KeyError):
+        return None
+    finally:
+        if close:
+            conn.close()
+
+
+def save_routine(name: str, raw: dict, *, file_name: str | None = None,
+                 source: str = "local",
+                 conn: sqlite3.Connection | None = None) -> None:
+    """
+    写入/更新一条剧本。供编辑器保存用。
+
+    `raw` 是完整的剧本 dict（和 json 文件同构），这里只负责拆出索引字段。
+    """
+    close = conn is None
+    conn = conn or connect()
+    from datetime import datetime
+    try:
+        conn.execute(
+            """INSERT INTO routine
+                 (name, file_name, team_json, aliases_json, initial_char,
+                  step_count, raw_json, source, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(name) DO UPDATE SET
+                 file_name = excluded.file_name,
+                 team_json = excluded.team_json,
+                 aliases_json = excluded.aliases_json,
+                 initial_char = excluded.initial_char,
+                 step_count = excluded.step_count,
+                 raw_json = excluded.raw_json,
+                 updated_at = excluded.updated_at""",
+            (name, file_name,
+             json.dumps(raw.get("team_config") or {}, ensure_ascii=False),
+             json.dumps(raw.get("team_aliases") or {}, ensure_ascii=False),
+             int(raw.get("initial_char_index") or 1),
+             count_steps(raw),
+             json.dumps(raw, ensure_ascii=False), source,
+             datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+def count_steps(raw: dict) -> int:
+    """
+    动作数，给列表显示"这轴多长"。
+
+    两种表示都认：`*_script`（list，编辑器产物）和 `original_*`（文本，手写产物）。
+    只看一种会数出 0 —— 编辑器存的文件里 `*_script` 是 list，`original_*` 才是文本。
+
+    公开而不是私有：`tools/factory/routine_indexer.py` 导入时也要算一遍，
+    两边各写一份必然漂移（改了一边漏另一边，数字对不上还找不到原因）。
+    """
+    n = 0
+    for key in ("opener_script", "loop_script"):
+        v = raw.get(key)
+        if isinstance(v, list):
+            n += len(v)
+    for key in ("original_opener", "original_loop"):
+        v = raw.get(key)
+        if isinstance(v, str):
+            lines = [ln.split("//")[0].strip() for ln in v.splitlines()]
+            n += len([w for ln in lines for w in ln.split() if w])
+    return n
 
 
 # ---------------------------------------------------------------- 体检

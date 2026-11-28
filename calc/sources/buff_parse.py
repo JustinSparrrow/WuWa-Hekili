@@ -1,0 +1,736 @@
+"""
+从「模板 + 参数」里解析出 buff。
+
+数据长什么样
+------------
+武器的特效（声骸套装、共鸣链同理）在解包里是**一句带编号占位符的话**加一张参数表：
+
+    模板：攻击提升{0}。施放变奏技能或共鸣解放时，共鸣解放伤害提升{1}，持续{2}秒。
+          自身获得护盾时：共鸣解放伤害无视目标{3}防御…可叠加{5}层
+    参数：{0: [12, 15, 18, 21, 24], 1: [20, 23, ...], ...}   ← 五档精炼
+
+所以数值是**结构化的**，只有"这个数是什么"要靠读文本判断。这比人工录强：
+数字直接来自解包，不会抄错，也不会过版本失效。
+
+为什么按「分句」判而不是看前后几个字
+------------------------------------
+中文里名称可能在数值前也可能在后：
+
+    攻击提升{0}                ← 名在前
+    {0}，共鸣解放伤害加成提升    ← 值在前
+
+固定取前后 N 个字符必然漏掉一种。按标点切小句，整句一起看，两种都覆盖。
+实测 445 个占位符，按前 14 字 → 74%，按分句 → **96%**。
+
+关键词必须**长词优先**
+----------------------
+「共鸣解放伤害提升」里含「伤害提升」。要是先匹配短词，
+整条会归进泛用增伤，丢掉"只对解放生效"这个条件 —— 数值一样，结论完全不同。
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from storage import dao
+
+CLAUSE_SEP = "，。；：\n、"
+
+# wiki 的文本里全角和半角混用，同一个「20%」能写成 `20％`。
+# 「今汐的衍射属性伤害加成提升20％」——全角百分号，正则 `(\d+)%` 匹配不到，
+# 这条会**静默消失**（不是报错，是少一条 buff）。所以入口先归一化。
+_FULLWIDTH = str.maketrans({
+    "％": "%", "＋": "+", "－": "-", "＊": "*", "／": "/",
+    "０": "0", "１": "1", "２": "2", "３": "3", "４": "4",
+    "５": "5", "６": "6", "７": "7", "８": "8", "９": "9", "．": ".",
+})
+
+
+def normalize_text(text: str | None) -> str:
+    """全角转半角。只转数值相关的字符，不碰中文标点（切句逻辑依赖它们）。"""
+    return (text or "").translate(_FULLWIDTH)
+
+# 真乘区：会进伤害计算
+MULTIPLIER_ZONES = frozenset({
+    "atkPct", "hpPct", "defPct", "critRate", "critDmg", "energyRegen",
+    "bonusDmg", "deepenDmg", "defPen", "resDown", "healBonus",
+    # 倍率提升不是「乘区」，但它直接改伤害、必须被解析出来 ——
+    # 所以算 multiplier（会出现在 gains 里），但不进 effects.DAMAGE_ZONES
+    # （不能按 1+sum 相加，那是给增伤用的算法）。
+    "multBoost",
+})
+# 不是乘区，但写轴时有用：持续时间、层数、触发间隔、回复量、上限
+META_ZONES = frozenset({"duration", "stacks", "interval", "restore", "cap", "heal"})
+
+DAMAGE_TYPES = ("普攻", "重击", "共鸣技能", "共鸣解放",
+                "声骸技能", "变奏技能", "延奏技能")
+ELEMENTS = ("冷凝", "热熔", "导电", "气动", "衍射", "湮灭", "全属性")
+
+# 异常效应：「光噪效应」「风蚀效应」「聚爆效应」「霜渐效应」…
+# 这是**独立的伤害类型**，不是全伤害。漏了它会落到「无条件加成」上：
+#   「目标受到【风蚀效应】的伤害加深100%」→ 误判成全伤害 +100%，差一个数量级。
+# 效应名本身就是中文，不能写死清单（每个版本都在加），用模式抓。
+EFFECT_RE = re.compile(r"【?([\u4e00-\u9fa5]{2}效应)】?")
+
+# 「XX伤害加深」里的 XX 不限于技能名 —— 这个池子每个版本都在变大：
+#   协同攻击伤害加深100%      釉瑚
+#   聚爆效应伤害加深60%       达妮娅
+#   普攻伤害加深38%           散华
+# 所以白名单之后还要一条兜底：直接抓 `伤害加深` 前面的修饰词。
+_DMG_LIMIT_RE = re.compile(r"(?:的)?([\u4e00-\u9fa5·]{2,6})伤害(?:加深|加成|提升|增加)")
+
+# 这些修饰词表示「不限类型」，抓到了也不能当条件
+_ANY_TYPE = frozenset({"全", "任何", "所有", "额外"})
+
+
+# 面板属性：所有伤害都吃，不存在"限普攻的暴击率"这种写法。
+# 不为它们取 damage_type，否则「暴击伤害提升」会被拼成 `critDmg<暴击伤害>`
+# 这种自己限定自己的怪标签。
+PANEL_ZONES = frozenset({
+    "atkPct", "atkFlat", "hpPct", "hpFlat", "defPct", "defFlat",
+    "critRate", "critDmg", "energyRegen", "healBonus",
+})
+
+
+def _damage_type_of(clause: str) -> str | None:
+    """
+    伤害类型。四层判定，从确定到兜底：
+
+    1. **异常效应** —— 「XX效应」一定是独立类型，优先级最高
+    2. **技能白名单** —— 普攻/重击/共鸣技能… 这些是最常见的
+    3. **元素** —— 「冷凝伤害」是元素限定，不算伤害类型（element 那边管）
+    4. **通用修饰词** —— 白名单外的（协同攻击），直接取 `伤害加深` 前面那截
+
+    第 4 层是这次补的。之前只靠白名单，釉瑚的「协同攻击伤害加深100%」
+    落到无条件加成上，直接虚高一个数量级 —— 而且看起来完全正常，最难发现。
+    """
+    # 「全属性伤害」「全伤害」= 不限定，不能当某个具体类型。
+    # 今汐 4 阶「附近队伍中所有角色全属性伤害加成提升20%」，
+    # 通用正则会把「所有角色全属性」截出来当类型（截成「有角色全属性伤害」）。
+    if "全属性" in clause or "所有属性" in clause or "全伤害" in clause:
+        return None
+
+    for m in EFFECT_RE.finditer(clause):
+        # 只有「XX效应」**紧跟着"伤害"**才是伤害类型。
+        # 「对拥有【异常效应】的目标造成的气动伤害加深」里，异常效应是
+        # **敌人的状态条件**（只对带该状态的敌人生效），不是伤害归属 ——
+        # 不区分的话会拼出 `[气动]<异常效应伤害>` 这种双重限定，而且错得很隐蔽。
+        tail = clause[m.end():m.end() + 6].lstrip("】")
+        if tail.startswith("伤害") or tail.startswith("的伤害"):
+            return m.group(1) + "伤害"
+
+    hit = next((w for w in DAMAGE_TYPES
+                if re.search(re.escape(w) + r".{0,2}?伤害", clause)), None)
+    if hit:
+        return hit + "伤害"
+
+    if any(e in clause for e in ELEMENTS if e != "全属性"):
+        return None          # 元素限定，交给 element 字段
+
+    # 「全伤害」是无限定的写法，先拦掉 —— 否则下面的兜底会抓到
+    # 「队伍中的角色全」这种把主语带上的垃圾（`全` 在 `_ANY_TYPE` 里也兜不住前面那截）
+    if "全伤害" in clause:
+        return None
+
+    m = _DMG_LIMIT_RE.search(clause)
+    if m:
+        # 兜底正则会把主语一起吞进来：「下一位登场角色的协同攻击」→「色的协同攻击」。
+        # 中文里修饰词一定在最后一个「的」之后。
+        raw = m.group(1).split("的")[-1]
+        for subj in ("角色", "目标", "者", "队员"):
+            if raw.startswith(subj):
+                raw = raw[len(subj):]
+        # 代词不是类型：「受到**该**伤害」「**此**伤害」—— 赞妮的延奏曾被截成
+        # 「受到该伤害」这种没有意义的限定词，看着像正常数据
+        if any(w in raw for w in ("该", "此", "这", "上述", "其")):
+            return None
+        return None if (not raw or raw in _ANY_TYPE) else raw + "伤害"
+    return None
+
+
+def _element_of(clause: str) -> str | None:
+    e = next((e for e in ELEMENTS if e in clause), None)
+    return None if e == "全属性" else e
+
+
+@dataclass(frozen=True)
+class Buff:
+    """
+    一条从文本解析出来的效果。
+
+    `value` 可以是 None —— 延奏/固有技能在解包源里**没有参数表**
+    （`params: []`，不是我们抓漏），只有模板。这时结构照样能判出来
+    （哪个乘区、限定什么伤害类型、给谁），只有数字要人补。
+    把"结构"和"数值"分开，是为了让缺口一眼可见，而不是整条丢掉。
+    """
+    zone: str
+    value: float | None
+    clause: str
+    damage_type: str | None = None
+    element: str | None = None
+    scope: str = "self"
+    # `提升至 X%` 是**覆盖**不是叠加。达妮娅「全伤害加深15%…提升至40%」
+    # 要是记成两条就是 55%，实际最多 40%。
+    variant: str = "base"        # base / upgraded
+    # 只对**单次攻击**生效的加成（「使该次攻击的暴击率提升80%」）。
+    # 当成常驻会高估好几倍 —— 穗穗那条是「每25秒最多触发1次」，
+    # 实际覆盖率不到 5%，按 100% 算等于凭空多 240% 增伤。
+    conditional: bool = False
+
+    # ---------------------------------------------------------------- 时效
+    # 这三项**必须挂在效果上**，不能是独立 Buff。
+    # 「攻击提升28%，持续15秒，每15秒可触发1次」里，15 秒修饰的是那 28% 攻击，
+    # 存成一条孤立的 `duration=15` 就再也找不到它属于谁了。
+    duration: float | None = None    # 效果持续多少秒
+    cooldown: float | None = None    # 多久能再触发一次
+    stacks: int = 1                  # 最多叠几层
+
+    @property
+    def uptime(self) -> float:
+        """
+        覆盖率 0~1。乘进最终收益时用这个，不是直接用 value。
+
+        - 没有 duration：常驻（光环类、面板类）→ 1.0
+        - 有 duration 没 cooldown：触发后一直保持 → 1.0
+        - 有 duration 有 cooldown：`持续 / CD`，钳在 1.0（不能超过 100%）
+
+        **注意这只是单次触发的时间账**，不含"技能能不能按时放"。
+        真实覆盖率还依赖循环轴，属于组队计算那一层的事。
+        """
+        if not self.duration:
+            return 1.0
+        if not self.cooldown or self.cooldown <= 0:
+            return 1.0
+        return min(1.0, self.duration / self.cooldown)
+
+    def timing_text(self) -> str:
+        """「持续15秒 / CD15秒 / 2层 / 覆盖100%」这样的短描述。"""
+        parts = []
+        if self.duration:
+            parts.append(f"持续{self.duration:g}秒")
+        if self.cooldown:
+            parts.append(f"CD{self.cooldown:g}秒")
+        if self.stacks > 1:
+            parts.append(f"{self.stacks}层")
+        if self.duration and self.cooldown:
+            parts.append(f"覆盖{self.uptime * 100:.0f}%")
+        return " / ".join(parts)
+
+    @property
+    def is_multiplier(self) -> bool:
+        return self.zone in MULTIPLIER_ZONES
+
+    @property
+    def pending(self) -> bool:
+        """结构认出来了但数值缺失 —— 需要补录。"""
+        return self.value is None
+
+    def label(self) -> str:
+        s = self.zone
+        if self.element:
+            s += f"[{self.element}]"
+        if self.damage_type:
+            s += f"<{self.damage_type}>"
+        if self.scope != "self":
+            s += f"@{SCOPE_CN.get(self.scope, self.scope)}"
+        return s
+
+
+# 作用域判定：从文本判断这条 buff 给谁。这是需求「角色能给队友什么」的核心。
+SCOPE_CN = {
+    "self": "自身",
+    "team": "全队",
+    "next": "下一位",
+    "team_except_self": "队友（除自己）",
+}
+
+
+def detect_scope(text: str) -> str:
+    """
+    从整段描述判断作用域。
+
+    `self_except`（自己除外）这个语义很关键：延奏技能的增益**不给施放者自己**，
+    是给下一个上场的人。之前库里只有 `chain.desc` 自然语言，判不出来。
+    """
+    has_next = "下一位" in text or "下一个登场" in text
+    has_team = "队伍中" in text or "附近队伍" in text or "全队" in text
+    if has_next:
+        return "next"
+    if has_team and ("除" in text or "以外" in text):
+        return "team_except_self"
+    if has_team:
+        return "team"
+    return "self"
+
+
+
+def clause_span(text: str, pos: int) -> tuple[int, int]:
+    """分句的 [起, 止)。局部上下文必须限制在这个区间内，不能跨标点。"""
+    left = max([text.rfind(c, 0, pos) for c in CLAUSE_SEP] + [-1])
+    rights = [i for i in (text.find(c, pos) for c in CLAUSE_SEP) if i >= 0]
+    return left + 1, (min(rights) if rights else len(text))
+
+
+def _zone_of(text: str) -> str | None:
+    """
+    一段文字 → 乘区。判定顺序即优先级：具体在前、泛用在后。
+
+    「每」排最前是因为它几乎只出现在频率语境（每X秒/每层/触发X次），
+    而同句里常同时出现「回复」「生命」这些更强的词 ——
+    「每{0}秒回复白芷{1}生命上限」里 {0} 是间隔，不能让「回复」抢走。
+    """
+    # 「每」不能单独判 interval —— 「**每层**【锐意之势】使…伤害倍率提升120%」
+    # 里的「每」是叠层修饰，主效果是倍率提升。必须跟着「秒/次」才算频率：
+    #   每15秒可触发1次  ✓ interval
+    #   每{4}秒可生效1次 ✓ interval（模板形态，局部上下文里占位符被切掉了，
+    #                      只剩「每秒」，所以要允许数字缺省）
+    #   每层…提升120%    ✗ 不是频率
+    if re.search(r"每\s*(?:\d+(?:\.\d+)?\s*)?(?:秒|次)", text) \
+            or re.search(r"触发\s*\d*\s*次", text):
+        return "interval"
+    if "加深" in text:
+        return "deepenDmg"
+    if "无视" in text and "防御" in text:
+        return "defPen"
+    if "抗性" in text:
+        return "resDown"
+    if "治疗效果" in text:
+        return "healBonus"
+    if "共鸣能量" in text:
+        return "restore"
+    # 「伤害倍率增加50%」是**抬高技能倍率**，不是增伤乘区 ——
+    # 今汐「变奏技能蟠龙清辉伤害倍率增加50%」等于那一段直接 ×1.5。
+    # 必须排在「伤害加成/提升」之前，否则会被归进增伤区，算成 +50%。
+    if "倍率" in text:
+        return "multBoost"
+    # **暴击必须在「伤害提升」之前判**：
+    # 「共鸣回路冰绽的暴击伤害提升100%」含「伤害提升」，
+    # 排在后面会被归成「增伤（限暴击伤害）」，数值一样但乘区完全不同。
+    if "暴击伤害" in text or "暴伤" in text:
+        return "critDmg"
+    if "暴击" in text:
+        return "critRate"
+    if "伤害加成" in text or "伤害提升" in text or "额外提升" in text:
+        return "bonusDmg"
+    if "共鸣效率" in text:
+        return "energyRegen"
+    # 「回复生命值」「生命上限」是治疗量，不是面板生命% —— 必须排在「生命」之前
+    if "回复" in text or "治疗" in text or "生命上限" in text:
+        return "heal"
+    if "攻击" in text:
+        return "atkPct"
+    if "生命" in text:
+        return "hpPct"
+    if "防御" in text:
+        return "defPct"
+    if "持续" in text or "延迟" in text or "秒" in text:
+        return "duration"
+    if "叠加" in text or "层" in text:
+        return "stacks"
+    if "最多" in text:
+        return "cap"
+    return None
+
+
+def classify(clause: str, local: str = "") -> tuple[str, str | None, str | None] | None:
+    """
+    小句 → (乘区, 伤害类型, 元素)。认不出返回 None。
+
+    `local` 是占位符紧邻的前后几个字。**先看 local 再看整句**：
+    一个分句里常塞两个占位符（"每{0}秒回复白芷{1}生命上限的生命值"），
+    只看整句会把两个都判成同一类。
+
+    伤害类型和元素始终从整句取 —— 「下一位登场角色**普攻**伤害加深{0}」里
+    类型词在句首，紧邻上下文里没有。
+    """
+    dtype = _damage_type_of(clause)
+    elem = _element_of(clause)
+
+    zone = (local and _zone_of(local)) or _zone_of(clause)
+    if zone is None:
+        return None
+    # 面板属性不挂伤害类型（见 PANEL_ZONES）
+    if zone in PANEL_ZONES:
+        dtype = None
+    return zone, dtype, elem
+
+
+def _to_float(text: str) -> float | None:
+    try:
+        return float(str(text).strip().rstrip("%"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _attach_timing(parsed: list[tuple]) -> list[Buff]:
+    """
+    把时效（持续/冷却/层数）回填到它修饰的那组效果上。
+
+    输入每条：`(句号, zone, value, dtype, elem, clause, scope, cond, is_timing)`
+    —— 内联和模板两条解析路径都先归成这个形状，共用同一套回填规则。
+
+    归属规则：时效属于**同一句**的主效果；本句没有主效果时继承上一个纯时效句
+    （穗穗「冷凝提升240%。每25秒最多触发1次。」就是这么写的）。
+    有主效果的句子**不**继承前一句 —— 否则「攻击+10%。暴击+5%，持续8秒。」
+    里那个 8 秒会错误地也扣到攻击头上。
+    """
+    timing_by_sent: dict[int, dict[str, float]] = {}
+    has_main: set[int] = set()
+    for si, zone, _v, _dt, _el, _cl, _sc, _cd, is_t in parsed:
+        if is_t:
+            timing_by_sent.setdefault(si, {})[zone] = _v
+        else:
+            has_main.add(si)
+
+    out: list[Buff] = []
+    seen: set[tuple] = set()
+    for si, zone, value, dtype, elem, clause, scope, cond, is_t in parsed:
+        if is_t:
+            continue                      # 时效已回填，不单独出 buff
+        t = timing_by_sent.get(si)
+        if not t and (si + 1) not in has_main:
+            t = timing_by_sent.get(si + 1)
+        t = t or {}
+
+        variant = "upgraded" if _is_upgrade(clause) else "base"
+        key = (zone, dtype, elem, value, variant, clause)
+        if key in seen:                    # 同一句有时会把效果复述两遍
+            continue
+        seen.add(key)
+        out.append(Buff(
+            zone=zone, value=value, clause=clause,
+            damage_type=dtype, element=elem, scope=scope,
+            variant=variant, conditional=cond,
+            duration=t.get("duration"),
+            cooldown=t.get("interval") or t.get("cooldown"),
+            stacks=max(int(t.get("stacks", 1)), 1),
+        ))
+    return out
+
+
+def parse_template(template: str | None,
+                   params: list[list[str]] | None = None,
+                   refine: int = 1,
+                   scope: str = "self") -> list[Buff]:
+    """
+    模板 + 参数 → buff 列表。`params` 可以是 None（延奏/固有技能就是这种）。
+
+    同一个编号只取一次：某些模板会把 `{2}` 用两遍（"持续{2}秒…{2}秒内"），
+    重复记会让持续时间翻倍。取第一次命中的分句，因为第一句通常是主效果。
+    `refine` 从 1 起，越界时夹到最近档。
+    """
+    if not template:
+        return []
+    parsed: list[tuple] = []
+    seen: set[int] = set()
+
+    for m in re.finditer(r"\{(\d+)\}", template):
+        slot = int(m.group(1))
+        if slot in seen:
+            continue
+        # 紧邻上下文各取 4 字，**且不跨分句**。取太宽（比如 8 字）会把整句的
+        # 「回复」「生命」一起捞进来；跨分句更糟 —— 「可叠加{2}层，持续{3}秒」里
+        # {2} 的后文会捞到「持续」，把层数判成持续时间。
+        a, b = clause_span(template, m.start())
+        local = (template[max(a, m.start() - 4):m.start()]
+                 + template[m.end():min(b, m.end() + 4)])
+        clause = template[a:b]
+        got = classify(clause, local)
+        if got is None:
+            continue
+
+        value: float | None = None
+        if params and slot < len(params) and params[slot]:
+            idx = min(max(refine - 1, 0), len(params[slot]) - 1)
+            value = _to_float(params[slot][idx])
+            if value is None:
+                continue
+
+        seen.add(slot)
+        zone, dtype, elem = got
+        # 句号数 = 属于第几句。时效回填要按句分组（见 `_attach_timing`）
+        si = template.count("。", 0, m.start())
+        parsed.append((si, zone, value, dtype, elem, clause.strip(),
+                       scope, False, zone in TIMING_ZONES))
+    return _attach_timing(parsed)
+
+
+def text_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
+    """
+    一段没有参数表的描述 → buff 列表。
+
+    两种文本形态，自动分流：
+
+    - **模板**（`普攻伤害加深{0}`）：解包源，`params` 可能为空 → 数值 None（待补）
+    - **内联**（`普攻伤害加深38%`）：wiki 编辑者手填，数值直接在句子里
+
+    作用域从整段文本判（"下一位登场角色…" → next），不看单个分句 ——
+    「给谁」通常写在句首，分句里是效果本身。
+    """
+    if not desc:
+        return []
+    desc = normalize_text(desc)
+    sc = scope or detect_scope(desc)
+    if re.search(r"\{\d+\}", desc):
+        return parse_template(desc, None, 1, sc)
+    return inline_buffs(desc, sc)
+
+
+# 变化动词：只有它们出现，句里的百分比才是「加成」。
+# 反例：「造成仇远自身100%攻击的气动伤害」—— 100% 是倍率，不是 buff。
+CHANGE_VERBS = ("提升", "加成", "加深", "增加", "提高", "上升",
+                "降低", "减少", "无视", "回复", "治疗")
+
+# 「每3秒」「持续30秒」「3次」里的数字不是百分比，但会把乘区判定带偏
+# （`_zone_of` 见到「每」就判 interval，那是给占位符用的规则）
+_FREQ_RE = re.compile(r"每?\s*\d+(?:\.\d+)?\s*(?:秒|次)")
+
+
+def _zone_of_inline(text: str) -> str | None:
+    """
+    内联文本的乘区判定。和 `_zone_of` 的区别：先剥掉「每3秒」「3次」这类
+    频率片段，否则「每3秒回复白芷1.54%生命上限」会被判成 interval 而不是 heal。
+    """
+    return _zone_of(_FREQ_RE.sub("", text))
+
+
+# 时效类：这些不是"加成"，是修饰别的加成的属性。
+# 值后面**没有百分号**（15秒 / 2层），所以不能用 `(\d+)%` 去抓。
+TIMING_ZONES = frozenset({"duration", "interval", "cooldown", "stacks"})
+
+# 「只对这一次攻击生效」的写法。和「施放技能时，持续10秒」要区分开：
+# 后者在正常循环里能维持覆盖，前者是一次性的，平均收益低一个量级。
+_ONCE_RE = re.compile(r"该次攻击|此次攻击|下一次攻击|本次攻击|该次伤害|此次伤害")
+
+# 频率限制：「每25秒最多触发1次」。和 `_ONCE_RE` 同时出现才是真的低频。
+_RATE_LIMIT_RE = re.compile(r"每\s*\d+\s*秒\s*(?:最多|至多)?\s*触发\s*\d+\s*次")
+
+
+def _is_conditional(clause: str) -> bool:
+    """这一句的效果是不是只对单次攻击 / 低频触发有效。"""
+    return bool(_ONCE_RE.search(clause) or _RATE_LIMIT_RE.search(clause))
+
+
+# 「最多额外提升40%」是**上限**，不是另一条独立加成。
+# 锁暝：「每拥有一层【同奏增益】，导电伤害加成额外提升20%，最多额外提升40%」
+# —— 满层有效值是 40%，不是 20%+40%=60%。
+# 和「提升至 X%」同构，共用 variant=upgraded（summary 时取 max 不累加）。
+_CAP_RE = re.compile(r"最多.{0,6}?提升\s*\d")
+
+
+def _is_upgrade(clause: str) -> bool:
+    """同一效果的强化值/上限值。覆盖基础值，不叠加。"""
+    return ("提升至" in clause or "提升为" in clause
+            or bool(_CAP_RE.search(clause)))
+
+
+def _scope_of(sentence: str, default: str) -> str:
+    """
+    一句的作用域。句子里没写就沿用整段的。
+
+    必须**按句**判，不能只看整段：锁暝的固有技能一段里塞了三个效果，
+    其中「下一个登场的角色导电伤害加成提升30%」是给别人的，
+    「使**自身**暴击伤害提升100%」是给自己的。按整段判会全归一类，
+    然后 30% 被算进自己的伤害（虚高），或者 100% 被算进拐力（也虚高）。
+
+    先看有没有「自身/自己」这种**明确指向**，再退回文本推断 ——
+    `detect_scope` 把"没信号"和"明确给自己"都返回 self，分不出来，
+    所以这里要自己先处理明确的自我指涉。
+    """
+    if ("自身" in sentence or "自己" in sentence) \
+            and "下一个" not in sentence and "队伍中" not in sentence:
+        return "self"
+    s = detect_scope(sentence)
+    return s if s != "self" else default
+
+
+def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
+    """
+    内联百分比的文本 → buff。wiki 的延奏/技能描述是这种形态。
+
+    三层过滤，每一层都对应一类真实错例：
+
+    1. **整句必须有变化动词** —— 挡住「造成100%攻击的伤害」这种倍率
+    2. **按标点切句再看** —— 一句里可能有两个效果（`冷凝伤害加深20%，共鸣技能伤害加深25%`）
+    3. **伤害类型/元素从整句取** —— 类型词常在句首（`下一位登场角色普攻伤害加深38%`）
+
+    时效（持续/冷却/层数）单独处理
+    -----------------------------
+    「攻击提升28%，持续15秒，每15秒可触发1次」里的 15 秒修饰的是那 28% 攻击。
+    所以时效不能当独立 buff 存（存了就找不回主人了），要**收集起来回填**。
+
+    两遍走：
+    1. 第一遍扫出所有 clause，分类成「主效果」和「时效」
+    2. 第二遍给每个主效果配上它那句（或紧接的纯时效句）的时效
+
+    为什么允许跨到下一句：穗穗写在两句话里 ——
+    「…冷凝伤害提升240%。**每25秒最多触发1次**。」
+    第二句是纯时效句，没有自己的效果，时效属于前一句的 240%。
+    但有主效果的句子不继承前一句时效 —— 否则「攻击+10%。暴击+5%，持续8秒」
+    里那个 8 秒会错误地也扣到攻击头上。
+    """
+    if not desc:
+        return []
+    desc = normalize_text(desc)
+    sc = scope or detect_scope(desc)
+
+    # ---------------------------------------------------------- 第一遍：分类
+    # 每条：(句号, zone, value, dtype, elem, clause, scope, cond, is_timing)
+    parsed: list[tuple] = []
+    for si, sentence in enumerate(re.split(r"[。\n]", desc)):
+        if not sentence.strip():
+            continue
+        cond = _is_conditional(sentence)
+        sent_scope = _scope_of(sentence, sc)
+        for clause in re.split(r"[，；：、]", sentence):
+            if not clause.strip():
+                continue
+            # 时效判定要用**原始** clause：`_zone_of_inline` 会先把「每15秒」
+            # 整个剥掉，剥完就只剩「可触发」，判断不出 interval 了。
+            raw_zone = _zone_of(clause)
+            if raw_zone in TIMING_ZONES:
+                m = re.search(r"(\d+(?:\.\d+)?)", clause)
+                if m:
+                    parsed.append((si, raw_zone, float(m.group(1)), None, None,
+                                   clause.strip(), sent_scope, cond, True))
+                continue
+
+            if not any(v in clause for v in CHANGE_VERBS):
+                continue
+            # 换算公式不是固定加成：「每超过1%的共鸣效率计算为0.2%的伤害提升」
+            # 这里的 1 和 0.2 都是**比率**，真实数值取决于共鸣效率有多少。
+            # 当成两条 buff 会凭空多出 1% 和 0.2%（穗穗曾因此多出 4 条噪音）。
+            if "计算为" in clause:
+                continue
+            zone = raw_zone
+            if zone is None:
+                continue
+            dtype = None if zone in PANEL_ZONES else _damage_type_of(clause)
+            elem = _element_of(clause)
+            for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%", clause):
+                value = _to_float(m.group(1))
+                if value is None:
+                    continue
+                parsed.append((si, zone, value, dtype, elem, clause.strip(),
+                               sent_scope, cond, False))
+
+    # ---------------------------------------------------------- 第二遍：回填
+    timing_by_sent: dict[int, dict[str, float]] = {}
+    has_main: set[int] = set()
+    for si, zone, value, _dt, _el, _cl, _sc, _cd, is_t in parsed:
+        if is_t:
+            timing_by_sent.setdefault(si, {})[zone] = value
+        else:
+            has_main.add(si)
+
+    out: list[Buff] = []
+    seen: set[tuple] = set()
+    for si, zone, value, dtype, elem, clause, sent_scope, cond, is_t in parsed:
+        if is_t:
+            continue                          # 时效已回填，不单独出 buff
+        t = timing_by_sent.get(si)
+        if not t and (si + 1) not in has_main:
+            t = timing_by_sent.get(si + 1)     # 纯时效句，属于前一句
+        t = t or {}
+
+        variant = "upgraded" if _is_upgrade(clause) else "base"
+        key = (zone, dtype, elem, value, variant)
+        if key in seen:                        # 同一句有时会把效果复述两遍
+            continue
+        seen.add(key)
+        out.append(Buff(
+            zone=zone, value=value, clause=clause,
+            damage_type=dtype, element=elem, scope=sent_scope,
+            variant=variant, conditional=cond,
+            duration=t.get("duration"),
+            cooldown=t.get("interval") or t.get("cooldown"),
+            stacks=max(int(t.get("stacks", 1)), 1),
+        ))
+    return out
+
+
+def weapon_buffs(weapon: dao.Weapon, refine: int = 1) -> list[Buff]:
+    """一把武器在某精炼档下的 buff。"""
+    return parse_template(weapon.effect_text, weapon.params, refine)
+
+
+
+def summary(buffs: list[Buff]) -> dict[str, float]:
+    """
+    按乘区合并同类项。
+
+    **只在同区且条件完全相同时合并** —— 「增伤 20%（限共鸣解放）」和
+    「增伤 20%（无条件）」是两码事，合起来算 40 会算错。
+    """
+    out: dict[str, float] = {}
+    upgraded: dict[str, float] = {}
+    for b in buffs:
+        if b.is_multiplier and b.value is not None:
+            bucket = upgraded if b.variant == "upgraded" else out
+            bucket[b.label()] = bucket.get(b.label(), 0.0) + b.value
+    # 强化形态覆盖同标签的基础值，不累加
+    for k, v in upgraded.items():
+        out[k] = max(out.get(k, 0.0), v)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 延奏技能自身造成的伤害
+# ---------------------------------------------------------------------------
+# 延奏分两类，混着看会漏掉一半：
+#   增益型  队伍中的角色全伤害加深25%      → buff（上面那套）
+#   伤害型  造成景燃795%攻击的热熔伤害      → 倍率（下面那套）
+# 伤害型的百分比**不是加成**，所以 `inline_buffs` 特意把它排除了（没有变化动词）。
+# 但延奏伤害在写轴时占一整段，必须单独结构化。
+#
+# 三种写法都要认：
+#   嘉贝莉娜  79.5%*3+556.5%攻击     ← 三段小伤害 + 一段大伤害
+#   卡卡罗    195.98%+391.96%攻击    ← 两段并列
+#   安可      176.76%攻击            ← 单段
+
+_MULT_EXPR = re.compile(r"((?:\d+(?:\.\d+)?%\s*\*?\s*\d*\s*\+?\s*)+)攻击")
+
+
+def _eval_parts(expr: str) -> tuple[float, list[dict]]:
+    """`79.5%*3+556.5%` → (795.0, [{'pct':79.5,'times':3}, {'pct':556.5,'times':1}])"""
+    total = 0.0
+    parts = []
+    for seg in re.split(r"\+", expr):
+        m = re.match(r"\s*(\d+(?:\.\d+)?)\s*%\s*(?:\*\s*(\d+))?", seg)
+        if not m:
+            continue
+        pct = float(m.group(1))
+        times = int(m.group(2)) if m.group(2) else 1
+        total += pct * times
+        parts.append({"pct": pct, "times": times})
+    return total, parts
+
+
+def outro_damage(desc: str | None) -> dict | None:
+    """
+    延奏技能自身造成的伤害倍率。没有造成伤害返回 None。
+
+    只认「造成 … X%攻击」这个结构 —— 这是游戏文案里唯一表示技能倍率的写法。
+    「每1.5秒」里的 1.5 没有百分号，不会被误取。
+    """
+    if not desc:
+        return None
+    for clause in re.split(r"[。\n]", desc):
+        if "造成" not in clause:
+            continue
+        seg = clause[clause.index("造成"):]
+        m = _MULT_EXPR.search(seg)
+        if not m:
+            continue
+        total, parts = _eval_parts(m.group(1))
+        if total <= 0:
+            continue
+        elem = next((e for e in ELEMENTS if e in clause), None)
+        return {
+            "multiplier": round(total, 2),
+            "parts": parts,
+            "element": None if elem == "全属性" else elem,
+            "clause": clause.strip(),
+        }
+    return None

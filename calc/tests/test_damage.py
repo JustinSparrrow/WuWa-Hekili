@@ -1,0 +1,173 @@
+"""
+伤害链：缩放属性、条件排除、作用域。
+
+    python calc/tests/test_damage.py
+"""
+
+import os
+import sys
+import unittest
+
+_root = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_root, "main.py")):
+    _parent = os.path.dirname(_root)
+    if _parent == _root:
+        break
+    _root = _parent
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
+from calc.analysis import damage as D            # noqa: E402
+from calc.core.build import Build                # noqa: E402
+from calc.sources import effects as E            # noqa: E402
+from calc.core import scaling as SC           # noqa: E402
+from storage import dao                          # noqa: E402
+
+
+class TestScaling(unittest.TestCase):
+    """缩放属性：不是所有角色都乘攻击。"""
+
+    def test_default_is_attack(self):
+        """没配的一律按攻击 —— 61 个角色绝大多数确实是攻击缩放。"""
+        self.assertEqual(SC.of("散华"), "attack")
+
+    def test_base_value_follows_scaling(self):
+        """
+        生命缩放时取面板生命，不是面板攻击。
+
+        两者差 20~60 倍。卡提希娅普攻第一段 4.78%，按攻击算只有 14.9 点伤害。
+        """
+        ch = dao.get_character("卡提希娅")
+        from calc.core.panel import compute_panel
+        p = compute_panel(ch)
+        self.assertGreater(SC.base_value(p, "hp"), SC.base_value(p, "attack") * 20)
+
+    def test_describe(self):
+        self.assertEqual(SC.describe("散华"), "攻击")
+
+
+class TestCompute(unittest.TestCase):
+    """伤害计算。"""
+
+    def test_returns_none_on_bad_build(self):
+        """输入错（武器不存在）返回 None，让调用方能区分"输入错"和"算错"。"""
+        r = D.compute(Build(character="散华", weapon="不存在的武器"))
+        self.assertIsNone(r)
+
+    def test_steps_traceable(self):
+        """
+        输出必须能溯源。只给结果的话，错了只能靠"感觉不对"。
+        """
+        r = D.compute(Build(character="散华"), motion=100)
+        names = [k for k, _ in r.steps]
+        for expected in ("攻击", "倍率", "增伤", "加深", "暴击"):
+            self.assertIn(expected, names)
+
+    def test_enemy_none_skips_defense(self):
+        """
+        不计防御/抗性时两个乘区都是 1.0 —— 用于只比相对差异的场景。
+        """
+        r = D.compute(Build(character="散华"), motion=100, enemy=None)
+        self.assertEqual(r.def_mult, 1.0)
+        self.assertEqual(r.res_mult, 1.0)
+
+    def test_enemy_halves_damage(self):
+        """90 级打 90 级：防御区 ≈ 0.5，抗性 10% ≈ 0.9。"""
+        r = D.compute(Build(character="散华"), motion=100,
+                      enemy=D.Enemy(level=90, res=10))
+        self.assertAlmostEqual(r.def_mult, 0.5013, places=3)
+        self.assertAlmostEqual(r.res_mult, 0.9, places=3)
+
+    def test_motion_scales_linearly(self):
+        """
+        倍率翻倍，伤害翻倍（其他条件相同）。
+
+        容差给 0.1%：`DamageResult.total` 是 `round(d, 1)` 的结果，
+        大数上取整会带来万分之几的相对误差，不是公式问题。
+        """
+        b = Build(character="散华")
+        r1 = D.compute(b, motion=100, enemy=None)
+        r2 = D.compute(b, motion=200, enemy=None)
+        self.assertAlmostEqual(r2.total / r1.total, 2.0, delta=0.001)
+
+
+class TestConditionalEffects(unittest.TestCase):
+    """条件性加成默认不计入。"""
+
+    def test_conditional_excluded(self):
+        """
+        `zone_sums` 默认跳过 `conditional=True` 的加成。
+
+        穗穗「该次攻击暴击+80%」按常驻算会让裸伤虚高到 1393（实际 295）。
+        """
+        eff = [E.Effect(zone="bonusDmg", value=100, source="测试", conditional=True)]
+        self.assertEqual(E.zone_sums(eff)["bonusDmg"], 0.0)
+        # 显式要求时才计入
+        self.assertEqual(
+            E.zone_sums(eff, include_conditional=True)["bonusDmg"], 100.0)
+
+    def test_scope_does_not_filter_self_damage(self):
+        """
+        算**自己**伤害时，`team` 类加照样吃（队伍增益自己也在队里）。
+        scope 只影响"给别人的拐力"，不在伤害链里过滤。
+        """
+        eff = [E.Effect(zone="bonusDmg", value=30, source="测试", scope="team")]
+        self.assertEqual(E.zone_sums(eff)["bonusDmg"], 30.0)
+
+
+class TestConditionMatching(unittest.TestCase):
+    """限定类加成只在打法匹配时生效。"""
+
+    def test_typed_bonus_needs_match(self):
+        """
+        「共鸣技能伤害+22.5%」对普攻无效。
+
+        把限定加成算进所有打法，普攻流会虚高。
+        """
+        eff = [E.Effect(zone="bonusDmg", value=22.5, source="测试",
+                        damage_type="共鸣技能伤害")]
+        self.assertEqual(E.zone_sums(eff, damage_type="共鸣技能伤害")["bonusDmg"], 22.5)
+        self.assertEqual(E.zone_sums(eff, damage_type="普攻伤害")["bonusDmg"], 0.0)
+        # 不指定打法时，限定类一律不算
+        self.assertEqual(E.zone_sums(eff)["bonusDmg"], 0.0)
+
+    def test_untyped_applies_to_all(self):
+        """通用加成对所有打法生效。"""
+        eff = [E.Effect(zone="bonusDmg", value=25, source="测试")]
+        for dt in ("共鸣技能伤害", "普攻伤害", None):
+            self.assertEqual(E.zone_sums(eff, damage_type=dt)["bonusDmg"], 25.0)
+
+    def test_element_match(self):
+        """元素限定：冷凝增伤只对冷凝伤害生效。"""
+        eff = [E.Effect(zone="bonusDmg", value=30, source="测试", element="冷凝")]
+        self.assertEqual(E.zone_sums(eff, element="冷凝")["bonusDmg"], 30.0)
+        self.assertEqual(E.zone_sums(eff, element="热熔")["bonusDmg"], 0.0)
+
+
+class TestEffectUptime(unittest.TestCase):
+    """覆盖率。没有 CD 就是常驻。"""
+
+    def test_no_cooldown_is_full(self):
+        e = E.Effect(zone="atkPct", value=20, source="测试", duration=15)
+        self.assertAlmostEqual(e.uptime, 1.0)
+
+    def test_partial_uptime(self):
+        """持续 8 秒、CD 20 秒 → 40%。"""
+        e = E.Effect(zone="atkPct", value=20, source="测试",
+                     duration=8, cooldown=20)
+        self.assertAlmostEqual(e.uptime, 0.4)
+
+    def test_uptime_capped_at_one(self):
+        """持续超过 CD 时按 100%，不能出现 200% 覆盖。"""
+        e = E.Effect(zone="atkPct", value=20, source="测试",
+                     duration=30, cooldown=10)
+        self.assertAlmostEqual(e.uptime, 1.0)
+
+    def test_stacks_full_value(self):
+        """满层值 = 值 × 层数。注意**当前计算链没用它**（按 1 层算）。"""
+        e = E.Effect(zone="atkPct", value=6, source="测试", stacks=3)
+        self.assertAlmostEqual(e.full_value, 18)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

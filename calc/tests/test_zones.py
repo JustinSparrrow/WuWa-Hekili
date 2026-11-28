@@ -1,0 +1,133 @@
+"""
+乘区公式的边界值。
+
+为什么测这个而不是测"结果对不对"
+--------------------------------
+公式本身是**社群实测反推**的，没有官方文档。所以真正能钉住的只有**边界行为**：
+负抗性收益减半、暴击率钳在 0~100、减防乘算而减抗加算。
+这些一旦写反，所有角色的伤害都错，而且错得很均匀 —— 排序看着还是对的。
+
+    python calc/tests/test_zones.py
+"""
+
+import os
+import sys
+import unittest
+
+_root = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_root, "main.py")):
+    _parent = os.path.dirname(_root)
+    if _parent == _root:
+        break
+    _root = _parent
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
+from calc.core import zones as Z          # noqa: E402
+
+
+class TestDefense(unittest.TestCase):
+    """防御区。和抗性区相反：减防/穿防是**乘算**。"""
+
+    def test_enemy_defense_formula(self):
+        """敌人防御 = 792 + 8×等级。90 级 = 1512。"""
+        self.assertEqual(Z.enemy_defense(90), 1512)
+        self.assertEqual(Z.enemy_defense(1), 800)
+
+    def test_same_level_is_half(self):
+        """90 级打 90 级 ≈ 50.13% —— 这是所有"绝对值"伤害的基准刻度。"""
+        self.assertAlmostEqual(Z.defense_multiplier_same_level(90), 0.5013, places=3)
+
+    def test_def_down_is_multiplicative(self):
+        """
+        减防 50% + 穿防 50% ≠ 减 100%，而是 1 - 0.25 = 75%。
+
+        写成加算的话，"减防100%"会让伤害无穷大（除零前就被 max(0.01) 兜住），
+        表现是数值离谱但不崩 —— 很难注意到。
+        """
+        both = Z.defense_multiplier(1512, 90, def_down=50, def_pen=50)
+        only_down = Z.defense_multiplier(1512, 90, def_down=50)
+        self.assertGreater(both, only_down)
+        # 乘算：等效减防 75%，不是 100%
+        equiv = Z.defense_multiplier(1512, 90, def_down=75)
+        self.assertAlmostEqual(both, equiv, places=6)
+
+    def test_never_zero(self):
+        """防御再高也不该让伤害归零，封底 1%。"""
+        self.assertGreaterEqual(Z.defense_multiplier(1512, 90, def_down=200), 0.01)
+
+
+class TestResist(unittest.TestCase):
+    """抗性区，三段。和防御区相反：减抗/抗穿是**加算**。"""
+
+    def test_positive_resist(self):
+        self.assertAlmostEqual(Z.resist_multiplier(10), 0.9, places=6)
+        self.assertAlmostEqual(Z.resist_multiplier(0), 1.0, places=6)
+
+    def test_negative_resist_halved(self):
+        """负抗性收益**减半**：减到 -20% 只等于 +10%。"""
+        self.assertAlmostEqual(Z.resist_multiplier(-20), 1.1, places=6)
+
+    def test_high_resist_inverse(self):
+        """80% 以上换成反比函数，收益骤降。90% 抗性只剩 18.2%。"""
+        self.assertAlmostEqual(Z.resist_multiplier(90), 1 / 5.5, places=4)
+        # 80% 是分界点，两边都要连续
+        below = Z.resist_multiplier(79.9)
+        above = Z.resist_multiplier(80.1)
+        self.assertAlmostEqual(below, above, places=2)
+
+    def test_res_pen_and_down_add(self):
+        """抗穿和减抗**加算**（同一个 r 里减），这是和防御区最容易记反的一处。"""
+        both = Z.resist_multiplier(30, res_pen=10, res_down=10)
+        summed = Z.resist_multiplier(10)      # 30 - 10 - 10 = 10
+        self.assertAlmostEqual(both, summed, places=6)
+
+
+class TestCrit(unittest.TestCase):
+    """暴击期望。钳位只在算期望时做，面板原值要留。"""
+
+    def test_base_values(self):
+        """基础 5% / 150% → 期望 1.025。"""
+        self.assertAlmostEqual(Z.crit_expectation(5, 150), 1.025, places=6)
+
+    def test_clamped_above_100(self):
+        """
+        暴击率超过 100% 按 100% 算。
+
+        不钳的话 150% 暴击率会算出 2.0 以上的倍率 —— 而游戏里溢出的暴击率
+        是浪费掉的（除非有"转暴伤"的机制，那种读的是原值）。
+        """
+        self.assertAlmostEqual(Z.crit_expectation(150, 200), 2.0, places=6)
+        self.assertAlmostEqual(Z.crit_expectation(100, 200), 2.0, places=6)
+
+    def test_clamped_below_zero(self):
+        """负暴击率（被 debuff 扣穿）按 0 算，不能出现 1 以下。"""
+        self.assertAlmostEqual(Z.crit_expectation(-10, 200), 1.0, places=6)
+
+    def test_crit_dmg_below_one(self):
+        """暴伤低于 100% 时期望小于 1 —— 数学上允许，不要自作聪明钳到 1。"""
+        self.assertLess(Z.crit_expectation(50, 80), 1.0)
+
+
+class TestMultipliers(unittest.TestCase):
+    """增伤和加深：**两个独立乘区**，不能相加。"""
+
+    def test_bonus_adds_within_zone(self):
+        """同区相加 —— 这就是"稀释"的来源。"""
+        self.assertAlmostEqual(Z.bonus_multiplier(20, 30), 1.5, places=6)
+
+    def test_deepen_is_separate(self):
+        """
+        增伤 50% 和加深 50% 是 1.5 × 1.5 = 2.25，不是 1 + 1.0 = 2.0。
+
+        混成一个区的话，带加深的角色会被系统性低估（或者其他角色高估），
+        而且看起来都"合理"。
+        """
+        self.assertAlmostEqual(Z.bonus_multiplier(50) * Z.deepen_multiplier(50),
+                               2.25, places=6)
+        self.assertNotAlmostEqual(Z.bonus_multiplier(50) * Z.deepen_multiplier(50),
+                                  1 + 1.0, places=2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

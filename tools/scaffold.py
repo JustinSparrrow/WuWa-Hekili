@@ -3,7 +3,7 @@
 
 为什么需要它
 ------------
-`assets/characters/` 下原本有 45 个角色目录、每个 9 个标准子目录，共 405 个。
+`data/icons/characters/` 下原本有 45 个角色目录、每个 9 个标准子目录，共 405 个。
 但实际只有 8 个角色有素材（合计 102 张 png），也就是说 **349 个子目录是空的**。
 
 空目录有两个坏处：
@@ -39,7 +39,8 @@ sys.path.insert(0, _root)
 from hekili.utils.paths import project_root  # noqa: E402
 
 ROOT = str(project_root())
-CHARS_DIR = os.path.join(ROOT, "assets", "characters")
+from storage.connection import icons_dir
+CHARS_DIR = str(icons_dir())
 
 # 标准子目录。顺序即"素材工坊"里 1-8 号键的顺序，改这里要同步 ui/asset_factory.py 的 CATEGORIES
 STANDARD_SUBS = [

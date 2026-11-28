@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QLabel,
 
 import hekili.ui.theme as theme
 from hekili.ui.frame import GlassWindow
+from hekili.utils.logger import log
 from hekili.utils.paths import project_root
 
 _META_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -139,22 +140,63 @@ class RoutineSelector(GlassWindow):
     # ------------------------------------------------------------ 数据
 
     def showEvent(self, event):
-        """每次显示都重新扫一次目录，新建的剧本立刻可见。"""
+        """每次显示都重新读一次，新建/导入的剧本立刻可见。"""
         self.refresh_list()
         super().showEvent(event)
 
     def refresh_list(self):
-        self.list_widget.clear()
-        if not os.path.isdir(self._routines_dir):
-            self.empty_label.show()
-            return
+        """
+        从**数据库**列剧本。
 
-        files = sorted(f for f in os.listdir(self._routines_dir) if f.endswith(".json"))
-        for filename in files:
-            item = QListWidgetItem(os.path.splitext(filename)[0])
-            item.setData(_META_ROLE, self._describe(os.path.join(self._routines_dir, filename)))
-            item.setData(Qt.ItemDataRole.UserRole, filename)
-            self.list_widget.addItem(item)
+        以前是 `os.listdir`。改成查 `routine` 表的理由：
+        - 文件名的字典序就是展示顺序，想按"最近用的"排只能改文件名
+        - 元数据（几步、什么队）要打开每个文件才知道，列表一多就卡
+        - 打包后 `configs/` 可能装在只读目录
+
+        库里读不到（老版本没这张表 / 打包漏库）时**退回扫目录**，
+        不让选择窗变成空白。
+        """
+        self.list_widget.clear()
+
+        routines = []
+        try:
+            from storage import dao
+            routines = dao.list_routines()
+        except Exception as e:                    # noqa: BLE001
+            log.warning(f"读库失败，退回扫目录: {e}")
+
+        if routines:
+            for r in routines:
+                item = QListWidgetItem(r.name)
+                desc = self._describe_routine(r)
+                # 状态标记放副标题尾部：停用 / 过时都不拦着启动，
+                # 但得让人一眼看见为什么它排在后面
+                flag = []
+                if not r.is_active:
+                    flag.append("已停用")
+                try:
+                    from storage import dao
+                    h = dao.check_routine(r)
+                    if not h.ok:
+                        # 带上第一条原因：「可能过时」太笼统，
+                        # 用户要知道是缺角色还是脚本是空的
+                        why = h.reasons()
+                        flag.append(f"可能过时：{why[0]}" if why else "可能过时")
+                except Exception:                 # noqa: BLE001
+                    pass
+                if flag:
+                    desc = f"{desc}  ·  [{'/'.join(flag)}]" if desc != "—" else f"[{'/'.join(flag)}]"
+                item.setData(_META_ROLE, desc)
+                item.setData(Qt.ItemDataRole.UserRole, r.name)
+                self.list_widget.addItem(item)
+        elif os.path.isdir(self._routines_dir):
+            for filename in sorted(f for f in os.listdir(self._routines_dir)
+                                   if f.endswith(".json")):
+                item = QListWidgetItem(os.path.splitext(filename)[0])
+                item.setData(_META_ROLE,
+                             self._describe(os.path.join(self._routines_dir, filename)))
+                item.setData(Qt.ItemDataRole.UserRole, filename)
+                self.list_widget.addItem(item)
 
         has_items = self.list_widget.count() > 0
         self.list_widget.setVisible(has_items)
@@ -163,8 +205,24 @@ class RoutineSelector(GlassWindow):
             self.list_widget.setCurrentRow(0)
 
     @staticmethod
+    def _describe_routine(r) -> str:
+        """从库里的元数据拼副标题，**不打开文件**。"""
+        parts = []
+        script = r.raw.get("opener_script")
+        loop = r.raw.get("loop_script")
+        if isinstance(script, list) and isinstance(loop, list):
+            parts.append(f"启动 {len(script)} 步")
+            parts.append(f"循环 {len(loop)} 步")
+        elif r.step_count:
+            parts.append(f"{r.step_count} 步")
+        team = " / ".join(v for v in (r.team or {}).values() if v)
+        if team:
+            parts.append(team)
+        return "  ·  ".join(parts) if parts else "—"
+
+    @staticmethod
     def _describe(path: str) -> str:
-        """读出两条轴的长度，拼成一行副标题。"""
+        """兜底路径用：读出两条轴的长度，拼成一行副标题。"""
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
@@ -175,16 +233,55 @@ class RoutineSelector(GlassWindow):
             if team:
                 parts.append(team)
             return "  ·  ".join(parts)
-        except Exception:
+        except Exception:                         # noqa: BLE001
             return "读取失败"
 
     # ------------------------------------------------------------ 交互
 
     def _current_path(self):
+        """
+        当前选中的剧本 → 文件路径。
+
+        优先用 `configs/routines/` 里的原文件（用户可能正在编辑器里改它）。
+        原文件不在（打包后只读目录、或者轴是下载进来的只有库里有），
+        就把库里的 `raw_json` 导出到临时文件 —— 保持"传路径给下游"的接口不变，
+        `start_execution` / `_preflight` / director 一行都不用动。
+        """
         item = self.list_widget.currentItem()
         if item is None:
             return None
-        return os.path.join(self._routines_dir, item.data(Qt.ItemDataRole.UserRole))
+        key = item.data(Qt.ItemDataRole.UserRole)
+
+        # 1. 原文件
+        candidate = os.path.join(self._routines_dir, key)
+        if os.path.exists(candidate):
+            return candidate
+
+        # 2. 老路径：key 就是文件名
+        try:
+            from storage import dao
+            r = dao.get_routine(key)
+        except Exception:                         # noqa: BLE001
+            r = None
+        if r is None:
+            return candidate                       # 交给下游报错，比这里静默返回 None 好
+
+        if r.file_name:
+            p = os.path.join(self._routines_dir, r.file_name)
+            if os.path.exists(p):
+                return p
+
+        return self._export(r)
+
+    @staticmethod
+    def _export(r) -> str:
+        """把库里的剧本写成临时 JSON，返回路径。"""
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=".json", prefix="hekili_routine_")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(r.raw, f, ensure_ascii=False, indent=2)
+        log.debug(f"从库导出剧本到临时文件: {path}")
+        return path
 
     def on_start_clicked(self):
         path = self._current_path()

@@ -80,7 +80,7 @@ def build_objects(routine_path):
     with open(routine_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    asset_mgr = AssetManager(os.path.join(ROOT, "assets", "characters"))
+    asset_mgr = AssetManager()      # 默认走 icons_dir()
     director = Director(
         team_config={int(k): v for k, v in data["team_config"].items()},
         opener_script=data["opener_script"],

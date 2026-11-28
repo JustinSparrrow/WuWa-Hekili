@@ -121,7 +121,7 @@ def _check_team(data, report, asset_mgr=None):
     """
     队伍配置：槽位编号、英文名、代称是否自洽。
 
-    角色英文名必须和 `assets/characters/` 下的目录同名，否则所有图标都会退化。
+    角色英文名必须能对上一个角色（库里的 `name_en` 或 `code`），否则图标会退化。
     这个错误以前的表现是"图标全变成通用图"，完全看不出是名字写错了。
     """
     team = data.get("team_config")
@@ -145,7 +145,7 @@ def _check_team(data, report, asset_mgr=None):
             char_dir = os.path.join(asset_mgr.path, name)
             if not os.path.isdir(char_dir):
                 report.add("error", "", f"槽位 {key} 的角色 {name!r} 在 "
-                                        f"assets/characters/ 下没有对应目录，"
+                                        f"data/icons/characters/ 下没有对应目录，"
                                         f"该角色的所有图标都会退化为通用图或文字")
             elif not any(os.path.isdir(os.path.join(char_dir, s)) and
                          any(f.lower().endswith(".png") for f in os.listdir(os.path.join(char_dir, s)))
@@ -495,7 +495,8 @@ def main():
     parser.add_argument("--assets-only", action="store_true", help="只做素材覆盖率体检")
     args = parser.parse_args()
 
-    assets_path = os.path.join(ROOT, "assets", "characters")
+    from storage.connection import icons_dir
+    assets_path = str(icons_dir())
     asset_mgr = None
     if os.path.isdir(assets_path):
         asset_mgr = AssetManager(assets_path)

@@ -25,7 +25,7 @@ rem         \- tools\factory\       素材工坊的 ROI 配置
 rem
 rem  资源落点 (容易搞错):
 rem      utils/paths.project_root() 打包后返回 exe 所在目录, 所以 configs
-rem      必须放 exe 同级; 而 --add-data 默认落在 _internal 下, assets 正好
+rem      按键图标放 _internal/assets (--add-data 默认落点);
 rem      是 asset_manager 期望的位置. 两者刚好对上, 不要擅自挪动.
 rem
 rem  编码说明:
@@ -84,9 +84,9 @@ if errorlevel 1 (
 
 rem 打包前跑一遍回归测试, 避免把坏掉的版本发出去
 echo   回归测试...
-%PYEXE% tests\test_script_parser.py >nul 2>&1 || goto :test_fail
-%PYEXE% tests\test_director_press.py >nul 2>&1 || goto :test_fail
-%PYEXE% tests\test_managers.py >nul 2>&1 || goto :test_fail
+%PYEXE% hekili\tests\test_script_parser.py >nul 2>&1 || goto :test_fail
+%PYEXE% hekili\tests\test_director_press.py >nul 2>&1 || goto :test_fail
+%PYEXE% hekili\tests\test_managers.py >nul 2>&1 || goto :test_fail
 echo   三套测试全部通过
 echo.
 
@@ -109,9 +109,9 @@ echo [3/6] 正在打包 (首次约 1-3 分钟)...
 %PYEXE% -m PyInstaller -D -w --uac-admin --clean --noconfirm ^
     -n "%APPNAME%" ^
     --version-file "build\version_info.txt" ^
-    --add-data "hekili\assets\characters;assets\characters" ^
     --add-data "hekili\assets\input;assets\input" ^
     --add-data "tools\factory\factory_config.json;tools\factory" ^
+    --hidden-import storage ^
     --exclude-module tkinter ^
     --exclude-module matplotlib ^
     --exclude-module PySide6.QtWebEngineCore ^
@@ -134,6 +134,16 @@ rem 剧本放 exe 同级 (project_root() 打包后就是 exe 目录)
 xcopy "hekili\configs" "%OUTDIR%\configs\" /E /I /Y >nul
 if not exist "%OUTDIR%\configs\routines" mkdir "%OUTDIR%\configs\routines"
 
+rem 配表库放 exe 同级 data\ (storage.repo_root() 打包后就是 exe 目录).
+rem 悬浮窗的角色元素色/稀有度从这里读; 缺了不会崩, 但所有人都会变成金色默认.
+rem 连 -wal/-shm 一起复制: 只拷 .db 会丢掉还没 checkpoint 的事务.
+mkdir "%OUTDIR%\data" 2>nul
+copy "data\combat.db*" "%OUTDIR%\data\" /Y >nul
+
+rem 角色图标（已入库数据的实体，和配表同根）。
+rem 运行时走 storage.connection.icons_dir() = exe\data\icons\characters。
+xcopy "data\icons" "%OUTDIR%\data\icons\" /E /I /Y >nul
+
 if exist "README.md" copy "README.md" "%OUTDIR%\" /Y >nul
 
 rem ---------------------------------------------------- 5. 自检
@@ -141,7 +151,8 @@ rem 打包最常见的翻车是"资源没进包, 运行时才炸". 这里提前验一遍.
 echo [5/6] 校验发布包完整性...
 set MISSING=0
 call :need_file "%OUTDIR%\%APPNAME%.exe"
-call :need_file "%OUTDIR%\_internal\assets\characters\Character_Occupation.txt"
+call :need_file "%OUTDIR%\data\combat.db"
+call :need_file "%OUTDIR%\data\icons\characters\Character_Occupation.txt"
 call :need_dir "%OUTDIR%\_internal\assets\input\keyboard"
 call :need_file "%OUTDIR%\_internal\tools\factory\factory_config.json"
 call :need_dir "%OUTDIR%\configs\routines"
@@ -202,9 +213,9 @@ exit /b 0
 :test_fail
 echo.
 echo   [错误] 回归测试没通过, 先修好再打包:
-echo          %PYEXE% tests\test_script_parser.py
-echo          %PYEXE% tests\test_director_press.py
-echo          %PYEXE% tests\test_managers.py
+echo          %PYEXE% hekili\tests\test_script_parser.py
+echo          %PYEXE% hekili\tests\test_director_press.py
+echo          %PYEXE% hekili\tests\test_managers.py
 goto :fail
 
 :fail

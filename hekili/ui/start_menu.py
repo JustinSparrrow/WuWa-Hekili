@@ -162,11 +162,11 @@ class StartMenu(GlassWindow):
         """把最近轴的队伍头像裁成圆片。"""
         if not self._routine:
             return []
-        root = str(project_root())
+        from storage.connection import icons_dir
+        root = str(icons_dir())
         out = []
         for name in self._routine["team"][:3]:
-            path = os.path.join(root, "assets", "characters", name,
-                                "character", "avatar.png")
+            path = os.path.join(root, name, "character", "avatar.png")
             pm = get_cached_pixmap(path)
             if pm is None or pm.isNull():
                 out.append((name, None))

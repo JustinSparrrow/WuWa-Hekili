@@ -30,20 +30,29 @@ class AssetManager:
     # 目前只有「重击」借「普攻」——游戏里都是攻击键，靠按住时长区分。
     KEY_FAMILY = {"heavy": "basic"}
 
-    def __init__(self, asset_path):
+    def __init__(self, asset_path=None, *, use_db=True):
         """
-        :param asset_path: 开发环境下传入的相对路径，如 "assets/characters"
-        """
-        if getattr(sys, 'frozen', False):
-            # 打包环境：忽略传入参数，强制定位到 EXE 旁边的 _internal 目录
-            exe_root = os.path.dirname(sys.executable)
-            self.path = os.path.join(exe_root, "_internal", "assets", "characters")
-        else:
-            # 开发环境：转绝对路径，避免受工作目录影响
-            self.path = os.path.abspath(asset_path)
+        :param asset_path: 图标目录。**默认走 `storage.connection.icons_dir()`**
+                           （`data/icons/characters`），只在测试里显式传临时目录。
+        :param use_db: 是否从数据库查图标索引。默认 True。
+                       设为 False 时退回扫目录 —— 测试用临时目录造图时走这条，
+                       也用于"库读不到"的容错路径。
 
-        # assets/characters 的上一级是 assets，按键图标在 assets/input 下
-        self.ui_path = os.path.join(os.path.dirname(self.path), "input")
+        图标在 `data/` 下而不是 `hekili/assets/` 下：它是**入库数据的实体**，
+        和 `video/`、`combat/` 平级。`assets/` 只留按键图标那种纯 UI 资源。
+        """
+        self.use_db = use_db
+        if asset_path is not None:
+            # 测试 / 工具显式指定，不受打包影响
+            self.path = os.path.abspath(asset_path)
+        else:
+            from storage.connection import icons_dir
+            # 打包与开发都靠这个：开发期指仓库根，打包后指 exe 目录
+            self.path = str(icons_dir())
+
+        # 按键图标仍然在 hekili/assets/input（纯 UI 资源，跟界面走）。
+        # 不能再从 self.path 上一级推 —— icons 和 assets 已经不同父了。
+        self.ui_path = self._ui_root()
 
         self.weapon_map = {}
         self.load_mapping()
@@ -52,68 +61,177 @@ class AssetManager:
         # 解析结果缓存（见类文档）
         self._icon_cache = {}
         self._button_cache = {}
+        # 图标索引：{character_id | None: {category: [(file_name, rel_path)]}}
+        # None = 通用库（_general）。懒加载，见 `_icon_index()`
+        self._index_cache = None
+
+    @staticmethod
+    def _ui_root() -> str:
+        """按键图标根（`assets/input`）。打包后在 `_internal/assets/input`。"""
+        if getattr(sys, 'frozen', False):
+            exe_root = os.path.dirname(sys.executable)
+            return os.path.join(exe_root, "_internal", "assets", "input")
+        from hekili.utils.paths import package_root
+        return os.path.join(str(package_root()), "assets", "input")
 
     # ------------------------------------------------------------------ 配置
 
     def load_mapping(self):
-        """读取 Character_Occupation.txt，建立「角色英文名 -> 武器类型」映射。"""
+        """
+        角色英文名 → 武器类型（英文）。
+
+        **库优先**，`Character_Occupation.txt` 只补库里没有的条目。
+        那份 txt 是素材工厂的副产物，改个角色就要重新生成，而且和库里的
+        `weapon_type` 是两份数据 —— 迟早对不上（新角色进库但忘了跑工厂）。
+
+        但 txt 不能直接删：测试用临时目录造 `TestChar=sword` 这类假角色，
+        库里没有，全靠这份 txt 才能测到"通用库按武器细分"那条路径。
+        """
+        if self.use_db:
+            try:
+                from hekili.utils import character_meta
+                for en, info in character_meta.all_info().items():
+                    w = info.get("weapon")
+                    if w:
+                        self.weapon_map[en] = w
+                log.debug(f"已加载 {len(self.weapon_map)} 个角色武器映射（combat.db）")
+            except Exception as e:                # noqa: BLE001
+                log.error(f"加载角色武器映射失败（退回 txt）: {e}")
+        self._load_mapping_from_txt()
+
+    def _load_mapping_from_txt(self):
+        """
+        补读 txt。**用 setdefault**：库里的值优先，txt 只补空缺。
+
+        反过来（txt 覆盖库）会让一个漏改的旧文件悄悄改掉武器类型，
+        表现是"某个角色的普攻图标突然借错了武器"。
+        """
         map_file = os.path.join(self.path, "Character_Occupation.txt")
         if not os.path.exists(map_file):
             return
         try:
+            added = 0
             with open(map_file, "r", encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
                     if not line or line.startswith("#"):
                         continue
-                    # 兼容 "=" / ":" / "：" 三种分隔符
                     for d in ["=", ":", "："]:
                         if d in line:
                             parts = line.split(d, 1)
-                            self.weapon_map[parts[0].strip()] = parts[1].strip()
+                            k, v = parts[0].strip(), parts[1].strip()
+                            if k not in self.weapon_map:
+                                self.weapon_map[k] = v
+                                added += 1
                             break
-            log.debug(f"已加载 {len(self.weapon_map)} 个角色武器映射")
-        except Exception as e:
+            if added:
+                log.debug(f"txt 补充 {added} 个角色武器映射")
+        except Exception as e:                    # noqa: BLE001
             log.error(f"加载角色武器映射失败: {e}")
 
     def clear_cache(self):
-        """素材目录发生变化（如用素材工厂新增了图标）后调用，强制下次重新扫描。"""
+        """素材目录发生变化（如用素材工厂新增了图标）后调用，强制下次重新加载。"""
         self._icon_cache.clear()
         self._button_cache.clear()
+        self._index_cache = None
+
+    # -------------------------------------------------------------- 图标索引
+
+    def _icon_index(self) -> dict:
+        """
+        从数据库加载图标索引，一次全读进内存（几百行）。
+
+        结构：`{中文名 | None: {category: [(file_name, rel_path), ...]}}`
+        `None` 是通用库（`_general/`），`category` 可能是 `normal_attack/sword`
+        这种带层级的路径。
+
+        用**中文名**做键而不是 id：`SkillIcon.character` 就是中文名，
+        而剧本传进来的是英文名（`Aemeath`），转换走 `character_meta.name_cn`，
+        省得再维护一套 id 映射。
+
+        **读不到库时返回空 dict**，调用方会退回扫目录 —— 打包漏库、
+        库损坏、老版本没有这张表，这三种情况都不该让悬浮窗白屏。
+        """
+        if self._index_cache is not None:
+            return self._index_cache
+        if not self.use_db:
+            self._index_cache = {}
+            return self._index_cache
+
+        index: dict = {}
+        try:
+            from storage import dao
+            for icon in dao.list_skill_icons():
+                index.setdefault(icon.character, {}).setdefault(
+                    icon.category, []).append((icon.file_name, icon.rel_path))
+            for per in index.values():
+                for cat in per:
+                    per[cat].sort()
+            n = sum(len(v) for per in index.values() for v in per.values())
+            log.debug(f"图标索引加载：{n} 张（combat.db）")
+        except Exception as e:                    # noqa: BLE001
+            log.warning(f"图标索引读库失败，退回扫目录: {e}")
+            index = {}
+
+        self._index_cache = index
+        return index
+
+    def _files_of(self, char_name: str | None, category: str) -> list[tuple[str, str]]:
+        """
+        某个角色某个分类下的 `[(文件名, 相对路径)]`。
+
+        `char_name=None` 表示通用库。库读不到时退回扫目录，保持老行为。
+        """
+        index = self._icon_index()
+        if index:
+            key = None
+            if char_name:
+                from hekili.utils.character_meta import name_cn
+                key = name_cn(char_name) or char_name
+            return index.get(key, {}).get(category, [])
+        return self._scan_dir(char_name, category)
+
+    def _scan_dir(self, char_name, category) -> list[tuple[str, str]]:
+        """兜底：直接扫磁盘。结构必须和 indexer 扫出来的一致。"""
+        base = self.path if char_name else os.path.join(self.path, "_general")
+        d = os.path.join(base, char_name, category) if char_name else os.path.join(base, category)
+        if not os.path.isdir(d):
+            return []
+        out = []
+        for f in sorted(os.listdir(d)):
+            if f.lower().endswith(".png"):
+                rel = os.path.relpath(os.path.join(d, f), os.path.dirname(self.path))
+                out.append((f, rel.replace(os.sep, "/")))
+        return out
+
+    def _pick(self, files: list[tuple[str, str]], variant=None,
+              default_keyword=None) -> tuple[str | None, str, str]:
+        """
+        从候选里挑一张。
+
+        优先级和以前扫目录时完全一样：变体命中 → 默认关键字命中 → 第一张。
+        返回 `(绝对路径, 命中方式, 相对路径)`，找不到时路径为 None。
+        命中方式 ∈ {variant, keyword, first}。
+        """
+        if not files:
+            return None, "missing", ""
+        if variant:
+            for name, rel in files:
+                if variant.lower() in name.lower():
+                    return self._abs(rel), "variant", rel
+        if default_keyword:
+            for name, rel in files:
+                if default_keyword.lower() in name.lower():
+                    return self._abs(rel), "keyword", rel
+        # 兜底第一张：这不是"找到"，只是"目录非空"，审计时要标出来
+        return self._abs(files[0][1]), "first", files[0][1]
+
+    def _abs(self, rel_path: str) -> str:
+        """相对路径（`characters/Aemeath/...`）→ 绝对路径。"""
+        return os.path.join(os.path.dirname(self.path), rel_path.replace("/", os.sep))
 
     # -------------------------------------------------------------- 基础查找
 
-    def _find_image_in_dir(self, directory, variant=None, default_keyword=None):
-        """
-        在一个目录里挑一张最合适的 png。
-
-        优先级：变体关键字命中 -> 默认关键字命中 -> 目录里排第一张。
-
-        :return: (路径 或 None, 命中方式)
-                 命中方式 ∈ {"variant", "keyword", "first"}，用于审计报告区分
-                 "真的找到了这一步的图" 和 "只是目录里有张图就拿来用了"。
-        """
-        if not os.path.exists(directory):
-            return None, "missing"
-        try:
-            files = sorted([f for f in os.listdir(directory) if f.lower().endswith('.png')])
-        except OSError:
-            return None, "missing"
-        if not files:
-            return None, "missing"
-
-        if variant:
-            for f in files:
-                if variant.lower() in f.lower():
-                    return os.path.join(directory, f), "variant"
-
-        if default_keyword:
-            for f in files:
-                if default_keyword.lower() in f.lower():
-                    return os.path.join(directory, f), "keyword"
-
-        # 兜底拿第一张：这不是"找到"，只是"目录非空"，审计时要标出来
-        return os.path.join(directory, files[0]), "first"
 
     # ---------------------------------------------------------------- 对外 API
 
@@ -200,52 +318,47 @@ class AssetManager:
         """
         # 1. 剧本里写死了图标文件名：优先按用户指定找
         if custom_icon:
-            # 尝试在专属文件夹找
-            p1 = os.path.join(self.path, char_name, folder_name, custom_icon)
-            if os.path.exists(p1):
-                return p1, "custom"
-            # 尝试在普攻/技能等常见文件夹找
-            for sub in ["normal_attack", "resonance_skill"]:
-                p2 = os.path.join(self.path, char_name, sub, custom_icon)
-                if os.path.exists(p2):
-                    return p2, "custom"
+            for cat in (folder_name, "normal_attack", "resonance_skill"):
+                for name, rel in self._files_of(char_name, cat):
+                    if name == custom_icon:
+                        return self._abs(rel), "custom"
             # 指定了却没找到：以前是静默降级，用户会以为指定生效了
             log.warning(f"剧本指定的图标不存在: {char_name}/{custom_icon}，已改用自动查找")
 
         if not force_general:
-            # 2. 角色专属文件夹
-            char_dir = os.path.join(self.path, char_name, folder_name)
-            found, kind = self._find_image_in_dir(char_dir, variant, keyword)
-            if found:
-                return found, f"exclusive:{kind}"
+            # 2. 角色专属
+            path, kind, _ = self._pick(self._files_of(char_name, folder_name),
+                                       variant, keyword)
+            if path:
+                return path, f"exclusive:{kind}"
 
-            # 3. 跨文件夹降级：重击(heavy)没素材时，借用普攻的图
+            # 3. 跨目录降级：重击(heavy)没素材时，借用普攻的图
             if "heavy" in action_type or (variant and "heavy" in variant.lower()):
-                alt_dir = os.path.join(self.path, char_name, "normal_attack")
-                found, kind = self._find_image_in_dir(alt_dir, variant, "normal")
-                if found:
-                    return found, "heavy_fallback"
+                path, kind, _ = self._pick(self._files_of(char_name, "normal_attack"),
+                                           variant, "normal")
+                if path:
+                    return path, "heavy_fallback"
 
         # 4. 通用库 _general：普攻/重击再按武器类型细分
-        general_dir = None
+        general_cat = None
         if action_type in ("basic", "heavy"):
             weapon = self.weapon_map.get(char_name)
             if weapon:
-                general_dir = os.path.join(self.path, "_general", "normal_attack", weapon)
+                general_cat = f"normal_attack/{weapon}"
         else:
-            general_dir = os.path.join(self.path, "_general", folder_name)
+            general_cat = folder_name
 
-        if general_dir:
-            found, kind = self._find_image_in_dir(general_dir, variant, keyword)
-            if found:
-                return found, "general"
+        if general_cat:
+            path, kind, _ = self._pick(self._files_of(None, general_cat),
+                                       variant, keyword)
+            if path:
+                return path, "general"
 
-        # 5. 最后兜底：角色主目录下随便找一张（处决/闪避除外，它们宁可显示黑框）
+        # 5. 最后兜底：角色目录下随便找一张（处决/闪避除外，它们宁可显示黑框）
         if not force_general:
-            fallback, _ = self._find_image_in_dir(os.path.join(self.path, char_name, folder_name),
-                                                  variant=None)
-            if fallback and action_type not in ("execution", "dodge"):
-                return fallback, "loose:first"
+            path, _, _ = self._pick(self._files_of(char_name, folder_name))
+            if path and action_type not in ("execution", "dodge"):
+                return path, "loose:first"
 
         log.warning(f"图标缺失: {char_name}-{action_type}-{variant} "
                     f"(force_general={force_general})，界面将退化为文字")

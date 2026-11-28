@@ -59,6 +59,22 @@ def db_path() -> Path:
     return data_dir() / "combat.db"
 
 
+def icons_dir() -> Path:
+    """
+    角色技能图标目录（`data/icons/characters`）。
+
+    **图标是"入库数据的实体"，不是 UI 资源**，所以跟 `data/` 走，
+    和 `video/`、`combat/` 平级。`hekili/assets/` 只留按键图标那种
+    纯界面资源 —— 两边混在一起时，改个角色图不知道会不会影响打包，
+    换个按钮图也不知道会不会影响配表。
+
+    所有要找图标的地方都调这个，不要各自拼路径。漏一处就是
+    "开发能跑、打包找不到图"：开发期 `data_dir()` 指仓库根，
+    打包后指 exe 目录，自己拼 `os.path.dirname(__file__)` 会指到 _internal 里。
+    """
+    return data_dir() / "icons" / "characters"
+
+
 def connect(path: str | Path | None = None, readonly: bool = False) -> sqlite3.Connection:
     """
     打开数据库。WAL + 外键约束是必须的：

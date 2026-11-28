@@ -37,7 +37,7 @@ from storage import dao                                                    # noq
 from storage import db_path, render_template as render_effect, repo_root   # noqa: E402
 
 DB = str(db_path())
-DOCS = str(repo_root() / "docs")
+OUT_DIR = str(repo_root() / "calc" / "out")
 
 # 元素配色：和 hekili 的 theme.py 同一套，免得看起来像两个产品
 ELEMENT_COLORS = {
@@ -536,25 +536,25 @@ def main() -> None:
     if not os.path.exists(DB):
         print(f"数据库不存在：{DB}\n先跑 build_combat_db.py")
         return
-    os.makedirs(DOCS, exist_ok=True)
+    os.makedirs(OUT_DIR, exist_ok=True)
     conn = sqlite3.connect(DB)
 
     want_both = not (args.weapon or args.char or args.echo)
     if want_both or args.weapon:
         html = gen_weapon(conn)
-        path = os.path.join(DOCS, "weapon_table.html")
+        path = os.path.join(OUT_DIR, "weapon_table.html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
         print(f"武器页：{path}（{os.path.getsize(path) / 1024:.0f} KB）")
     if want_both or args.char:
         html = gen_character(conn)
-        path = os.path.join(DOCS, "character_table.html")
+        path = os.path.join(OUT_DIR, "character_table.html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
         print(f"角色页：{path}（{os.path.getsize(path) / 1024:.0f} KB）")
     if want_both or args.echo:
         html = gen_echo(conn)
-        path = os.path.join(DOCS, "echo_table.html")
+        path = os.path.join(OUT_DIR, "echo_table.html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
         print(f"声骸页：{path}（{os.path.getsize(path) / 1024:.0f} KB）")

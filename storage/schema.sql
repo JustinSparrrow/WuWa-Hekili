@@ -124,6 +124,75 @@ CREATE TABLE IF NOT EXISTS chain (
   UNIQUE(character_id, level)
 );
 
+-- ============================================================ 图标与动作时长
+
+-- 技能图标索引。扫 `data/icons/characters/` 得到。
+--
+-- **这是图标查找的唯一数据源** —— hekili 的 AssetManager 查这张表，
+-- 不再 `os.listdir`。好处不是快（目录扫描也不慢），是**目录结构不再是接口**：
+-- 换命名规则、加子目录、换大小写，都只改入库脚本，不动运行时。
+--
+-- `character_id` 为 NULL = 全角色共用的图（`_general/` 下）。
+-- `category` 可以是带层级的路径片段（`normal_attack/sword`），因为通用库
+-- 按武器类型分文件：长剑角色借不到太刀角色的普攻图。
+CREATE TABLE IF NOT EXISTS skill_icon (
+  id           INTEGER PRIMARY KEY,
+  dataset_id   INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  -- NULL = 通用图。SQLite 的外键对 NULL 不校验，正好用来区分
+  character_id INTEGER REFERENCES character(id) ON DELETE CASCADE,
+  category     TEXT NOT NULL,          -- normal_attack / resonance_skill / normal_attack/sword
+  file_name    TEXT NOT NULL,          -- normal_2.png
+  rel_path     TEXT NOT NULL,          -- characters/Aemeath/normal_attack/normal_2.png
+  UNIQUE(dataset_id, character_id, category, file_name)
+);
+
+-- 动作时长（毫秒）。**人工实测，没有任何数据源提供。**
+--
+-- 这一点必须写清楚，否则以后会有人以为"库里有就是权威数据"：
+--   wiki 技能页只有倍率百分比，不写动作多长
+--   解包 `_raw/*.json` 里 frame / anim / duration 字段**零命中**（全库搜过）
+--   `skill_param.kind='duration'` 是**状态持续**（护盾 30 秒），不是动作时长
+--
+-- 所以这张表默认是空的。填法：进游戏录屏逐帧量，或者用打桩机掐表。
+-- `source` 必须标实测/估算，`note` 写在哪测的 —— 没有来源的时长比没有更糟。
+CREATE TABLE IF NOT EXISTS action_time (
+  id           INTEGER PRIMARY KEY,
+  dataset_id   INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
+  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
+  action_type  TEXT NOT NULL CHECK (action_type IN
+                 ('basic','heavy','skill','ult','echo','intro','jump','dodge','execution')),
+  variant      TEXT NOT NULL DEFAULT '',   -- '2' = 普攻第二段；空 = 不分段
+  duration_ms  INTEGER NOT NULL,
+  source       TEXT,                       -- 实测 / 估算 / 官方
+  note         TEXT,
+  UNIQUE(dataset_id, character_id, action_type, variant)
+);
+
+-- 连招剧本索引。
+--
+-- **不带 dataset_id** —— 这里放的是用户创作，不是配表快照。
+-- 重建配表库（换版本、改 CHECK 约束）时不该把人家写的轴清掉，
+-- 所以它和 `observed_value` 一样独立于 dataset 生命周期。
+--
+-- 角色用**英文名文本**引用（`Aemeath`），不存 character_id：
+-- 重建库后 id 会重排，存 id 的话所有轴都会指错人，而且不报错。
+CREATE TABLE IF NOT EXISTS routine (
+  id           INTEGER PRIMARY KEY,
+  name         TEXT NOT NULL UNIQUE,
+  file_name    TEXT,                -- configs/routines/xxx.json，导入来源
+  team_json    TEXT,                -- {"1": "Aemeath", "2": "Lynae", "3": "Mornye"}
+  aliases_json TEXT,                -- {"1": "爱", "2": "琳", "3": "莫"}
+  initial_char INTEGER DEFAULT 1,
+  step_count   INTEGER DEFAULT 0,   -- opener+loop 的动作数，给列表展示用
+  raw_json     TEXT NOT NULL,       -- 完整原始 JSON，解析失败时还能还原
+  source       TEXT DEFAULT 'local',-- local / downloaded
+  -- 用户手动启停。停用的轴还在列表里，但排在后面、启动时给提示。
+  -- 「过时」不存这个字段 —— 那是实时算的（引用的角色还在不在、脚本能不能解析），
+  -- 存死值的话角色补回来了它还标着过时。
+  is_active    INTEGER NOT NULL DEFAULT 1,
+  updated_at   TEXT
+);
+
 -- ============================================================ 武器
 
 -- 一把一行，只存 90 级终态。

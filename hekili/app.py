@@ -38,6 +38,7 @@ from hekili.ui.routine_uploader import RoutineUploaderWindow
 from hekili.ui.routine_selector import RoutineSelector
 
 # 导入逻辑核心
+from hekili.ui.widgets import clear_pixmap_cache
 from hekili.utils.asset_manager import AssetManager
 from hekili.utils.config_manager import config
 from hekili.utils.input_listener import InputListener
@@ -231,15 +232,15 @@ class HekiliApp:
         """加载剧本 JSON 并启动核心链路。"""
         log.info(f"正在加载流程: {json_path}")
 
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        assets_path = os.path.join(base_dir, "assets", "characters")
-
-        # 复用同一个 AssetManager，只清掉旧的路径缓存
-        # （素材工厂可能新增了图，每次开新流程重新扫一次最稳妥）
+        # 不传路径：AssetManager 走 `storage.connection.icons_dir()`，
+        # 开发期指仓库 data/，打包后指 exe/data/（图标和配表同根）
         if self.asset_mgr is None:
-            self.asset_mgr = AssetManager(assets_path)
+            self.asset_mgr = AssetManager()
         else:
             self.asset_mgr.clear_cache()
+            # 连 QPixmap 缓存一起清：素材工厂可能刚切完新图，
+            # 只清 AssetManager 自己的路径缓存，界面拿到的还是旧图片对象。
+            clear_pixmap_cache()
 
         # 加载前体检：剧本里的引用错误以前只会表现为"图不对"或崩溃，
         # 现在先跑一遍静态检查，把问题用人话列出来让玩家决定。
@@ -367,6 +368,7 @@ class HekiliApp:
         # 按键映射变了，之前解析出的按键小图路径需要重新确定
         if self.asset_mgr:
             self.asset_mgr.clear_cache()
+            clear_pixmap_cache()
         if self.overlay:
             self.refresh_ui(is_advance=False)
 
