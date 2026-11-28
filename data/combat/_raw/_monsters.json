@@ -1,0 +1,3112 @@
+{
+  "310000010": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_015_UI.T_IconMonsterHead_015_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 390070051,
+    "en": "Vanguard Junrock",
+    "ko": "선봉 암괴",
+    "zh": "先锋幼岩",
+    "ja": "先兵岩塊"
+  },
+  "310000020": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_025_UI.T_IconMonsterHead_025_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 390070052,
+    "en": "Fission Junrock",
+    "ko": "분열 암괴",
+    "zh": "裂变幼岩",
+    "ja": "壊れかけ岩塊"
+  },
+  "310000030": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_035_UI.T_IconMonsterHead_035_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 390070053,
+    "en": "Electro Predator",
+    "ko": "경칩의 사냥꾼",
+    "zh": "惊蛰猎手",
+    "ja": "春雷の狩人"
+  },
+  "310000040": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_105_UI.T_IconMonsterHead_105_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 390070070,
+    "en": "Glacio Predator",
+    "ko": "상강의 사냥꾼",
+    "zh": "破霜猎手",
+    "ja": "破霜の狩人"
+  },
+  "310000050": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_235_UI.T_IconMonsterHead_235_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 390070071,
+    "en": "Aero Predator",
+    "ko": "부메랑 사냥꾼",
+    "zh": "巡徊猎手",
+    "ja": "徘徊の狩人"
+  },
+  "310000060": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_045_UI.T_IconMonsterHead_045_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 390070064,
+    "en": "Fusion Warrior",
+    "ko": "오열하는 전사",
+    "zh": "鸣泣战士",
+    "ja": "慟哭の戦士"
+  },
+  "310000070": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_055_UI.T_IconMonsterHead_055_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 390070065,
+    "en": "Havoc Warrior",
+    "ko": "심판하는 전사",
+    "zh": "审判战士",
+    "ja": "審判の戦士"
+  },
+  "310000080": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_065_UI.T_IconMonsterHead_065_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 390070066,
+    "en": "Snip Snap",
+    "ko": "칵찰찰",
+    "zh": "咔嚓嚓",
+    "ja": "カチャチャ"
+  },
+  "310000090": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_075_UI.T_IconMonsterHead_075_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 390070067,
+    "en": "Zig Zag",
+    "ko": "아즈즈",
+    "zh": "阿嗞嗞",
+    "ja": "アツツ"
+  },
+  "310000100": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_085_UI.T_IconMonsterHead_085_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 390070068,
+    "en": "Whiff Whaff",
+    "ko": "후슈슈",
+    "zh": "呼咻咻",
+    "ja": "フシュシュ"
+  },
+  "310000110": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_095_UI.T_IconMonsterHead_095_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 390070069,
+    "en": "Tick Tack",
+    "ko": "우글글",
+    "zh": "呜咔咔",
+    "ja": "ウカカ"
+  },
+  "310000120": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_115_UI.T_IconMonsterHead_115_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 390070076,
+    "en": "Gulpuff",
+    "ko": "꾹꾹복어",
+    "zh": "咕咕河豚",
+    "ja": "グルッポ"
+  },
+  "310000130": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_971_UI.T_IconMonsterHead_971_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000047,
+    "en": "Chirpuff",
+    "ko": "쮸쮸복어",
+    "zh": "啾啾河豚",
+    "ja": "ジュルッポ"
+  },
+  "310000140": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_145_UI.T_IconMonsterHead_145_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 390077013,
+    "en": "Glacio Prism",
+    "ko": "응결 프리즘",
+    "zh": "冷凝棱镜",
+    "ja": "凝縮のプリズム"
+  },
+  "310000150": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_155_UI.T_IconMonsterHead_155_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 390077012,
+    "en": "Fusion Prism",
+    "ko": "용융 프리즘",
+    "zh": "热熔棱镜",
+    "ja": "焦熱のプリズム"
+  },
+  "310000160": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_165_UI.T_IconMonsterHead_165_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 390077016,
+    "en": "Spectro Prism",
+    "ko": "회절 프리즘",
+    "zh": "衍射棱镜",
+    "ja": "回折のプリズム"
+  },
+  "310000170": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_175_UI.T_IconMonsterHead_175_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 390077017,
+    "en": "Havoc Prism",
+    "ko": "인멸 프리즘",
+    "zh": "湮灭棱镜",
+    "ja": "消滅のプリズム"
+  },
+  "310000180": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_255_UI.T_IconMonsterHead_255_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 390070074,
+    "en": "Cruisewing",
+    "ko": "순회나비",
+    "zh": "游弋蝶",
+    "ja": "遊弋蝶"
+  },
+  "310000190": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_265_UI.T_IconMonsterHead_265_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 390070075,
+    "en": "Sabyr Boar",
+    "ko": "쇄아멧돼지",
+    "zh": "碎獠猪",
+    "ja": "砕牙イノシシ"
+  },
+  "310000200": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_275_UI.T_IconMonsterHead_275_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 390070077,
+    "en": "Excarat",
+    "ko": "두더지",
+    "zh": "遁地鼠",
+    "ja": "モグロン"
+  },
+  "310000210": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_285_UI.T_IconMonsterHead_285_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 390070078,
+    "en": "Baby Viridblaze Saurian",
+    "ko": "그린멜팅카멜레온(유체)",
+    "zh": "绿熔蜥（稚形）",
+    "ja": "熔解トカゲ（幼体）"
+  },
+  "310000220": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_305_UI.T_IconMonsterHead_305_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 390070079,
+    "en": "Baby Roseshroom",
+    "ko": "가시장미버섯(유체)",
+    "zh": "刺玫菇（稚形）",
+    "ja": "トゲバラタケ（幼体）"
+  },
+  "310000230": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_977_UI.T_IconMonsterHead_977_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000231": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_977_UI.T_IconMonsterHead_977_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000232": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_977_UI.T_IconMonsterHead_977_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000233": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_977_UI.T_IconMonsterHead_977_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000234": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_977_UI.T_IconMonsterHead_977_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000235": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_977_UI.T_IconMonsterHead_977_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000240": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_976_UI.T_IconMonsterHead_976_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000241": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_976_UI.T_IconMonsterHead_976_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000242": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_976_UI.T_IconMonsterHead_976_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000243": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_976_UI.T_IconMonsterHead_976_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000244": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_976_UI.T_IconMonsterHead_976_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000245": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_976_UI.T_IconMonsterHead_976_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Exile",
+    "ko": "추방자",
+    "zh": "流放者",
+    "ja": "追放者"
+  },
+  "310000250": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_988_UI.T_IconMonsterHead_988_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 0,
+    "en": "Hooscamp Flinger",
+    "ko": "돌을 투척하는 원숭이",
+    "zh": "抛石幼猿",
+    "ja": "石投げの猿"
+  },
+  "310000251": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_988_UI.T_IconMonsterHead_988_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000038,
+    "en": "Hooscamp",
+    "ko": "어린 원숭이",
+    "zh": "幼猿",
+    "ja": "猿の幼体"
+  },
+  "310000260": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_987_UI.T_IconMonsterHead_987_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 6000041,
+    "en": "Diamondclaw",
+    "ko": "결정화 전갈",
+    "zh": "晶螯蝎",
+    "ja": "結晶化サソリ"
+  },
+  "310000270": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_969_UI.T_IconMonsterHead_969_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 390070105,
+    "en": "Hoartoise",
+    "ko": "서릿땅거북",
+    "zh": "寒霜陆龟",
+    "ja": "寒霜亀"
+  },
+  "310000280": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_980_UI.T_IconMonsterHead_980_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 390070100,
+    "en": "Fusion Dreadmane",
+    "ko": "갈기늑대 · 불꽃",
+    "zh": "火鬃狼",
+    "ja": "火鬣狼"
+  },
+  "310000290": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_972_UI.T_IconMonsterHead_972_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Fractsidus Thruster",
+    "ko": "잔성 · 사이보그 해머링맨",
+    "zh": "残星·重锤造匠",
+    "ja": "フラクトシデス・スラスター"
+  },
+  "310000300": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1002_UI.T_IconMonsterHead_1002_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 0,
+    "en": "Hooscamp Clapperclaw",
+    "ko": "예리한 발톱의 원숭이",
+    "zh": "锐爪幼猿",
+    "ja": "鋭い爪の猿"
+  },
+  "310000310": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_974_UI.T_IconMonsterHead_974_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Fractsidus Cannoneer",
+    "ko": "잔성 · 사이보그 마스크맨",
+    "zh": "残星·枭面造匠",
+    "ja": "フラクトシデス・カンナニイア"
+  },
+  "310000320": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_973_UI.T_IconMonsterHead_973_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Fractsidus Gunmaster",
+    "ko": "잔성 · 사이보그 건맨",
+    "zh": "残星·枪肢造匠",
+    "ja": "フラクトシデス・ガンマスター"
+  },
+  "310000330": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1000_UI.T_IconMonsterHead_1000_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000050,
+    "en": "Traffic Illuminator",
+    "ko": "신호등 로봇",
+    "zh": "通行灯偶",
+    "ja": "信号機モドキ"
+  },
+  "310000340": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1001_UI.T_IconMonsterHead_1001_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000051,
+    "en": "Clang Bang",
+    "ko": "딩동동",
+    "zh": "叮咚咚",
+    "ja": "チリン"
+  },
+  "310000350": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_326_UI.T_IconMonsterHead_326_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000054,
+    "en": "Lava Larva",
+    "ko": "용암 벌레",
+    "zh": "融火虫",
+    "ja": "溶岩虫"
+  },
+  "310000360": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_330_UI.T_IconMonsterHead_330_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 6000055,
+    "en": "Dwarf Cassowary",
+    "ko": "피그미타조",
+    "zh": "侏侏鸵",
+    "ja": "地駝鳥"
+  },
+  "310000370": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31037_UI.T_IconMonsterHead_31037_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000061,
+    "en": "Galescourge Stalker",
+    "ko": "갈기늑대 · 바람",
+    "zh": "风鬃狼",
+    "ja": "風鬣狼"
+  },
+  "310000380": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31038_UI.T_IconMonsterHead_31038_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6000062,
+    "en": "Voltscourge Stalker",
+    "ko": "갈기늑대 · 천둥",
+    "zh": "雷鬃狼",
+    "ja": "雷鬣狼"
+  },
+  "310000390": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31039_UI.T_IconMonsterHead_31039_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000063,
+    "en": "Frostscourge Stalker",
+    "ko": "갈기늑대 · 서리",
+    "zh": "霜鬃狼",
+    "ja": "霜鬣狼"
+  },
+  "310000400": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31040_UI.T_IconMonsterHead_31040_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000064,
+    "en": "Chop Chop: Headless",
+    "ko": "유령 인형 · 헤드",
+    "zh": "浮灵偶·海德",
+    "ja": "フロートアルマ・ヘッド"
+  },
+  "310000410": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31041_UI.T_IconMonsterHead_31041_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000065,
+    "en": "Chop Chop: Leftless",
+    "ko": "유령 인형 · 레프",
+    "zh": "浮灵偶·蕾弗",
+    "ja": "フロートアルマ・レフト"
+  },
+  "310000420": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31042_UI.T_IconMonsterHead_31042_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000066,
+    "en": "Chop Chop: Rightless",
+    "ko": "유령 인형 · 라잇",
+    "zh": "浮灵偶·莱特",
+    "ja": "フロートアルマ・ライト"
+  },
+  "310000430": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31043_UI.T_IconMonsterHead_31043_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000067,
+    "en": "Fae Ignis",
+    "ko": "페이 이그니스",
+    "zh": "幽翎火",
+    "ja": "フェイイグニス"
+  },
+  "310000440": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31044_UI.T_IconMonsterHead_31044_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000068,
+    "en": "Nimbus Wraith",
+    "ko": "구름 바다 요정",
+    "zh": "云海妖精",
+    "ja": "雲の妖精"
+  },
+  "310000450": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31045_UI.T_IconMonsterHead_31045_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000069,
+    "en": "Hocus Pocus",
+    "ko": "미스터 매직",
+    "zh": "魔术先生",
+    "ja": "ミスター・マギア"
+  },
+  "310000460": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31046_UI.T_IconMonsterHead_31046_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000070,
+    "en": "Lottie Lost",
+    "ko": "쓸쓸한 아가씨",
+    "zh": "寂寞小姐",
+    "ja": "ミス・ロンリー"
+  },
+  "310000470": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31047_UI.T_IconMonsterHead_31047_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 6000071,
+    "en": "Diggy Duggy",
+    "ko": "근무 인형",
+    "zh": "工头布偶",
+    "ja": "サクサクベア"
+  },
+  "310000480": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31048_UI.T_IconMonsterHead_31048_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000072,
+    "en": "Chest Mimic",
+    "ko": "미믹",
+    "zh": "欺诈奇藏",
+    "ja": "秘蔵ミミック"
+  },
+  "310000490": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31049_UI.T_IconMonsterHead_31049_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000093,
+    "en": "Golden Junrock",
+    "ko": "금석 암괴",
+    "zh": "愚金幼岩",
+    "ja": "愚者のゴールドの岩塊"
+  },
+  "310000500": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31050_UI.T_IconMonsterHead_31050_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000094,
+    "en": "Calcified Junrock",
+    "ko": "유약 암괴",
+    "zh": "釉变幼岩",
+    "ja": "ミカーレの岩塊"
+  },
+  "310000510": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31051_UI.T_IconMonsterHead_31051_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000095,
+    "en": "Aero Prism",
+    "ko": "기류 프리즘",
+    "zh": "气动棱镜",
+    "ja": "気動のプリズム"
+  },
+  "310000520": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31052_UI.T_IconMonsterHead_31052_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 6000098,
+    "en": "La Guardia",
+    "ko": "라 과디어",
+    "zh": "卫冕节使",
+    "ja": "ガルディア"
+  },
+  "310000530": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31053_UI.T_IconMonsterHead_31053_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000099,
+    "en": "Sagittario",
+    "ko": "사지타리오",
+    "zh": "赦罪节使",
+    "ja": "サジタリオ"
+  },
+  "310000540": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31054_UI.T_IconMonsterHead_31054_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000100,
+    "en": "Sacerdos",
+    "ko": "사체르도스",
+    "zh": "慈悲节使",
+    "ja": "サケルドス"
+  },
+  "310000550": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31055_UI.T_IconMonsterHead_31055_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000101,
+    "en": "Aero Drake",
+    "ko": "드레이크 · 기류",
+    "zh": "小翼龙·气动",
+    "ja": "ドレイクの幼体・気動"
+  },
+  "310000560": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31056_UI.T_IconMonsterHead_31056_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6000102,
+    "en": "Electro Drake",
+    "ko": "드레이크 · 전도",
+    "zh": "小翼龙·导电",
+    "ja": "ドレイクの幼体・電導"
+  },
+  "310000570": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31057_UI.T_IconMonsterHead_31057_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000103,
+    "en": "Glacio Drake",
+    "ko": "드레이크 · 응결",
+    "zh": "小翼龙·冷凝",
+    "ja": "ドレイクの幼体・凝縮"
+  },
+  "310000580": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31058_UI.T_IconMonsterHead_31058_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000107,
+    "en": "Fusion Drake",
+    "ko": "드레이크 · 용융",
+    "zh": "小翼龙·热熔",
+    "ja": "ドレイクの幼体・焦熱"
+  },
+  "310000590": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31059_UI.T_IconMonsterHead_31059_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000108,
+    "en": "Spectro Drake",
+    "ko": "드레이크 · 회절",
+    "zh": "小翼龙·衍射",
+    "ja": "ドレイクの幼体・回折"
+  },
+  "310000600": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31060_UI.T_IconMonsterHead_31060_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000109,
+    "en": "Havoc Drake",
+    "ko": "드레이크 · 인멸",
+    "zh": "小翼龙·湮灭",
+    "ja": "ドレイクの幼体・消滅"
+  },
+  "310000610": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31061_UI.T_IconMonsterHead_31061_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000110,
+    "en": "Devotee's Flesh",
+    "ko": "고행자의 인형",
+    "zh": "苦信者的作俑",
+    "ja": "狂信者の血肉"
+  },
+  "310000620": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32035_UI.T_IconMonsterHead_32035_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 0,
+    "en": "Abyssal Gunmaster",
+    "ko": "잔성 · 심해의 사이보그",
+    "zh": "残星·深海造匠",
+    "ja": "アビサル・ガンマスター"
+  },
+  "310000630": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31063_UI.T_IconMonsterHead_31063_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000117,
+    "en": "Nightmare: Havoc Warrior",
+    "ko": "악몽 · 심판하는 전사",
+    "zh": "梦魇·审判战士",
+    "ja": "ナイトメア・審判の戦士"
+  },
+  "310000640": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31064_UI.T_IconMonsterHead_31064_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000118,
+    "en": "Nightmare: Glacio Predator",
+    "ko": "악몽 · 상강의 사냥꾼",
+    "zh": "梦魇·破霜猎手",
+    "ja": "ナイトメア・破霜の狩人"
+  },
+  "310000650": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31065_UI.T_IconMonsterHead_31065_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6000163,
+    "en": "Nightmare: Electro Predator",
+    "ko": "악몽 · 경칩의 사냥꾼",
+    "zh": "梦魇·惊蛰猎手",
+    "ja": "ナイトメア・春雷の狩人"
+  },
+  "310000660": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31066_UI.T_IconMonsterHead_31066_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000164,
+    "en": "Nightmare: Aero Predator",
+    "ko": "악몽 · 부메랑 사냥꾼",
+    "zh": "梦魇·巡徊猎手",
+    "ja": "ナイトメア・徘徊の狩人"
+  },
+  "310000670": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31067_UI.T_IconMonsterHead_31067_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000165,
+    "en": "Nightmare: Gulpuff",
+    "ko": "악몽 · 꾹꾹복어",
+    "zh": "梦魇·咕咕河豚",
+    "ja": "ナイトメア・グルッポ"
+  },
+  "310000680": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31068_UI.T_IconMonsterHead_31068_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000166,
+    "en": "Nightmare: Chirpuff",
+    "ko": "악몽 · 쮸쮸복어",
+    "zh": "梦魇·啾啾河豚",
+    "ja": "ナイトメア・ジュルッポ"
+  },
+  "310000690": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31069_UI.T_IconMonsterHead_31069_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Midnight Ranger",
+    "ko": "야귀 대원",
+    "zh": "夜归队员",
+    "ja": "夜帰隊員"
+  },
+  "310000700": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31070_UI.T_IconMonsterHead_31070_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Midnight Ranger",
+    "ko": "야귀 대원",
+    "zh": "夜归队员",
+    "ja": "夜帰隊員"
+  },
+  "310000710": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31071_UI.T_IconMonsterHead_31071_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Gang Member",
+    "ko": "패거리 싸움꾼",
+    "zh": "帮派打手",
+    "ja": "ギャングの手先"
+  },
+  "310000720": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31072_UI.T_IconMonsterHead_31072_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000169,
+    "en": "Nightmare: Baby Viridblaze Saurian",
+    "ko": "악몽 · 그린멜팅카멜레온(유체)",
+    "zh": "梦魇·绿熔蜥（稚形）",
+    "ja": "ナイトメア・熔解トカゲ（幼体）"
+  },
+  "310000730": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31073_UI.T_IconMonsterHead_31073_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000170,
+    "en": "Nightmare: Baby Roseshroom",
+    "ko": "악몽 · 가시장미버섯(유체)",
+    "zh": "梦魇·刺玫菇（稚形）",
+    "ja": "ナイトメア・トゲバラタケ（幼体）"
+  },
+  "310000740": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31074_UI.T_IconMonsterHead_31074_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6000174,
+    "en": "Tremor Warrior",
+    "ko": "전율하는 전사",
+    "zh": "颤栗战士",
+    "ja": "戦慄の戦士"
+  },
+  "310000750": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31075_UI.T_IconMonsterHead_31075_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000171,
+    "en": "Nightmare: Tick Tack",
+    "ko": "악몽 · 우글글",
+    "zh": "梦魇·呜咔咔",
+    "ja": "ナイトメア・ウカカ"
+  },
+  "310000760": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31076_UI.T_IconMonsterHead_31076_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 6000172,
+    "en": "Nightmare: Dwarf Cassowary",
+    "ko": "악몽 · 피그미타조",
+    "zh": "梦魇·侏侏鸵",
+    "ja": "ナイトメア・地駝鳥"
+  },
+  "310000770": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31077_UI.T_IconMonsterHead_31077_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000175,
+    "en": "Flora Drone",
+    "ko": "파종 호박벌",
+    "zh": "莳植熊蜂",
+    "ja": "カフンクマバチ"
+  },
+  "310000780": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31078_UI.T_IconMonsterHead_31078_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000176,
+    "en": "Mining Drone",
+    "ko": "바위 호박벌",
+    "zh": "矿岩熊蜂",
+    "ja": "サイクツクマバチ"
+  },
+  "310000790": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31079_UI.T_IconMonsterHead_31079_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000177,
+    "en": "Geospider S4",
+    "ko": "바위거미 S4형",
+    "zh": "岩蛛S4型",
+    "ja": "イワグモS4型"
+  },
+  "310000800": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31080_UI.T_IconMonsterHead_31080_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Outcast Executioner",
+    "ko": "칼을 든 유랑민",
+    "zh": "执刃流民",
+    "ja": "槍持ちの流れ者"
+  },
+  "310000810": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31081_UI.T_IconMonsterHead_31081_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Thundstaff Outcast",
+    "ko": "번개 지팡이 유랑민",
+    "zh": "雷杖流民",
+    "ja": "雷杖の流れ者"
+  },
+  "310000820": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31082_UI.T_IconMonsterHead_31082_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6000178,
+    "en": "Zip Zap",
+    "ko": "삐리릭",
+    "zh": "噼啪啪",
+    "ja": "ビリリ"
+  },
+  "310000830": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31083_UI.T_IconMonsterHead_31083_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000196,
+    "en": "Iceglint Dancer",
+    "ko": "아이스글린트 댄서",
+    "zh": "冰盈舞者",
+    "ja": "アイスグリントダンサー"
+  },
+  "310000840": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31084_UI.T_IconMonsterHead_31084_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000197,
+    "en": "Shadow Stepper",
+    "ko": "쉐도우 스태퍼",
+    "zh": "影烁者",
+    "ja": "シャドウステッパー"
+  },
+  "310000850": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31085_UI.T_IconMonsterHead_31085_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Fractsidus Ripper",
+    "ko": "잔성 · 클로마스크",
+    "zh": "残星·扼拊爪匠",
+    "ja": "フラクトシデス・クローマイスター"
+  },
+  "310000860": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31086_UI.T_IconMonsterHead_31086_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Fractsidus Mawdoll",
+    "ko": "잔성 · 슬리브돌",
+    "zh": "残星·餮餍袖匠",
+    "ja": "フラクトシデス・スリーブグラットン"
+  },
+  "310000870": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31087_UI.T_IconMonsterHead_31087_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Nightmare: Armed Corpo",
+    "ko": "악몽 · 기업(무장)",
+    "zh": "梦魇·武装公司狗",
+    "ja": "ナイトメア・武装コーポ"
+  },
+  "310000880": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31088_UI.T_IconMonsterHead_31088_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Nightmare: Security Corpo",
+    "ko": "악몽 · 기업(보안)",
+    "zh": "梦魇·安保公司狗",
+    "ja": "ナイトメア・護衛コーポ"
+  },
+  "310000890": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31089_UI.T_IconMonsterHead_31089_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 0,
+    "en": "Nightmare: Spec Ops Corpo",
+    "ko": "악몽 · 기업(특수 부대)",
+    "zh": "梦魇·突击公司狗",
+    "ja": "ナイトメア・特殊部隊コーポ"
+  },
+  "310000900": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31090_UI.T_IconMonsterHead_31090_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000202,
+    "en": "Smiter",
+    "ko": "분해된 전사",
+    "zh": "融躯战士",
+    "ja": "融躯の戦士"
+  },
+  "310000910": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31091_UI.T_IconMonsterHead_31091_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000203,
+    "en": "Porcelain Picket",
+    "ko": "자정후",
+    "zh": "瓷庭候",
+    "ja": "磁器の庭候"
+  },
+  "310000920": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31092_UI.T_IconMonsterHead_31092_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000204,
+    "en": "Stone Picket",
+    "ko": "석정후",
+    "zh": "石庭候",
+    "ja": "石の庭候"
+  },
+  "310000930": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31093_UI.T_IconMonsterHead_31093_UI",
+    "rank": 1,
+    "element": 4,
+    "echo": 6000205,
+    "en": "Aureate Picket",
+    "ko": "금정후",
+    "zh": "金庭候",
+    "ja": "金鉄の庭候"
+  },
+  "310000940": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31094_UI.T_IconMonsterHead_31094_UI",
+    "rank": 1,
+    "element": 0,
+    "echo": 6000206,
+    "en": "Kernel Puppet: Joy",
+    "ko": "심월 인형 · 희(喜)",
+    "zh": "心傀·喜",
+    "ja": "心傀・喜"
+  },
+  "310000950": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31095_UI.T_IconMonsterHead_31095_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000207,
+    "en": "Kernel Puppet: Anger",
+    "ko": "심월 인형 · 노(怒)",
+    "zh": "心傀·怒",
+    "ja": "心傀・怒"
+  },
+  "310000960": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31096_UI.T_IconMonsterHead_31096_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000208,
+    "en": "Kernel Puppet: Worry",
+    "ko": "심월 인형 · 우(憂)",
+    "zh": "心傀·忧",
+    "ja": "心傀・憂"
+  },
+  "310000970": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31097_UI.T_IconMonsterHead_31097_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6000209,
+    "en": "Kernel Puppet: Reflection",
+    "ko": "심월 인형 · 사(思)",
+    "zh": "心傀·思",
+    "ja": "心傀・思"
+  },
+  "310000980": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31098_UI.T_IconMonsterHead_31098_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6000210,
+    "en": "Kernel Puppet: Grief",
+    "ko": "심월 인형 · 비(悲)",
+    "zh": "心傀·悲",
+    "ja": "心傀・悲"
+  },
+  "310000990": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31099_UI.T_IconMonsterHead_31099_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6000211,
+    "en": "Kernel Puppet: Fright",
+    "ko": "심월 인형 · 공(恐)",
+    "zh": "心傀·恐",
+    "ja": "心傀・恐"
+  },
+  "310001000": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31100_UI.T_IconMonsterHead_31100_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000212,
+    "en": "Fog Lionarch: Body",
+    "ko": "안개 수존 · 몸",
+    "zh": "霁息兽尊·身",
+    "ja": "霽息の獣尊・胴"
+  },
+  "310001010": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31101_UI.T_IconMonsterHead_31101_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000213,
+    "en": "Fog Lionarch: Head",
+    "ko": "안개 수존 · 머리",
+    "zh": "霁息兽尊·首",
+    "ja": "霽息の獣尊・首"
+  },
+  "310001020": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31102_UI.T_IconMonsterHead_31102_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000214,
+    "en": "Smolder",
+    "ko": "불씨의 사냥꾼",
+    "zh": "不熄猎手",
+    "ja": "熄えぬ狩人"
+  },
+  "310001030": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31103_UI.T_IconMonsterHead_31103_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6000219,
+    "en": "Jade Nether Serpent",
+    "ko": "옥명사(玉冥蛇)",
+    "zh": "玉冥蛇",
+    "ja": "機玉の冥蛇"
+  },
+  "310001040": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31104_UI.T_IconMonsterHead_31104_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6000222,
+    "en": "Bloomburst Puppet",
+    "ko": "기탄괴",
+    "zh": "奇绽傀",
+    "ja": "花咲かの奇傀"
+  },
+  "320000010": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_185_UI.T_IconMonsterHead_185_UI",
+    "rank": 2,
+    "element": 0,
+    "echo": 390077021,
+    "en": "Stonewall Bracer",
+    "ko": "거암 투사",
+    "zh": "坚岩斗士",
+    "ja": "巨岩の闘士"
+  },
+  "320000020": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_125_UI.T_IconMonsterHead_125_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 390077004,
+    "en": "Violet-Feathered Heron",
+    "ko": "보라색 왜가리",
+    "zh": "紫羽鹭",
+    "ja": "紫羽サギ"
+  },
+  "320000030": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_135_UI.T_IconMonsterHead_135_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 390077005,
+    "en": "Cyan-Feathered Heron",
+    "ko": "초록색 왜가리",
+    "zh": "青羽鹭",
+    "ja": "青羽サギ"
+  },
+  "320000040": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_195_UI.T_IconMonsterHead_195_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 390077022,
+    "en": "Flautist",
+    "ko": "마접의 악사",
+    "zh": "奏谕乐师",
+    "ja": "宣諭の楽手"
+  },
+  "320000050": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_205_UI.T_IconMonsterHead_205_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 390077023,
+    "en": "Tambourinist",
+    "ko": "초혼의 악사",
+    "zh": "振铎乐师",
+    "ja": "金鈴の楽手"
+  },
+  "320000060": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_245_UI.T_IconMonsterHead_245_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 390077024,
+    "en": "Rocksteady Guardian",
+    "ko": "불굴의 호위",
+    "zh": "磐石守卫",
+    "ja": "磐石の守り手"
+  },
+  "320000070": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_215_UI.T_IconMonsterHead_215_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 390077025,
+    "en": "Chasm Guardian",
+    "ko": "심연의 위병",
+    "zh": "冥渊守卫",
+    "ja": "冥淵の守り手"
+  },
+  "320000080": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_295_UI.T_IconMonsterHead_295_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 390077028,
+    "en": "Viridblaze Saurian",
+    "ko": "그린멜팅카멜레온",
+    "zh": "绿熔蜥",
+    "ja": "熔解トカゲ"
+  },
+  "320000090": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_315_UI.T_IconMonsterHead_315_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 390077029,
+    "en": "Roseshroom",
+    "ko": "가시장미버섯",
+    "zh": "刺玫菇",
+    "ja": "トゲバラタケ"
+  },
+  "320000100": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_984_UI.T_IconMonsterHead_984_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 390077033,
+    "en": "Havoc Dreadmane",
+    "ko": "갈기늑대 · 암흑",
+    "zh": "暗鬃狼",
+    "ja": "闇鬣狼"
+  },
+  "320000110": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_989_UI.T_IconMonsterHead_989_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 0,
+    "en": "Hoochief Cyclone",
+    "ko": "시끄러운 원숭이",
+    "zh": "嚣风戏猿",
+    "ja": "風使いの猿"
+  },
+  "320000111": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_989_UI.T_IconMonsterHead_989_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000040,
+    "en": "Hoochief",
+    "ko": "까부는 원숭이",
+    "zh": "戏猿",
+    "ja": "いたずら猿"
+  },
+  "320000120": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_986_UI.T_IconMonsterHead_986_UI",
+    "rank": 2,
+    "element": 0,
+    "echo": 390077038,
+    "en": "Spearback",
+    "ko": "화살곰",
+    "zh": "箭簇熊",
+    "ja": "黒棘熊"
+  },
+  "320000130": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_970_UI.T_IconMonsterHead_970_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000046,
+    "en": "Carapace",
+    "ko": "트랜스카",
+    "zh": "车刃镰",
+    "ja": "恐刃の車"
+  },
+  "320000140": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_979_UI.T_IconMonsterHead_979_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Exile Leader",
+    "ko": "추방자 두목",
+    "zh": "流放者首领",
+    "ja": "追放者リーダー"
+  },
+  "320000150": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_978_UI.T_IconMonsterHead_978_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 0,
+    "en": "Exile Technician",
+    "ko": "추방자 장인",
+    "zh": "流放者工匠",
+    "ja": "追放者テクニシャン"
+  },
+  "320000160": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_975_UI.T_IconMonsterHead_975_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Fractsidus Executioner",
+    "ko": "처형자",
+    "zh": "处刑人",
+    "ja": "処刑者"
+  },
+  "320000170": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1005_UI.T_IconMonsterHead_1005_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 0,
+    "en": "Hoochief Menace",
+    "ko": "조급한 까부는 원숭이",
+    "zh": "躁乱戏猿",
+    "ja": "狂撃の猿"
+  },
+  "320000180": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1003_UI.T_IconMonsterHead_1003_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000049,
+    "en": "Autopuppet Scout",
+    "ko": "경전차 로봇",
+    "zh": "巡哨机傀",
+    "ja": "巡回のカラクリ"
+  },
+  "320000190": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_985_UI.T_IconMonsterHead_985_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000056,
+    "en": "Glacio Dreadmane",
+    "ko": "갈기늑대 · 눈꽃",
+    "zh": "雪鬃狼",
+    "ja": "雪鬣狼"
+  },
+  "320000200": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_329_UI.T_IconMonsterHead_329_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000057,
+    "en": "Lumiscale Construct",
+    "ko": "용비늘의 기축",
+    "zh": "游鳞机枢",
+    "ja": "浮遊鱗機（ふゆうりんき）"
+  },
+  "320000210": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_328_UI.T_IconMonsterHead_328_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000058,
+    "en": "Lightcrusher",
+    "ko": "흑월의 야수",
+    "zh": "踏光兽",
+    "ja": "光踏獣（こうとうじゅう）"
+  },
+  "320000220": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32022_UI.T_IconMonsterHead_32022_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000073,
+    "en": "Questless Knight",
+    "ko": "방랑 기사",
+    "zh": "巡游骑士",
+    "ja": "回歴の騎士"
+  },
+  "320000230": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32023_UI.T_IconMonsterHead_32023_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000074,
+    "en": "Diurnus Knight",
+    "ko": "백야 기사",
+    "zh": "幻昼骑士",
+    "ja": "炎昼の騎士"
+  },
+  "320000240": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32024_UI.T_IconMonsterHead_32024_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6000075,
+    "en": "Nocturnus Knight",
+    "ko": "흑야 기사",
+    "zh": "暗夜骑士",
+    "ja": "闇夜の騎士"
+  },
+  "320000250": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32025_UI.T_IconMonsterHead_32025_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000076,
+    "en": "Abyssal Patricius",
+    "ko": "파트리시우스 귀족",
+    "zh": "毒冠贵族",
+    "ja": "アビサル・パトリシウス"
+  },
+  "320000260": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32026_UI.T_IconMonsterHead_32026_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000077,
+    "en": "Abyssal Gladius",
+    "ko": "글라디우스 귀족",
+    "zh": "持刃贵族",
+    "ja": "アビサル・グラディウス"
+  },
+  "320000270": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32027_UI.T_IconMonsterHead_32027_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000078,
+    "en": "Abyssal Mercator",
+    "ko": "메르카토르 귀족",
+    "zh": "凝水贵族",
+    "ja": "アビサル・メルカトル"
+  },
+  "320000280": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32028_UI.T_IconMonsterHead_32028_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000079,
+    "en": "Chop Chop",
+    "ko": "유령 인형",
+    "zh": "浮灵偶",
+    "ja": "フロートアルマ"
+  },
+  "320000290": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32029_UI.T_IconMonsterHead_32029_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000080,
+    "en": "Vitreum Dancer",
+    "ko": "블레이드 댄서",
+    "zh": "琉璃刀伶",
+    "ja": "ヴィトルムダンサー"
+  },
+  "320000300": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32030_UI.T_IconMonsterHead_32030_UI",
+    "rank": 2,
+    "element": 0,
+    "echo": 6000081,
+    "en": "Cuddle Wuddle",
+    "ko": "거대 인형",
+    "zh": "巨布偶",
+    "ja": "ビッグベア"
+  },
+  "320000310": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32031_UI.T_IconMonsterHead_32031_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000096,
+    "en": "Rage Against the Statue",
+    "ko": "조각상을 재구성하는 돌멩이",
+    "zh": "重塑雕像的拳砾",
+    "ja": "彫像を再構築する岩拳"
+  },
+  "320000320": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32032_UI.T_IconMonsterHead_32032_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000097,
+    "en": "Hurriclaw",
+    "ko": "소용돌이 곰",
+    "zh": "飓力熊",
+    "ja": "ハリケーン熊"
+  },
+  "320000330": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32033_UI.T_IconMonsterHead_32033_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000104,
+    "en": "Capitaneus",
+    "ko": "카피타네우스",
+    "zh": "荣光节使",
+    "ja": "カピタネウス"
+  },
+  "320000340": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31062_UI.T_IconMonsterHead_31062_UI",
+    "rank": 2,
+    "element": 0,
+    "echo": 6000112,
+    "en": "Kerasaur",
+    "ko": "케라사우르스",
+    "zh": "角鳄",
+    "ja": "クラトスクス"
+  },
+  "320000350": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32034_UI.T_IconMonsterHead_32034_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000111,
+    "en": "Pilgrim's Shell",
+    "ko": "전도사의 경지",
+    "zh": "传道者的遗形",
+    "ja": "伝道師の空殻"
+  },
+  "320000360": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32036_UI.T_IconMonsterHead_32036_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 0,
+    "en": "Flamecrest Gladiator",
+    "ko": "불꽃 관을 쓴 검투사",
+    "zh": "炽冠角斗家",
+    "ja": "灼冠のグラディエーター"
+  },
+  "320000370": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32037_UI.T_IconMonsterHead_32037_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 0,
+    "en": "Galecrest Gladiator",
+    "ko": "깃털 관을 쓴 검투사",
+    "zh": "羽冠角斗家",
+    "ja": "羽冠のグラディエーター"
+  },
+  "320000380": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32038_UI.T_IconMonsterHead_32038_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 0,
+    "en": "Lightcrest Gladiator",
+    "ko": "햇빛 관을 쓴 검투사",
+    "zh": "耀冠角斗家",
+    "ja": "輝冠のグラディエーター"
+  },
+  "320000390": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32039_UI.T_IconMonsterHead_32039_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 0,
+    "en": "Frostcrest Gladiator",
+    "ko": "서리 관을 쓴 검투사",
+    "zh": "凛冠角斗家",
+    "ja": "凛冠のグラディエーター"
+  },
+  "320000400": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32040_UI.T_IconMonsterHead_32040_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 0,
+    "en": "Thundercrest Gladiator",
+    "ko": "번개 관을 쓴 검투사",
+    "zh": "雷冠角斗家",
+    "ja": "雷冠のグラディエーター"
+  },
+  "320000410": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32041_UI.T_IconMonsterHead_32041_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Abysscrest Gladiator",
+    "ko": "어둠 관을 쓴 검투사",
+    "zh": "冥冠角斗家",
+    "ja": "冥冠のグラディエーター"
+  },
+  "320000420": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32042_UI.T_IconMonsterHead_32042_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Fractsidus Inspector",
+    "ko": "잔성 · 감시관",
+    "zh": "裁夺者",
+    "ja": "フラクトシデス・インスペクター"
+  },
+  "320000430": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32043_UI.T_IconMonsterHead_32043_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6000119,
+    "en": "Nightmare: Tambourinist",
+    "ko": "악몽 · 초혼의 악사",
+    "zh": "梦魇·振铎乐师",
+    "ja": "ナイトメア・金鈴の楽手"
+  },
+  "320000440": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32044_UI.T_IconMonsterHead_32044_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000120,
+    "en": "Corrosaurus",
+    "ko": "코로사우루스",
+    "zh": "蚀脊龙",
+    "ja": "コロサウルス"
+  },
+  "320000450": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32045_UI.T_IconMonsterHead_32045_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000161,
+    "en": "Nightmare: Violet-Feathered Heron",
+    "ko": "악몽 · 보라색 왜가리",
+    "zh": "梦魇·紫羽鹭",
+    "ja": "ナイトメア・紫羽サギ"
+  },
+  "320000460": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32046_UI.T_IconMonsterHead_32046_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000162,
+    "en": "Nightmare: Cyan-Feathered Heron",
+    "ko": "악몽 · 초록색 왜가리",
+    "zh": "梦魇·青羽鹭",
+    "ja": "ナイトメア・青羽サギ"
+  },
+  "320000470": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32047_UI.T_IconMonsterHead_32047_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000168,
+    "en": "Nightmare: Viridblaze Saurian",
+    "ko": "악몽 · 그린멜팅카멜레온",
+    "zh": "梦魇·绿熔蜥",
+    "ja": "ナイトメア・熔解トカゲ"
+  },
+  "320000480": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32048_UI.T_IconMonsterHead_32048_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6000173,
+    "en": "Nightmare: Roseshroom",
+    "ko": "악몽 · 가시장미버섯",
+    "zh": "梦魇·刺玫菇",
+    "ja": "ナイトメア・トゲバラタケ"
+  },
+  "320000490": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32049_UI.T_IconMonsterHead_32049_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000179,
+    "en": "Twin Nova: Nebulous Cannon",
+    "ko": "트윈 노바 · 네뷸러스 캐논",
+    "zh": "双极·星升辉铳",
+    "ja": "バイポーラ・ノヴァライザー"
+  },
+  "320000500": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32050_UI.T_IconMonsterHead_32050_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000180,
+    "en": "Twin Nova: Collapsar Blade",
+    "ko": "트윈 노바 · 콜라사르 블레이드",
+    "zh": "双极·渊陨重锋",
+    "ja": "バイポーラ・アビスフォール"
+  },
+  "320000510": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32051_UI.T_IconMonsterHead_32051_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000181,
+    "en": "Flora Reindeer",
+    "ko": "플로라 메카 레인디어",
+    "zh": "莳植机麋",
+    "ja": "フローラ・メカレインディア"
+  },
+  "320000520": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32052_UI.T_IconMonsterHead_32052_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000182,
+    "en": "Mining Reindeer",
+    "ko": "마이닝 메카 레인디어",
+    "zh": "矿岩机麋",
+    "ja": "マイニング・メカレインディア"
+  },
+  "320000530": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32053_UI.T_IconMonsterHead_32053_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000183,
+    "en": "Ironhoof",
+    "ko": "아이언후프",
+    "zh": "重工铁蹄",
+    "ja": "アイアン・フーフ"
+  },
+  "320000540": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32054_UI.T_IconMonsterHead_32054_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000184,
+    "en": "Spacetrek Explorer",
+    "ko": "스페이스트렉 탐색기",
+    "zh": "探隧重机",
+    "ja": "スペーストレック重機"
+  },
+  "320000550": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32055_UI.T_IconMonsterHead_32055_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000185,
+    "en": "Sabercat Reaver",
+    "ko": "세이버캣 리버",
+    "zh": "锯袭铁影",
+    "ja": "リッパーシェード"
+  },
+  "320000560": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32056_UI.T_IconMonsterHead_32056_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6000186,
+    "en": "Sabercat Prowler",
+    "ko": "세이버캣 프라울러",
+    "zh": "隐迹铁影",
+    "ja": "プラウラーシェード"
+  },
+  "320000570": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32057_UI.T_IconMonsterHead_32057_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000187,
+    "en": "Frostbite Coleoid",
+    "ko": "서리의 기생갑",
+    "zh": "霜鳞蜃甲",
+    "ja": "霜纏いの寄生甲"
+  },
+  "320000580": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32058_UI.T_IconMonsterHead_32058_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000188,
+    "en": "Windlash Coleoid",
+    "ko": "바람의 기생갑",
+    "zh": "风鳞蜃甲",
+    "ja": "風纏いの寄生甲"
+  },
+  "320000590": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32059_UI.T_IconMonsterHead_32059_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000193,
+    "en": "Kronablight",
+    "ko": "크로나블라이트",
+    "zh": "冠顶械隼",
+    "ja": "メカファルコン"
+  },
+  "320000600": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32060_UI.T_IconMonsterHead_32060_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 0,
+    "en": "Kronaclaw",
+    "ko": "크로나클라우",
+    "zh": "冠顶苍隼",
+    "ja": "クロナファルコン"
+  },
+  "320000601": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32060_UI.T_IconMonsterHead_32060_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000194,
+    "en": "Reminiscence: Kronaclaw",
+    "ko": "공명의 메아리 · 크로나클라우",
+    "zh": "共鸣回响·冠顶苍隼",
+    "ja": "響き渡る共鳴・クロナファルコン"
+  },
+  "320000610": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32061_UI.T_IconMonsterHead_32061_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000195,
+    "en": "Glommoth",
+    "ko": "글로모스",
+    "zh": "格洛犸图",
+    "ja": "グローモス"
+  },
+  "320000620": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32062_UI.T_IconMonsterHead_32062_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Fractsidus Milliner",
+    "ko": "잔성 · 밀리너",
+    "zh": "残星·刑锯帽匠",
+    "ja": "フラクトシデス・ハットカッター"
+  },
+  "320000630": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32063_UI.T_IconMonsterHead_32063_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Phagosite: Bipolarch",
+    "ko": "그림자를 먹는 자 · 양극성",
+    "zh": "噬影人·喜忧",
+    "ja": "影喰い・喜憂"
+  },
+  "320000640": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32064_UI.T_IconMonsterHead_32064_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Phagosite: Hysterarch",
+    "ko": "그림자를 먹는 자 · 연극성",
+    "zh": "噬影人·狂喜",
+    "ja": "影喰い・狂喜"
+  },
+  "320000650": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32065_UI.T_IconMonsterHead_32065_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 0,
+    "en": "Phagosite: Miserarch",
+    "ko": "그림자를 먹는 자 · 비극성",
+    "zh": "噬影人·悲戚",
+    "ja": "影喰い・悲哀"
+  },
+  "320000660": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32066_UI.T_IconMonsterHead_32066_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000198,
+    "en": "Voidwing Moth",
+    "ko": "보이드 모스",
+    "zh": "迷胧幻蛾",
+    "ja": "ファントムモス"
+  },
+  "320000670": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32067_UI.T_IconMonsterHead_32067_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000215,
+    "en": "Fog Lionarch",
+    "ko": "안개 수존",
+    "zh": "霁息兽尊",
+    "ja": "霽息の獣尊"
+  },
+  "320000680": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32068_UI.T_IconMonsterHead_32068_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000216,
+    "en": "Forbidden Bastion",
+    "ko": "봉정계유",
+    "zh": "封庭械囿",
+    "ja": "封庭の械囿"
+  },
+  "320000690": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32069_UI.T_IconMonsterHead_32069_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6000220,
+    "en": "Skywatch Lancer",
+    "ko": "순소창위(巡霄槍衛)",
+    "zh": "巡霄枪卫",
+    "ja": "霄巡りの槍衛"
+  },
+  "320000700": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32070_UI.T_IconMonsterHead_32070_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000223,
+    "en": "Formrender",
+    "ko": "해형살",
+    "zh": "解形煞",
+    "ja": "形解きの悪鬼"
+  },
+  "320000710": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32071_UI.T_IconMonsterHead_32071_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000224,
+    "en": "Soulfrayer",
+    "ko": "절식백",
+    "zh": "绝息魄",
+    "ja": "息絶えの亡霊"
+  },
+  "330000010": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_225_UI.T_IconMonsterHead_225_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 6000039,
+    "en": "Tempest Mephis",
+    "ko": "천둥의 비늘",
+    "zh": "朔雷之鳞",
+    "ja": "雷刹のウロコ"
+  },
+  "330000020": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_325_UI.T_IconMonsterHead_325_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 390080007,
+    "en": "Inferno Rider",
+    "ko": "지옥불 기사",
+    "zh": "燎照之骑",
+    "ja": "燎原の炎騎"
+  },
+  "330000030": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_995_UI.T_IconMonsterHead_995_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6000052,
+    "en": "Impermanence Heron",
+    "ko": "음험한 백로",
+    "zh": "无常凶鹭",
+    "ja": "無情のサギ"
+  },
+  "330000040": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_994_UI.T_IconMonsterHead_994_UI",
+    "rank": 3,
+    "element": 1,
+    "echo": 6000044,
+    "en": "Lampylumen Myriad",
+    "ko": "반디의 군세",
+    "zh": "辉萤军势",
+    "ja": "輝き蛍の軍勢"
+  },
+  "330000050": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_996_UI.T_IconMonsterHead_996_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 6000043,
+    "en": "Feilian Beringal",
+    "ko": "폭주의 고릴라",
+    "zh": "飞廉之猩",
+    "ja": "飛廉の大猿"
+  },
+  "330000060": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_997_UI.T_IconMonsterHead_997_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6000045,
+    "en": "Mourning Aix",
+    "ko": "애곡하는 아익스",
+    "zh": "哀声鸷",
+    "ja": "哀切の凶鳥"
+  },
+  "330000070": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.T_IconMonsterHead_350_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6000060,
+    "en": "Fallacy of No Return",
+    "ko": "돌아갈 곳이 없는 오류",
+    "zh": "无归的谬误",
+    "ja": "フェイタルエラー"
+  },
+  "330000100": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1004_UI.T_IconMonsterHead_1004_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 0,
+    "en": "Scar: Lightbane Reversal",
+    "ko": "스카 · 얽혀진 암흑",
+    "zh": "伤痕·光暗逆位",
+    "ja": "スカー・光と暗の反転"
+  },
+  "330000110": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.T_IconMonsterHead_33011_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6000082,
+    "en": "Lorelei",
+    "ko": "로렐라이",
+    "zh": "罗蕾莱",
+    "ja": "ローレライ"
+  },
+  "330000111": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.T_IconMonsterHead_33011_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6000082,
+    "en": "Lorelei",
+    "ko": "로렐라이",
+    "zh": "罗蕾莱",
+    "ja": "ローレライ"
+  },
+  "330000120": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33012_UI.T_IconMonsterHead_33012_UI",
+    "rank": 3,
+    "element": 1,
+    "echo": 6000083,
+    "en": "Sentry Construct",
+    "ko": "이성(異性) 무장",
+    "zh": "异构武装",
+    "ja": "ゼノコロッサス"
+  },
+  "330000130": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.T_IconMonsterHead_33013_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6000084,
+    "en": "Dragon of Dirge",
+    "ko": "탄식의 고룡",
+    "zh": "叹息古龙",
+    "ja": "嘆きのドレイク"
+  },
+  "330000131": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.T_IconMonsterHead_33013_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6000084,
+    "en": "Dragon of Dirge",
+    "ko": "탄식의 고룡",
+    "zh": "叹息古龙",
+    "ja": "嘆きのドレイク"
+  },
+  "330000140": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33014_UI.T_IconMonsterHead_YZ_33014_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000086,
+    "en": "Nightmare: Feilian Beringal",
+    "ko": "악몽 · 폭주의 고릴라",
+    "zh": "梦魇·飞廉之猩",
+    "ja": "ナイトメア・飛廉の大猿"
+  },
+  "330000150": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33015_UI.T_IconMonsterHead_YZ_33015_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6000087,
+    "en": "Nightmare: Impermanence Heron",
+    "ko": "악몽 · 음험한 백로",
+    "zh": "梦魇·无常凶鹭",
+    "ja": "ナイトメア・無情のサギ"
+  },
+  "330000160": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33016_UI.T_IconMonsterHead_YZ_33016_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000088,
+    "en": "Nightmare: Thundering Mephis",
+    "ko": "악몽 · 뇌운의 비늘",
+    "zh": "梦魇·云闪之鳞",
+    "ja": "ナイトメア・雲閃のウロコ"
+  },
+  "330000170": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33017_UI.T_IconMonsterHead_YZ_33017_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6000089,
+    "en": "Nightmare: Tempest Mephis",
+    "ko": "악몽 · 천둥의 비늘",
+    "zh": "梦魇·朔雷之鳞",
+    "ja": "ナイトメア・雷刹のウロコ"
+  },
+  "330000180": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33018_UI.T_IconMonsterHead_YZ_33018_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6000090,
+    "en": "Nightmare: Crownless",
+    "ko": "악몽 · 크라운리스",
+    "zh": "梦魇·无冠者",
+    "ja": "ナイトメア・無冠者"
+  },
+  "330000190": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33019_UI.T_IconMonsterHead_YZ_33019_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6000091,
+    "en": "Nightmare: Inferno Rider",
+    "ko": "악몽 · 지옥불 기사",
+    "zh": "梦魇·燎照之骑",
+    "ja": "ナイトメア・燎原の炎騎"
+  },
+  "330000200": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33020_UI.T_IconMonsterHead_YZ_33020_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6000092,
+    "en": "Nightmare: Mourning Aix",
+    "ko": "악몽 · 애곡하는 아익스",
+    "zh": "梦魇·哀声鸷",
+    "ja": "ナイトメア・哀切の凶鳥"
+  },
+  "340000010": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_999_UI.T_IconMonsterHead_999_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6000042,
+    "en": "Crownless",
+    "ko": "크라운리스",
+    "zh": "无冠者",
+    "ja": "無冠者"
+  },
+  "340000020": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_992_UI.T_IconMonsterHead_992_UI",
+    "rank": 4,
+    "element": 1,
+    "echo": 390080005,
+    "en": "Bell-Borne Geochelone",
+    "ko": "타종 거북이",
+    "zh": "鸣钟之龟",
+    "ja": "鳴鐘の亀"
+  },
+  "340000050": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_990_UI.T_IconMonsterHead_990_UI",
+    "rank": 4,
+    "element": 5,
+    "echo": 0,
+    "en": "Scar: Aberrant Nightmare",
+    "ko": "스카 · 악몽의 유령",
+    "zh": "伤痕·异生梦魇",
+    "ja": "スカー・異生のナイトメア"
+  },
+  "340000060": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_993_UI.T_IconMonsterHead_993_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 6000048,
+    "en": "Mech Abomination",
+    "ko": "조립식 로봇",
+    "zh": "聚械机偶",
+    "ja": "機械アボミネーション"
+  },
+  "340000070": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_998_UI.T_IconMonsterHead_998_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6000053,
+    "en": "Dreamless",
+    "ko": "무망자",
+    "zh": "无妄者",
+    "ja": "無妄者"
+  },
+  "340000080": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_226_UI.T_IconMonsterHead_226_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 390080003,
+    "en": "Thundering Mephis",
+    "ko": "뇌운의 비늘",
+    "zh": "云闪之鳞",
+    "ja": "雲閃のウロコ"
+  },
+  "340000090": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.T_IconMonsterHead_327_UI",
+    "rank": 4,
+    "element": 5,
+    "echo": 6000059,
+    "en": "Jué",
+    "ko": "용의 별자리",
+    "zh": "角",
+    "ja": "角"
+  },
+  "340000100": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.T_IconMonsterHead_34010_1_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6000085,
+    "en": "Hecate",
+    "ko": "헤카테",
+    "zh": "赫卡忒",
+    "ja": "ヘカテー"
+  },
+  "340000101": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.T_IconMonsterHead_34010_1_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6000085,
+    "en": "Hecate",
+    "ko": "헤카테",
+    "zh": "赫卡忒",
+    "ja": "ヘカテー"
+  },
+  "340000110": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33021_UI.T_IconMonsterHead_33021_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000113,
+    "en": "Nightmare: Kelpie",
+    "ko": "악몽 · 켈피",
+    "zh": "梦魇·凯尔匹",
+    "ja": "ナイトメア・ケルピー"
+  },
+  "340000111": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33021_UI.T_IconMonsterHead_33021_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 0,
+    "en": "",
+    "ko": "",
+    "zh": "",
+    "ja": ""
+  },
+  "340000112": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33021_UI.T_IconMonsterHead_33021_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 0,
+    "en": "Kelpie",
+    "ko": "켈피",
+    "zh": "凯尔匹",
+    "ja": "ケルピー"
+  },
+  "340000113": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33021_UI.T_IconMonsterHead_33021_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 0,
+    "en": "Phantom of Sunken Reverie",
+    "ko": "악몽의 그림자",
+    "zh": "溺梦魔影",
+    "ja": "溺夢の魔影"
+  },
+  "340000120": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34012_UI.T_IconMonsterHead_34012_UI",
+    "rank": 4,
+    "element": 4,
+    "echo": 0,
+    "en": "Fleurdelys",
+    "ko": "플뢰르 드 리스",
+    "zh": "芙露德莉斯",
+    "ja": "フルールドリス"
+  },
+  "340000121": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34012_1_UI.T_IconMonsterHead_34012_1_UI",
+    "rank": 4,
+    "element": 4,
+    "echo": 6000106,
+    "en": "Reminiscence: Fleurdelys",
+    "ko": "공명의 메아리 · 플뢰르 드 리스",
+    "zh": "共鸣回响·芙露德莉斯",
+    "ja": "響き渡る共鳴・フルールドリス"
+  },
+  "340000122": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34012_UI.T_IconMonsterHead_34012_UI",
+    "rank": 4,
+    "element": 4,
+    "echo": 0,
+    "en": "Fleurdelys",
+    "ko": "플뢰르 드 리스",
+    "zh": "芙露德莉斯",
+    "ja": "フルールドリス"
+  },
+  "340000123": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34012_UI.T_IconMonsterHead_34012_UI",
+    "rank": 4,
+    "element": 4,
+    "echo": 0,
+    "en": "Vessel of the Fallen Dream",
+    "ko": "꿈에 빠진 신의 껍데기",
+    "zh": "堕梦神躯",
+    "ja": "堕夢の神躯"
+  },
+  "340000130": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34013_UI.T_IconMonsterHead_34013_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6000105,
+    "en": "Nightmare: Lampylumen Myriad",
+    "ko": "악몽 · 반디의 군세",
+    "zh": "梦魇·辉萤军势",
+    "ja": "ナイトメア・輝き蛍の軍勢"
+  },
+  "340000140": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.T_IconMonsterHead_33022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6000114,
+    "en": "Lioness of Glory",
+    "ko": "영광의 사자",
+    "zh": "荣耀狮像",
+    "ja": "誉れのライオネス"
+  },
+  "340000141": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_QX_33022_UI.T_IconMonsterHead_QX_33022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6000114,
+    "en": "Lioness of Glory",
+    "ko": "영광의 사자",
+    "zh": "荣耀狮像",
+    "ja": "誉れのライオネス"
+  },
+  "340000142": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.T_IconMonsterHead_33022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 0,
+    "en": "Apex Champion of the Citadel",
+    "ko": "영광의 성 무신",
+    "zh": "荣城武神",
+    "ja": "栄城の武神"
+  },
+  "340000150": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34015_UI.T_IconMonsterHead_34015_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 0,
+    "en": "Fenrico",
+    "ko": "펜리코",
+    "zh": "芬莱克",
+    "ja": "フェンリコ"
+  },
+  "340000151": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34015_2_UI.T_IconMonsterHead_34015_2_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 6000116,
+    "en": "Reminiscence: Fenrico",
+    "ko": "공명의 메아리 · 펜리코",
+    "zh": "共鸣回响·芬莱克",
+    "ja": "響き渡る共鳴・フェンリコ"
+  },
+  "340000160": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34016_UI.T_IconMonsterHead_34016_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6000115,
+    "en": "Nightmare: Hecate",
+    "ko": "악몽 · 헤카테",
+    "zh": "梦魇·赫卡忒",
+    "ja": "ナイトメア・ヘカテー"
+  },
+  "340000170": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.T_IconMonsterHead_34017_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 6000121,
+    "en": "The False Sovereign",
+    "ko": "거짓의 신왕",
+    "zh": "伪作的神王",
+    "ja": "偽りの神王"
+  },
+  "340000171": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_QX_34017_UI.T_IconMonsterHead_QX_34017_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 6000121,
+    "en": "The False Sovereign",
+    "ko": "거짓의 신왕",
+    "zh": "伪作的神王",
+    "ja": "偽りの神王"
+  },
+  "340000172": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.T_IconMonsterHead_34017_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 0,
+    "en": "Eternal Husk of Sovereign",
+    "ko": "영세의 대왕 에코",
+    "zh": "终世王骸",
+    "ja": "終世の王骸"
+  },
+  "340000180": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34018_UI.T_IconMonsterHead_34018_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 6000160,
+    "en": "Lady of the Sea",
+    "ko": "바다의 여인",
+    "zh": "海之女",
+    "ja": "海の娘"
+  },
+  "340000181": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34018_UI.T_IconMonsterHead_34018_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 6000160,
+    "en": "Lady of the Sea",
+    "ko": "바다의 여인",
+    "zh": "海之女",
+    "ja": "海の娘"
+  },
+  "340000190": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34010_UI.T_IconMonsterHead_34010_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 0,
+    "en": "Hecate",
+    "ko": "헤카테",
+    "zh": "赫卡忒",
+    "ja": "ヘカテー"
+  },
+  "340000200": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34020_UI.T_IconMonsterHead_34020_UI",
+    "rank": 4,
+    "element": 4,
+    "echo": 0,
+    "en": "Threnodian: Leviathan",
+    "ko": "명식 · 레비아탄",
+    "zh": "鸣式·利维亚坦",
+    "ja": "鳴式・レビヤタン"
+  },
+  "340000201": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34020_1_UI.T_IconMonsterHead_34020_1_UI",
+    "rank": 4,
+    "element": 4,
+    "echo": 6000167,
+    "en": "Reminiscence: Threnodian - Leviathan",
+    "ko": "공명의 메아리 · 명식 · 레비아탄",
+    "zh": "共鸣回响·鸣式·利维亚坦",
+    "ja": "響き渡る共鳴・鳴式・レビヤタン"
+  },
+  "340000210": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34021_UI.T_IconMonsterHead_34021_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6000189,
+    "en": "Hyvatia",
+    "ko": "하이와티아",
+    "zh": "海维夏",
+    "ja": "ハイヴェイシャ"
+  },
+  "340000211": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34021_1_UI.T_IconMonsterHead_34021_1_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6000189,
+    "en": "Hyvatia",
+    "ko": "하이와티아",
+    "zh": "海维夏",
+    "ja": "ハイヴェイシャ"
+  },
+  "340000212": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34021_UI.T_IconMonsterHead_34021_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 0,
+    "en": "Star Gazer of Silent Void",
+    "ko": "쓸쓸한 별의 눈",
+    "zh": "寂空星视",
+    "ja": "寂空の星眼"
+  },
+  "340000213": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34021_UI.T_IconMonsterHead_34021_UI",
+    "rank": 3,
+    "element": 0,
+    "echo": 0,
+    "en": "Star Gazer of Silent Void",
+    "ko": "쓸쓸한 별의 눈",
+    "zh": "寂空星视",
+    "ja": "寂空の星眼"
+  },
+  "340000220": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.T_IconMonsterHead_34022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6000190,
+    "en": "Reactor Husk",
+    "ko": "리액터 허스크",
+    "zh": "炉芯机骸",
+    "ja": "ドライブの機骸"
+  },
+  "340000221": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.T_IconMonsterHead_34022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 0,
+    "en": "Feral Meltdown",
+    "ko": "불붙은 짐승",
+    "zh": "燃核兽形",
+    "ja": "燃核の獣形"
+  },
+  "340000222": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.T_IconMonsterHead_34022_UI",
+    "rank": 3,
+    "element": 0,
+    "echo": 0,
+    "en": "Feral Meltdown",
+    "ko": "불붙은 짐승",
+    "zh": "燃核兽形",
+    "ja": "燃核の獣形"
+  },
+  "340000230": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34023_UI.T_IconMonsterHead_34023_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6000060,
+    "en": "Fallacy of No Return",
+    "ko": "돌아갈 곳이 없는 오류",
+    "zh": "无归的谬误",
+    "ja": "フェイタルエラー"
+  },
+  "340000240": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34024_UI.T_IconMonsterHead_34024_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 0,
+    "en": "Voidworm",
+    "ko": "보이드웜",
+    "zh": "虚诞虫",
+    "ja": "ヴォイドワーム"
+  },
+  "340000250": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34025_UI.T_IconMonsterHead_34025_UI",
+    "rank": 4,
+    "element": 5,
+    "echo": 6000191,
+    "en": "Sigillum",
+    "ko": "시길룸",
+    "zh": "辛吉勒姆",
+    "ja": "シギルム"
+  },
+  "340000251": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34025_0_UI.T_IconMonsterHead_34025_0_UI",
+    "rank": 4,
+    "element": 5,
+    "echo": 6000191,
+    "en": "Sigillum",
+    "ko": "시길룸",
+    "zh": "辛吉勒姆",
+    "ja": "シギルム"
+  },
+  "340000252": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34025_0_UI.T_IconMonsterHead_34025_0_UI",
+    "rank": 4,
+    "element": 0,
+    "echo": 0,
+    "en": "Stellar Wayfarer",
+    "ko": "별을 쫓는자",
+    "zh": "逐星行者",
+    "ja": "星追いの旅人"
+  },
+  "340000260": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34026_UI.T_IconMonsterHead_34026_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 6000192,
+    "en": "Nameless Explorer",
+    "ko": "이름없는 탐색자",
+    "zh": "无铭探索者",
+    "ja": "名もない探索者"
+  },
+  "340000261": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34026_UI.T_IconMonsterHead_34026_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 0,
+    "en": "Desolate Apparition",
+    "ko": "고독한 유혼",
+    "zh": "孤寂遗魂",
+    "ja": "孤寂の遺魂"
+  },
+  "340000270": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34027_UI.T_IconMonsterHead_34027_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 0,
+    "en": "Aleph-1's Creation",
+    "ko": "알레프-원의 창조물",
+    "zh": "阿列夫一造物",
+    "ja": "アレフ1の造物"
+  },
+  "340000271": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34027_UI.T_IconMonsterHead_34027_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6000199,
+    "en": "Reminiscence: Threnodian - Voidborne Construct",
+    "ko": "공명의 메아리 · 명식 · 허무의 신",
+    "zh": "共鸣回响·鸣式·虚造神型",
+    "ja": "響き渡る共鳴・鳴式・虚構神機"
+  },
+  "340000280": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34028_UI.T_IconMonsterHead_34028_UI",
+    "rank": 4,
+    "element": 2,
+    "echo": 0,
+    "en": "Denia",
+    "ko": "데니아",
+    "zh": "达妮娅",
+    "ja": "ダーニャ"
+  },
+  "340000281": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34028_1_UI.T_IconMonsterHead_34028_1_UI",
+    "rank": 4,
+    "element": 2,
+    "echo": 6000200,
+    "en": "Reminiscence: Denia",
+    "ko": "공명의 메아리 · 데니아",
+    "zh": "共鸣回响·达妮娅",
+    "ja": "響き渡る共鳴・ダーニャ"
+  },
+  "340000290": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34029_UI.T_IconMonsterHead_34029_UI",
+    "rank": 3,
+    "element": 0,
+    "echo": 0,
+    "en": "Nightmare: Adam Smasher",
+    "ko": "악몽 아담 · 스매셔",
+    "zh": "梦魇亚当·重锤",
+    "ja": "ナイトメア・スマッシャー"
+  },
+  "340000291": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34029_1_UI.T_IconMonsterHead_34029_1_UI",
+    "rank": 3,
+    "element": 0,
+    "echo": 6000201,
+    "en": "Reminiscence - Nightmare: Adam Smasher",
+    "ko": "공명의 메아리 · 악몽 아담 · 스매셔",
+    "zh": "共鸣回响·梦魇亚当·重锤",
+    "ja": "響き渡る共鳴・ナイトメア・スマッシャー"
+  },
+  "340000300": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34030_UI.T_IconMonsterHead_34030_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6000217,
+    "en": "Myriad Snare: Rustfire Chassis",
+    "ko": "만와뢰 · 잔해",
+    "zh": "万囮牢·朽躯",
+    "ja": "万囮の檻・朽躯"
+  },
+  "340000310": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34031_UI.T_IconMonsterHead_34031_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6000218,
+    "en": "Thousand-Puppet Pavilion",
+    "ko": "천괴중루",
+    "zh": "千傀重楼",
+    "ja": "千傀の重楼"
+  },
+  "340000320": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34032_UI.T_IconMonsterHead_34032_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 6000221,
+    "en": "Calamity Effigy",
+    "ko": "하늘의 기관 인형 · 겁살",
+    "zh": "天傀劫煞",
+    "ja": "天傀劫殺"
+  },
+  "340000330": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34033_UI.T_IconMonsterHead_34033_UI",
+    "rank": 4,
+    "element": 3,
+    "echo": 0,
+    "en": "Suhsin the Inevitable",
+    "ko": "태초의 여우의 별자리 · 천연",
+    "zh": "天演溯心",
+    "ja": "天演溯心"
+  },
+  "340000331": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34033_1_UI.T_IconMonsterHead_34033_1_UI",
+    "rank": 4,
+    "element": 3,
+    "echo": 0,
+    "en": "Suhsin the Inevitable",
+    "ko": "태초의 여우의 별자리 · 천연",
+    "zh": "天演溯心",
+    "ja": "天演溯心"
+  },
+  "340000332": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34033_2_UI.T_IconMonsterHead_34033_2_UI",
+    "rank": 4,
+    "element": 3,
+    "echo": 6000225,
+    "en": "Reminiscence: Suhsin the Inevitable",
+    "ko": "공명의 메아리 · 태초의 여우의 별자리 · 천연",
+    "zh": "共鸣回响·天演溯心",
+    "ja": "響き渡る共鳴・天演溯心"
+  },
+  "350000010": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1006_UI.T_IconMonsterHead_1006_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6000145,
+    "en": "Phantom: Mourning Aix",
+    "ko": "이상 · 애곡하는 아익스",
+    "zh": "异相·哀声鸷",
+    "ja": "異相・哀切の凶鳥"
+  },
+  "350000020": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1007_UI.T_IconMonsterHead_1007_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 391077024,
+    "en": "Phantom: Rocksteady Guardian",
+    "ko": "이상 · 불굴의 호위",
+    "zh": "异相·磐石守卫",
+    "ja": "異相・磐石の守り手"
+  },
+  "350000030": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1010_UI.T_IconMonsterHead_1010_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 391070105,
+    "en": "Phantom: Hoartoise",
+    "ko": "이상 · 서릿땅거북",
+    "zh": "异相·寒霜陆龟",
+    "ja": "異相・寒霜亀"
+  },
+  "350000040": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1008_UI.T_IconMonsterHead_1008_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 391080003,
+    "en": "Phantom: Thundering Mephis",
+    "ko": "이상 · 뇌운의 비늘",
+    "zh": "异相·云闪之鳞",
+    "ja": "異相・雲閃のウロコ"
+  },
+  "350000050": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1009_UI.T_IconMonsterHead_1009_UI",
+    "rank": 3,
+    "element": 4,
+    "echo": 390180010,
+    "en": "Phantom: Feilian Beringal",
+    "ko": "이상 · 폭주의 고릴라",
+    "zh": "异相·飞廉之猩",
+    "ja": "異相・飛廉の大猿"
+  },
+  "350000060": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1014_UI.T_IconMonsterHead_1014_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6010052,
+    "en": "Phantom: Impermanence Heron",
+    "ko": "이상 · 음험한 백로",
+    "zh": "异相·无常凶鹭",
+    "ja": "異相・無情のサギ"
+  },
+  "350000070": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1015_UI.T_IconMonsterHead_1015_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6010051,
+    "en": "Phantom: Clang Bang",
+    "ko": "이상 · 딩동동",
+    "zh": "异相·叮咚咚",
+    "ja": "異相・チリン"
+  },
+  "350000080": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1016_UI.T_IconMonsterHead_1016_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6010058,
+    "en": "Phantom: Lightcrusher",
+    "ko": "이상 · 흑월의 야수",
+    "zh": "异相·踏光兽",
+    "ja": "異相・光踏獣"
+  },
+  "350000090": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_998_1_UI.T_IconMonsterHead_998_1_UI",
+    "rank": 4,
+    "element": 6,
+    "echo": 6010053,
+    "en": "Phantom: Dreamless",
+    "ko": "이상 · 무망자",
+    "zh": "异相·无妄者",
+    "ja": "異相・無妄者"
+  },
+  "350000100": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_115_1_UI.T_IconMonsterHead_115_1_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 391070076,
+    "en": "Phantom: Gulpuff",
+    "ko": "이상 · 꾹꾹복어",
+    "zh": "异相·咕咕河豚",
+    "ja": "異相・グルッポ"
+  },
+  "350000110": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_329_1_UI.T_IconMonsterHead_329_1_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6010057,
+    "en": "Phantom: Lumiscale Construct",
+    "ko": "이상 · 용비늘의 기축",
+    "zh": "异相·游鳞机枢",
+    "ja": "異相・浮遊鱗機"
+  },
+  "350000120": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_325_1_UI.T_IconMonsterHead_325_1_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 391080007,
+    "en": "Phantom: Inferno Rider",
+    "ko": "이상 · 지옥불 기사",
+    "zh": "异相·燎照之骑",
+    "ja": "異相・燎原の炎騎"
+  },
+  "350000130": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31047_UI.T_IconMonsterHead_SG_31047_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6010071,
+    "en": "Phantom: Diggy Duggy",
+    "ko": "이상 · 근무 인형",
+    "zh": "异相·工头布偶",
+    "ja": "異相・サクサクベア"
+  },
+  "350000140": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32029_UI.T_IconMonsterHead_SG_32029_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6010080,
+    "en": "Phantom: Vitreum Dancer",
+    "ko": "이상 · 블레이드 댄서",
+    "zh": "异相·琉璃刀伶",
+    "ja": "異相・ヴィトルムダンサー"
+  },
+  "350000150": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32022_UI.T_IconMonsterHead_SG_32022_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6010073,
+    "en": "Phantom: Questless Knight",
+    "ko": "이상 · 방랑 기사",
+    "zh": "异相·巡游骑士",
+    "ja": "異相・回歴の騎士"
+  },
+  "350000160": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_33009_UI.T_IconMonsterHead_SG_33009_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6010083,
+    "en": "Phantom: Sentry Construct",
+    "ko": "이상 · 이성(異性) 무장",
+    "zh": "异相·异构武装",
+    "ja": "異相・ゼノコロッサス"
+  },
+  "350000170": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_33011_UI.T_IconMonsterHead_SG_33011_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6010082,
+    "en": "Phantom: Lorelei",
+    "ko": "이상 · 로렐라이",
+    "zh": "异相·罗蕾莱",
+    "ja": "異相・ローレライ"
+  },
+  "350000180": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32033_1_UI.T_IconMonsterHead_32033_1_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6010104,
+    "en": "Phantom: Capitaneus",
+    "ko": "이상 · 카피타네우스",
+    "zh": "异相·荣光节使",
+    "ja": "異相・カピタネウス"
+  },
+  "350000190": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31044_UI.T_IconMonsterHead_SG_31044_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6010068,
+    "en": "Phantom: Nimbus Wraith",
+    "ko": "이상 · 구름 바다 요정",
+    "zh": "异相·云海妖精",
+    "ja": "異相・雲の妖精"
+  },
+  "350000200": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_9991_UI.T_IconMonsterHead_SG_9991_UI",
+    "rank": 3,
+    "element": 6,
+    "echo": 6010042,
+    "en": "Phantom: Crownless",
+    "ko": "이상 · 크라운리스",
+    "zh": "异相·无冠者",
+    "ja": "異相・無冠者"
+  },
+  "350000210": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_33018_UI.T_IconMonsterHead_SG_33018_UI",
+    "rank": 2,
+    "element": 6,
+    "echo": 6010090,
+    "en": "Phantom: Nightmare Crownless",
+    "ko": "이상 · 악몽 · 크라운리스",
+    "zh": "异相·梦魇·无冠者",
+    "ja": "異相・ナイトメア・無冠者"
+  },
+  "350000220": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31048_UI.T_IconMonsterHead_SG_31048_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6010072,
+    "en": "Phantom: Chest Mimic",
+    "ko": "이상 · 미믹",
+    "zh": "异相·欺诈奇藏",
+    "ja": "異相・秘蔵ミミック"
+  },
+  "350000230": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31043_UI.T_IconMonsterHead_SG_31043_UI",
+    "rank": 1,
+    "element": 6,
+    "echo": 6010067,
+    "en": "Phantom: Fae Ignis",
+    "ko": "이상 · 페이 이그니스",
+    "zh": "异相·幽翎火",
+    "ja": "異相・フェイイグニス"
+  },
+  "350000240": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32030_UI.T_IconMonsterHead_SG_32030_UI",
+    "rank": 2,
+    "element": 0,
+    "echo": 6010081,
+    "en": "Phantom: Cuddle Wuddle",
+    "ko": "이상 · 거대 인형",
+    "zh": "异相·巨布偶",
+    "ja": "異相・ビッグベア"
+  },
+  "350000250": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_33019_UI.T_IconMonsterHead_SG_33019_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6010091,
+    "en": "Phantom: Nightmare Inferno Rider",
+    "ko": "이상 · 악몽 · 지옥불 기사",
+    "zh": "异相·梦魇·燎照之骑",
+    "ja": "異相・ナイトメア・燎原の炎騎"
+  },
+  "350000260": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_33020_UI.T_IconMonsterHead_SG_33020_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 0,
+    "en": "Phantom: Nightmare Mourning Aix",
+    "ko": "이상 · 악몽 · 애곡하는 아익스",
+    "zh": "异相·梦魇·哀声鸷",
+    "ja": "異相・ナイトメア・哀切の凶鳥"
+  },
+  "350000270": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_350_UI.T_IconMonsterHead_SG_350_UI",
+    "rank": 3,
+    "element": 5,
+    "echo": 6010060,
+    "en": "Phantom: Fallacy of No Return",
+    "ko": "이상 · 돌아갈 곳이 없는 오류",
+    "zh": "异相·无归的谬误",
+    "ja": "異相・フェイタルエラー"
+  },
+  "350000280": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31062_UI.T_IconMonsterHead_SG_31062_UI",
+    "rank": 2,
+    "element": 0,
+    "echo": 6010112,
+    "en": "Phantom: Kerasaur",
+    "ko": "이상 · 케라사우르스",
+    "zh": "异相·角鳄",
+    "ja": "異相・クラトスクス"
+  },
+  "350000290": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_33022_UI.T_IconMonsterHead_SG_33022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 0,
+    "en": "Phantom: Lioness of Glory",
+    "ko": "이상 · 영광의 사자",
+    "zh": "异相·荣耀狮像",
+    "ja": "異相・誉れのライオネス"
+  },
+  "350000300": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32028_UI.T_IconMonsterHead_SG_32028_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6010079,
+    "en": "Phantom: Chop Chop",
+    "ko": "이상 · 유령 인형",
+    "zh": "异相·浮灵偶",
+    "ja": "異相・フロートアルマ"
+  },
+  "350000310": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34017_UI.T_IconMonsterHead_SG_34017_UI",
+    "rank": 3,
+    "element": 3,
+    "echo": 6010121,
+    "en": "Phantom: The False Sovereign",
+    "ko": "이상 · 거짓의 신왕",
+    "zh": "异相·伪作的神王",
+    "ja": "異相・偽りの神王"
+  },
+  "350000330": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31082_UI.T_IconMonsterHead_SG_31082_UI",
+    "rank": 1,
+    "element": 3,
+    "echo": 6010178,
+    "en": "Phantom: Zip Zap",
+    "ko": "이상 · 삐리릭",
+    "zh": "异相·噼啪啪",
+    "ja": "異相・ビリリ"
+  },
+  "350000340": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32049_UI.T_IconMonsterHead_SG_32049_UI",
+    "rank": 2,
+    "element": 5,
+    "echo": 6010179,
+    "en": "Phantom: Twin Nova - Nebulous Cannon",
+    "ko": "이상 · 트윈 노바 · 네뷸러스 캐논",
+    "zh": "异相·双极·星升辉铳",
+    "ja": "異相・バイポーラ・ノヴァライザー"
+  },
+  "350000350": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32050_UI.T_IconMonsterHead_SG_32050_UI",
+    "rank": 2,
+    "element": 3,
+    "echo": 6010180,
+    "en": "Phantom: Twin Nova - Collapsar Blade",
+    "ko": "이상 · 트윈 노바 · 콜라사르 블레이드",
+    "zh": "异相·双极·渊陨重锋",
+    "ja": "異相・バイポーラ・アビスフォール"
+  },
+  "350000360": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34025_UI.T_IconMonsterHead_SG_34025_UI",
+    "rank": 4,
+    "element": 5,
+    "echo": 6010191,
+    "en": "Phantom: Sigillum",
+    "ko": "이상 · 시길룸",
+    "zh": "异相·辛吉勒姆",
+    "ja": "異相・シギルム"
+  },
+  "350000370": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31083_UI.T_IconMonsterHead_SG_31083_UI",
+    "rank": 1,
+    "element": 1,
+    "echo": 6010196,
+    "en": "Phantom: Iceglint Dancer",
+    "ko": "이상 · 아이스글린트 댄서",
+    "zh": "异相·冰盈舞者",
+    "ja": "異相・アイスグリントダンサー"
+  },
+  "350000380": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34022_UI.T_IconMonsterHead_SG_34022_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6010190,
+    "en": "Phantom: Reactor Husk",
+    "ko": "이상 · 리액터 허스크",
+    "zh": "异相·炉芯机骸",
+    "ja": "異相・ドライブの機骸"
+  },
+  "350000390": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32060_UI.T_IconMonsterHead_SG_32060_UI",
+    "rank": 2,
+    "element": 4,
+    "echo": 6010194,
+    "en": "Phantom: Kronaclaw",
+    "ko": "이상 · 크로나클라우",
+    "zh": "异相·冠顶苍隼",
+    "ja": "異相・クロナファルコン"
+  },
+  "350000400": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32061_UI.T_IconMonsterHead_SG_32061_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6010195,
+    "en": "Phantom: Glommoth",
+    "ko": "이상 · 글로모스",
+    "zh": "异相·格洛犸图",
+    "ja": "異相・グローモス"
+  },
+  "350000410": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32068_UI.T_IconMonsterHead_SG_32068_UI",
+    "rank": 2,
+    "element": 1,
+    "echo": 6010216,
+    "en": "Phantom: Forbidden Bastion",
+    "ko": "이상 · 봉정계유",
+    "zh": "异相·封庭械囿",
+    "ja": "異相・封庭の械囿"
+  },
+  "350000420": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31090_UI.T_IconMonsterHead_SG_31090_UI",
+    "rank": 1,
+    "element": 5,
+    "echo": 6010202,
+    "en": "Phantom: Smiter",
+    "ko": "이상 · 분해된 전사",
+    "zh": "异相·融躯战士",
+    "ja": "異相・融躯の戦士"
+  },
+  "350000430": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34030_UI.T_IconMonsterHead_SG_34030_UI",
+    "rank": 3,
+    "element": 2,
+    "echo": 6010217,
+    "en": "Phantom: Myriad Snare: Rustfire Chassis",
+    "ko": "이상 · 만와뢰 · 잔해",
+    "zh": "异相·万囮牢·朽躯",
+    "ja": "異相・万囮の檻・朽躯"
+  },
+  "350000440": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_31102_UI.T_IconMonsterHead_SG_31102_UI",
+    "rank": 1,
+    "element": 2,
+    "echo": 6010214,
+    "en": "Phantom: Smolder",
+    "ko": "이상 · 불씨의 사냥꾼",
+    "zh": "异相·不熄猎手",
+    "ja": "異相・熄えぬ狩人"
+  },
+  "350000450": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34033_2_UI.T_IconMonsterHead_SG_34033_2_UI",
+    "rank": 4,
+    "element": 3,
+    "echo": 6010225,
+    "en": "Stay tuned",
+    "ko": "Stay tuned",
+    "zh": "敬请期待",
+    "ja": "Stay tuned"
+  },
+  "350000460": {
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_SG_32069_UI.T_IconMonsterHead_SG_32069_UI",
+    "rank": 2,
+    "element": 2,
+    "echo": 6010220,
+    "en": "Phantom: Skywatch Lancer",
+    "ko": "이상 · 순소창위(巡霄槍衛)",
+    "zh": "异相·巡霄枪卫",
+    "ja": "異相・霄巡りの槍衛"
+  }
+}

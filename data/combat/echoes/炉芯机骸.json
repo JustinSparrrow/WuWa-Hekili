@@ -4,9 +4,10 @@
  "name_en": "Reactor Husk",
  "code": "R66-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.T_IconMonsterHead_34022_UI",
  "skill_desc": "使用声骸技能，幻形为炉芯机骸，跃向空中施放重斩对敌人造成{0}的热熔伤害。\n在首位装配该声骸技能时，自身共鸣效率提升{1}。\n技能冷却：{4}秒",
@@ -130,6 +131,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

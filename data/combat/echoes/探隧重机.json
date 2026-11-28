@@ -4,9 +4,10 @@
  "name_en": "Spacetrek Explorer",
  "code": "R62-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32054_UI.T_IconMonsterHead_32054_UI",
  "skill_desc": "使用声骸技能，召唤探隧重机，使附近队伍中登场角色获得召唤者生命上限{0}的护盾，持续{1}秒。\n技能冷却：{2}秒",
@@ -122,6 +123,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

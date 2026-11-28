@@ -7,6 +7,7 @@
  "intensity": "轻波级",
  "intensity_code": 0,
  "cost": 1,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_969_UI.T_IconMonsterGoods_969_UI",
  "skill_desc": "使用声骸技能，幻形为寒霜陆龟，同时缓慢回复生命值。幻形过程中再次使用声骸技能可退出幻形状态。\n技能冷却：{0}秒",
@@ -79,6 +80,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:51"
  }
 }

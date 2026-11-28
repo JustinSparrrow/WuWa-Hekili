@@ -180,6 +180,10 @@ CREATE TABLE IF NOT EXISTS echo (
   intensity         TEXT,          -- 轻波级 / 巨浪级（部分声骸该字段为空）
   intensity_code    INTEGER,
   cost              INTEGER,       -- 从 echo_intensity 回填，推不出就留 NULL
+  -- cost 从哪来的：datamine（解包源直接给）/ desc（魔物文案）/ same_code / rank。
+  -- 配表里 140 个声骸的强度字段是空字符串，这些值是补出来的 —— 必须能追溯，
+  -- 否则算错配装 cost 时无从查起。
+  cost_source       TEXT,
   place             TEXT,          -- 瑝珑 / 黎那汐塔
   icon              TEXT,
   skill_desc        TEXT,          -- 声骸技能原文（{0}{1} 占位）
@@ -223,20 +227,29 @@ CREATE TABLE IF NOT EXISTS echo_set_member (
   PRIMARY KEY (echo_id, set_id)
 );
 
--- 主词条池：按 cost 分档，同一件数下每个位置能出的主属性不同
+-- 主词条池：cost 决定能出什么，同一属性在 1/3/4C 上数值不同（攻击% 18/30/33）
+-- 一行 = 一个 (cost, 属性) 组合，不用 JSON：要能按 cost 筛、按属性名 JOIN
 CREATE TABLE IF NOT EXISTS echo_main_stat (
-  id          INTEGER PRIMARY KEY,
-  cost        INTEGER NOT NULL,
-  name        TEXT NOT NULL,
-  values_json TEXT,
-  UNIQUE(cost, name)
+  id         INTEGER PRIMARY KEY,
+  cost       INTEGER NOT NULL CHECK (cost IN (1, 3, 4)),
+  stat       TEXT NOT NULL,          -- 暴击率 / 冷凝伤害加成 / 攻击% ...
+  value      REAL NOT NULL,
+  value_type TEXT NOT NULL CHECK (value_type IN ('pct', 'flat')),
+  -- 每个 cost 都有一条"底值"：4C 必带攻击+150、3C 攻击+100、1C 生命+2280。
+  -- 它是白值不是随机主词条，算伤害时要单独加，所以标出来。
+  is_fixed   INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(cost, stat)
 );
 
--- 副词条池：所有声骸共享一张表，档位数值固定
+-- 副词条池：13 种，跟 cost 无关（调谐出来的，与声骸出身无关）。
+-- 一行 = (属性, 档位)，档位数不统一：多数 8 档，固定攻/防只有 4 档。
 CREATE TABLE IF NOT EXISTS echo_substat (
   id         INTEGER PRIMARY KEY,
-  name       TEXT NOT NULL UNIQUE,
-  tiers_json TEXT
+  stat       TEXT NOT NULL,
+  tier       INTEGER NOT NULL,       -- 1 = 最低档
+  value      REAL NOT NULL,
+  value_type TEXT NOT NULL CHECK (value_type IN ('pct', 'flat')),
+  UNIQUE(stat, tier)
 );
 
 -- ============================================================ 用户域（玩家自己的声骸）

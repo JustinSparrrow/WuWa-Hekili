@@ -4,9 +4,10 @@
  "name_en": "Pilgrim's Shell",
  "code": "W72-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32034_UI.T_IconMonsterHead_32034_UI",
  "skill_desc": "使用声骸技能，幻形为传道者的遗形，对周围敌人造成{0}的气动伤害。\n技能冷却：{1}秒",
@@ -107,6 +108,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

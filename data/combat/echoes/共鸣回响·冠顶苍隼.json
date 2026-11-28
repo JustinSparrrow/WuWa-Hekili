@@ -4,9 +4,10 @@
  "name_en": "Reminiscence: Kronaclaw",
  "code": "X55-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32060_UI.T_IconMonsterHead_32060_UI",
  "skill_desc": "使用声骸技能，幻形为冠顶苍隼，飞向高空对敌人造成至多八段{0}和两段{1}的气动伤害，随后跃下造成一段{2}的气动伤害。\n技能冷却：{3}秒",
@@ -156,6 +157,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

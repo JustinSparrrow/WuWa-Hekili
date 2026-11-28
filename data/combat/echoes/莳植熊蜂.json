@@ -4,9 +4,10 @@
  "name_en": "Flora Drone",
  "code": "R10-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31077_UI.T_IconMonsterHead_31077_UI",
  "skill_desc": "使用声骸技能，召唤莳植熊蜂，对敌人造成{0}的气动伤害，并为命中范围内的角色回复{1}生命上限和额外{2}点的生命值。\n技能冷却：{3}秒",
@@ -187,6 +188,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

@@ -4,9 +4,10 @@
  "name_en": "Dreamless",
  "code": "H81-",
  "category": "",
- "intensity": null,
+ "intensity": "海啸级",
  "intensity_code": 3,
- "cost": null,
+ "cost": 4,
+ "cost_source": "desc",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_998_UI.T_IconMonsterHead_998_UI",
  "skill_desc": "使用声骸技能，幻形为无妄者，连续攻击前方目标6次，前5次每次造成{0}的湮灭伤害，最后一段造成{1}的湮灭伤害。\n漂泊者·湮灭在施放共鸣解放·临渊死寂后{2}秒内，施放该声骸技能造成的伤害提升{3}。\n技能冷却：{4}秒",
@@ -155,6 +156,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

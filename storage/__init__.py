@@ -17,16 +17,19 @@
 """
 
 from .connection import (connect, data_dir, db_path, ensure_schema,
-                         recreate_views, repo_root)
-from .dao import (Action, CharacterMeta, Echo, EchoSet, Weapon,
-                  concert_profile, find_actions, get_character, inventory,
-                  list_characters, list_echo_sets, list_echoes, list_weapons,
-                  render_template, weapon_effect)
+                         recreate_views, repo_root, seed_static)
+from .dao import (Action, CharacterMeta, Echo, EchoSet, MainStat, Weapon,
+                  concert_profile, echo_cost_profile, find_actions, get_character,
+                  inventory, list_characters, list_echo_sets, list_echoes,
+                  list_main_stats, list_weapons, render_template, sub_stat_tiers,
+                  weapon_effect)
 
 __all__ = [
-    "connect", "data_dir", "db_path", "ensure_schema", "recreate_views", "repo_root",
-    "Action", "CharacterMeta", "Echo", "EchoSet", "Weapon",
-    "concert_profile", "find_actions", "get_character", "inventory",
-    "list_characters", "list_echo_sets", "list_echoes", "list_weapons",
-    "render_template", "weapon_effect",
+    "connect", "data_dir", "db_path", "ensure_schema", "recreate_views",
+    "repo_root", "seed_static",
+    "Action", "CharacterMeta", "Echo", "EchoSet", "MainStat", "Weapon",
+    "concert_profile", "echo_cost_profile", "find_actions", "get_character",
+    "inventory", "list_characters", "list_echo_sets", "list_echoes",
+    "list_main_stats", "list_weapons", "render_template", "sub_stat_tiers",
+    "weapon_effect",
 ]

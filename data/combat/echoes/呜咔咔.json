@@ -7,6 +7,7 @@
  "intensity": "轻波级",
  "intensity_code": 0,
  "cost": 1,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_091_UI.T_IconMonsterGoods_091_UI",
  "skill_desc": "使用声骸技能，召唤呜咔咔向敌人冲撞撕咬，冲撞时命中的敌人将受到{0}湮灭伤害，被撕咬命中的敌人将受到{1}湮灭伤害，并持续削减共振度，在{2}秒内共削减{3}。\n技能冷却：{4}秒",
@@ -169,6 +170,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:51"
  }
 }

@@ -4,9 +4,10 @@
  "name_en": "Impermanence Heron",
  "code": "H72-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "desc",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_995_UI.T_IconMonsterHead_995_UI",
  "skill_desc": "使用声骸技能，幻形为无常凶鹭，起飞后下砸，造成{0}的湮灭伤害；\n长按声骸技能，持续幻形，起飞后向下倾泻湮灭火炎，每段攻击造成{1}的湮灭伤害。\n幻形后首次命中敌人，回复自身10点共鸣能量；在此后15秒内，若自身施放延奏技能，则可使下一个变奏登场的角色伤害提升12%，持续15秒。\n技能冷却：{2}秒",
@@ -106,6 +107,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

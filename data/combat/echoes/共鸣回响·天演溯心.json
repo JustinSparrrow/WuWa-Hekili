@@ -4,9 +4,10 @@
  "name_en": "Reminiscence: Suhsin the Inevitable",
  "code": "Z07-",
  "category": "",
- "intensity": null,
+ "intensity": "海啸级",
  "intensity_code": 3,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34033_2_UI.T_IconMonsterHead_34033_2_UI",
  "skill_desc": "使用声骸技能，对敌人造成四段{0}和一段{1}的导电伤害。\n若装配角色为心，则声骸技能将变为对更大范围内的敌人造成至多五段{2}和一段{3}的导电伤害。\n在首位装配该声骸技能时，自身导电伤害加成提升{4}；自身为目标附加【电磁效应】后，或自身获得同奏、响应同奏时，自身导电伤害加成额外提升{5}，持续{6}秒。\n技能冷却：{7}秒",
@@ -201,6 +202,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

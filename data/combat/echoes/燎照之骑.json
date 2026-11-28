@@ -7,6 +7,7 @@
  "intensity": "怒涛级",
  "intensity_code": 2,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_321_UI.T_IconMonsterGoods_321_UI",
  "skill_desc": "短按声骸技能，幻形为燎照之骑发动斩击，可连续使用最多3次。分别造成{0}、{1}、{2}的热熔伤害。\n最后一段命中敌人后，自身热熔伤害加成提升{3}，普攻伤害加成提升{4}，持续{5}秒。\n长按声骸技能，持续幻形为燎照之骑并进入骑行状态，结束时对前方的目标造成一次{2}的热熔伤害。\n技能冷却：{6}秒",
@@ -167,6 +168,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:43"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

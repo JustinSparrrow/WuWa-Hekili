@@ -1,0 +1,702 @@
+{
+ "6000048": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "desc"
+ },
+ "6000049": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "desc"
+ },
+ "6000050": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "desc"
+ },
+ "6000051": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000052": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "desc"
+ },
+ "6000053": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "desc"
+ },
+ "6000054": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "desc"
+ },
+ "6000055": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "desc"
+ },
+ "6000056": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "desc"
+ },
+ "6000057": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000058": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "desc"
+ },
+ "6000059": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000060": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000061": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000062": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000063": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000064": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000065": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000066": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000067": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000068": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000069": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000070": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000071": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000072": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000073": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000074": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000075": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000076": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000077": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000078": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000079": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000080": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000081": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000082": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000083": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000084": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000085": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000086": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000087": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000088": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000089": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000090": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000091": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000092": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000093": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000094": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000095": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000096": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000097": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000098": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000099": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000100": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000101": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000102": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000103": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000104": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000105": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "same_code"
+ },
+ "6000106": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000107": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000108": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000109": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000110": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000111": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000112": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000113": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000114": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000115": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000116": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000117": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000118": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000119": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "same_code"
+ },
+ "6000120": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000121": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000160": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000161": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "same_code"
+ },
+ "6000162": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "same_code"
+ },
+ "6000163": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000164": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000165": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000166": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000167": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000168": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "same_code"
+ },
+ "6000169": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000170": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000171": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "same_code"
+ },
+ "6000172": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000173": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "same_code"
+ },
+ "6000174": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000175": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000176": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000177": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000178": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000179": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000180": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000181": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000182": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000183": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000184": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000185": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000186": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000187": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000188": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000189": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000190": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000191": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000192": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000193": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000194": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000195": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000196": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000197": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000198": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000199": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000200": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000201": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000202": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000203": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000204": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000205": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000206": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000207": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000208": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000209": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000210": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000211": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000212": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000213": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000214": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000215": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000216": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000217": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000218": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000219": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000220": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000221": {
+  "intensity": "怒涛级",
+  "cost": 4,
+  "source": "rank"
+ },
+ "6000222": {
+  "intensity": "轻波级",
+  "cost": 1,
+  "source": "rank"
+ },
+ "6000223": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000224": {
+  "intensity": "巨浪级",
+  "cost": 3,
+  "source": "rank"
+ },
+ "6000225": {
+  "intensity": "海啸级",
+  "cost": 4,
+  "source": "rank"
+ }
+}

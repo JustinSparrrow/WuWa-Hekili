@@ -7,6 +7,7 @@
  "intensity": "巨浪级",
  "intensity_code": 1,
  "cost": 3,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_241_UI.T_IconMonsterGoods_241_UI",
  "skill_desc": "使用声骸技能，幻形为磐石守卫。可在一段时间内进行防御，受到攻击后会对敌人直接造成一次基于自身生命上限{0}的衍射伤害，并进行一次追击造成生命上限{0}的衍射伤害。\n幻形期间可以再次使用声骸技能退出幻形。\n若受到的为特殊技攻击，则会击破敌人的特殊技，获得自身生命上限30%的护盾，并进行两段追击，每段造成基于自身生命上限{1}的衍射伤害，同时发射三道地裂波，每道造成生命上限{2}衍射伤害。\n 技能冷却：{3}秒",
@@ -169,6 +170,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:43"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

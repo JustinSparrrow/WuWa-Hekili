@@ -4,9 +4,10 @@
  "name_en": "Jade Nether Serpent",
  "code": "R24-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31103_UI.T_IconMonsterHead_31103_UI",
  "skill_desc": "使用声骸技能，召唤玉冥蛇，连续发射火球对敌人造成五段{0}的热熔伤害，随后对敌人造成{1}的热熔伤害。\n技能冷却：{2}秒",
@@ -107,6 +108,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

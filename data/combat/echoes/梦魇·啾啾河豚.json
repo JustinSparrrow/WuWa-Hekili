@@ -4,9 +4,10 @@
  "name_en": "Nightmare: Chirpuff",
  "code": "H02-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "same_code",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31068_UI.T_IconMonsterHead_31068_UI",
  "skill_desc": "使用声骸技能，召唤啾啾河豚，鼓气并向前喷气{0}次，每次造成{1}气动伤害并提供击退效果。\n技能冷却：{2}秒",
@@ -85,6 +86,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

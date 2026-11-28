@@ -4,9 +4,10 @@
  "name_en": "Nightmare: Mourning Aix",
  "code": "H73-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "same_code",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33020_UI.T_IconMonsterHead_YZ_33020_UI",
  "skill_desc": "使用声骸技能，召唤梦魇·哀声鸷，对周围敌人造成{0}的衍射伤害。若敌人处于受「光噪效应」影响状态时，哀声鸷造成的伤害提升{1}。\n在首位装配该声骸技能时，自身衍射伤害加成提升{2}。\n技能冷却：{3}秒",
@@ -99,6 +100,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

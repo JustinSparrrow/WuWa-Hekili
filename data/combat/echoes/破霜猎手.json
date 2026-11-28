@@ -7,6 +7,7 @@
  "intensity": "轻波级",
  "intensity_code": 0,
  "cost": 1,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_101_UI.T_IconMonsterGoods_101_UI",
  "skill_desc": "使用声骸技能，召唤破霜猎手投掷冰矛，直接命中时造成{0}冷凝伤害，聚能过程造成10次{1}冷凝伤害，爆炸造成{2}冷凝伤害。\n技能冷却：{3}秒",
@@ -152,6 +153,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:51"
  }
 }

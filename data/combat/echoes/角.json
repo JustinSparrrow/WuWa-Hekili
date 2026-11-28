@@ -4,9 +4,10 @@
  "name_en": "Jué",
  "code": "Z01-",
  "category": "",
- "intensity": null,
+ "intensity": "海啸级",
  "intensity_code": 3,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.T_IconMonsterHead_327_UI",
  "skill_desc": "使用声骸技能，召唤「角」腾跃而起，对目标造成{0}的衍射伤害并降下光雷，光雷对周围目标造成最多五段，每段{1}的衍射伤害。随后「角」向下盘旋攻击周围敌人，连续两次造成{2}的衍射伤害。\n施放声骸技能时，获得「光阴之祝」，持续{3}秒。\n「光阴之祝」持续期间：\n·自身的共鸣技能伤害加成提升{4}；\n·自身的共鸣技能命中目标后，目标每秒受到1次{5}衍射伤害，此次伤害为角色的共鸣技能伤害，持续{6}秒。\n技能冷却：{7}秒",
@@ -191,6 +192,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

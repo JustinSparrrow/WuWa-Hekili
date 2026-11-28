@@ -4,9 +4,10 @@
  "name_en": "Sagittario",
  "code": "W33-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31053_UI.T_IconMonsterHead_31053_UI",
  "skill_desc": "使用声骸技能，幻形为赦罪节使，位移一段距离后进行一次远程攻击，造成{0}的衍射伤害。\n位移期间受到攻击，可以规避伤害并触发强化反击，造成一次{1}和五次每次{2}的衍射伤害。\n技能冷却：{3}秒",
@@ -181,6 +182,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

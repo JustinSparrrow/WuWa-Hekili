@@ -27,6 +27,10 @@ HERE = Path(__file__).resolve().parent
 SCHEMA_SQL = HERE / "schema.sql"
 VIEWS_SQL = HERE / "views.sql"
 
+# 静态数据：配表里没有、只能按游戏内数值手工维护的那部分（声骸词条池）。
+# 单独一个文件而不用 Python 字符串，是为了能直接贴给游戏内面板核对。
+SEED_ECHO_STATS_SQL = HERE / "seed_echo_stats.sql"
+
 
 def repo_root() -> Path:
     """
@@ -85,3 +89,14 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
 def recreate_views(conn: sqlite3.Connection) -> None:
     """重建视图（DROP + CREATE）。表结构没变但口径变了时调这个。"""
     conn.executescript(VIEWS_SQL.read_text(encoding="utf-8"))
+
+
+def seed_static(conn: sqlite3.Connection) -> None:
+    """
+    写入静态数据（声骸词条池）。
+
+    幂等：全部用 INSERT OR REPLACE + UNIQUE 约束，重跑不会重复也不会报错，
+    改了数值重跑一次就生效。所以可以挂在每次建库流程里，不用单独跑。
+    """
+    conn.executescript(SEED_ECHO_STATS_SQL.read_text(encoding="utf-8"))
+    conn.commit()

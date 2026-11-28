@@ -4,9 +4,10 @@
  "name_en": "Twin Nova: Nebulous Cannon",
  "code": "R57-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32049_UI.T_IconMonsterHead_32049_UI",
  "skill_desc": "使用声骸技能，幻形为双极·星升辉铳，发动两段斩击，每段攻击造成{0}的衍射伤害。\n在首位装配该声骸技能时，自身衍射伤害加成提升{6}，普攻伤害加成提升{7}。\n技能冷却：{11}秒\n自身同时装配双极·渊陨重锋时：\n·使用声骸技能后，声骸技能在双极·星升辉铳、双极·渊陨重锋中交替更变，但视为同名声骸技能，且装配首位声骸获得的伤害加成不变。\n·双极·渊陨重锋的伤害类型将变为衍射伤害。\n·施放普攻时获得{1}层【双极律动】，施放共鸣技能时获得{2}层【双极律动】，可叠加{3}层，持续{4}秒，每层可以使该声骸技能造成的伤害提升{5}，该声骸技能效果结束后清除全部层数。\n·可使用次数上限变为{10}次，初始拥有{8}次可使用次数，每{9}秒可使用次数增加1次。",
@@ -179,6 +180,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

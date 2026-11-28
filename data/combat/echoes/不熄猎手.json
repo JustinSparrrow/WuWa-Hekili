@@ -4,9 +4,10 @@
  "name_en": "Smolder",
  "code": "W41-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31102_UI.T_IconMonsterHead_31102_UI",
  "skill_desc": "使用声骸技能，召唤不熄猎手，投掷火球对目标敌人造成{0}的热熔伤害，若火球命中地面则会爆炸对范围内敌人造成{0}的热熔伤害。\n技能冷却：{1}秒",
@@ -87,6 +88,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:48"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

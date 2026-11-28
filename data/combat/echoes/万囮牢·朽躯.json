@@ -4,9 +4,10 @@
  "name_en": "Myriad Snare: Rustfire Chassis",
  "code": "R71-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34030_UI.T_IconMonsterHead_34030_UI",
  "skill_desc": "使用声骸技能，召唤万囮牢·朽躯，首次对敌人造成{0}生命上限的热熔伤害，期间多次碾压路径上的敌人，至多{5}次，每次造成{1}生命上限的热熔伤害。\n在首位装配该声骸技能时，自身热熔伤害加成提升{2}，重击伤害加成提升{3}。\n技能冷却：{4}秒",
@@ -154,6 +155,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

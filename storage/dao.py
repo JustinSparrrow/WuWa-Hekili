@@ -82,6 +82,21 @@ class EchoSet:
 
 
 @dataclass(frozen=True)
+class MainStat:
+    """声骸主词条。is_fixed=True 的是该 cost 的白值底子，不参与随机。"""
+    cost: int
+    stat: str
+    value: float
+    value_type: str          # 'pct' | 'flat'
+    is_fixed: bool
+
+    @property
+    def display(self) -> str:
+        return f"{self.stat} {'+' if self.value_type == 'flat' else ''}{self.value:g}" \
+               f"{'%' if self.value_type == 'pct' else ''}"
+
+
+@dataclass(frozen=True)
 class Echo:
     name_cn: str
     code: str | None
@@ -91,6 +106,8 @@ class Echo:
     sets: list[str]
     skill_desc: str | None
     rarity: list = field(default_factory=list)
+    # cost 的来源：datamine / desc / same_code / rank。前三个可信，rank 是猜的
+    cost_source: str | None = None
     # 已转置：skill_params[占位符][档位]，可直接喂 render_template
     skill_params: list = field(default_factory=list)
     skill_param_rows: int = 0
@@ -289,14 +306,16 @@ def list_echoes(set_name: str | None = None, cost: int | None = None,
     """
     列声骸。`set_name` 按套装中文名模糊匹配（一个声骸可能属于多个套装）。
 
-    `cost` 来自 echo_intensity 的映射；配表缺 intensity 的声骸 cost 是 NULL，
-    用 `cost=` 过滤会把它们排除掉 —— 这是有意的，写轴只关心确定 cost 的。
+    `cost` 来自 echo_intensity 的映射；配表里 140 个声骸缺 intensity，
+    那部分由 `echo_fetcher --fix-meta` 从魔物 rank 补出来，来源记在
+    `cost_source` 里 —— 标成 `rank` 的是推定值，抽样核对过但有误差可能。
     """
     close = conn is None
     conn = conn or connect(readonly=True)
     sql = ["""
         SELECT e.name_cn, e.code, e.category, e.intensity, e.cost,
                e.skill_desc, e.rarity_json, e.skill_params_json,
+               e.cost_source,
                (SELECT GROUP_CONCAT(s.name_cn, ' / ')
                   FROM echo_set_member m JOIN echo_set s ON s.id = m.set_id
                  WHERE m.echo_id = e.id) AS sets
@@ -319,13 +338,74 @@ def list_echoes(set_name: str | None = None, cost: int | None = None,
             params = json.loads(r[7]) if r[7] else []
             out.append(Echo(
                 name_cn=r[0], code=r[1], category=r[2], intensity=r[3],
-                cost=r[4], sets=(r[8] or "").split(" / ") if r[8] else [],
+                cost=r[4], sets=(r[9] or "").split(" / ") if r[9] else [],
                 skill_desc=r[5],
                 rarity=json.loads(r[6]) if r[6] else [],
                 skill_params=params,
+                cost_source=r[8],
                 # 转置后行数 = 占位符数，档位数要看原始行；这里用第一列的宽度推断
                 skill_param_rows=max((len(v) for v in params), default=0),
             ))
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+# ---------------------------------------------------------------- 声骸词条
+
+def list_main_stats(cost: int | None = None,
+                    conn: sqlite3.Connection | None = None) -> list[MainStat]:
+    """
+    主词条池。cost 不给就返回全部（按 cost 降序、底值优先）。
+
+    底值（is_fixed）和随机词条一起返回，因为算伤害时底值是必定要加的：
+    带一个 4C 声骸 = 白值攻击 +150 + 随机主词条，两者都不能漏。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    sql = ("SELECT cost, stat, value, value_type, is_fixed FROM echo_main_stat")
+    args: list = []
+    if cost is not None:
+        sql += " WHERE cost = ?"
+        args.append(cost)
+    sql += " ORDER BY cost DESC, is_fixed DESC, value DESC"
+    try:
+        return [MainStat(*r) for r in conn.execute(sql, args)]
+    finally:
+        if close:
+            conn.close()
+
+
+def sub_stat_tiers(conn: sqlite3.Connection | None = None) -> dict[str, list[float]]:
+    """
+    副词条池，返回 {属性名: [档1, 档2, ...]}，档位从低到高。
+
+    注意档位数量不统一：多数 8 档，固定攻击/固定防御只有 4 档。
+    所以不要按 len() 取"最高档"，用 [-1]。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    out: dict[str, list[float]] = {}
+    try:
+        for stat, tier, value in conn.execute(
+                "SELECT stat, tier, value FROM echo_substat ORDER BY stat, tier"):
+            out.setdefault(stat, []).append(value)
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+def echo_cost_profile(conn: sqlite3.Connection | None = None) -> dict[str, int]:
+    """声骸 cost 覆盖率，用来盯"补全"进度：'4C' / '3C' / '1C' / '未标注' -> 个数。"""
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        out = {}
+        for cost, n in conn.execute(
+                "SELECT cost, COUNT(*) FROM echo GROUP BY cost ORDER BY cost DESC"):
+            out[f"{cost}C" if cost else "未标注"] = n
         return out
     finally:
         if close:

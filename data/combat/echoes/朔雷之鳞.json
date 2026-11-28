@@ -7,6 +7,7 @@
  "intensity": "怒涛级",
  "intensity_code": 2,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_221_UI.T_IconMonsterGoods_221_UI",
  "skill_desc": "使用声骸技能，幻形为朔雷之鳞，可连续使用最多2次，甩尾召唤出来的雷击每段造成{0}的导电伤害，爪击造成{1}的导电伤害。\n爪击命中后，自身导电伤害加成提升{2}，重击伤害加成提升{3}，持续{4}秒。\n技能冷却：{5}秒",
@@ -127,6 +128,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

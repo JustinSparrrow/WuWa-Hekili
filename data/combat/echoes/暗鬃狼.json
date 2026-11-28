@@ -7,6 +7,7 @@
  "intensity": "巨浪级",
  "intensity_code": 1,
  "cost": 3,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_984_UI.T_IconMonsterGoods_984_UI",
  "skill_desc": "使用声骸技能，幻形为暗鬃狼进行尾部打击，可连续使用最多2次。每次攻击造成{0}湮灭伤害，命中敌人时会额外生成一次湮灭打击，造成{1}湮灭伤害。\n技能冷却：{2}秒",
@@ -163,6 +164,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:43"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

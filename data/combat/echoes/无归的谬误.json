@@ -4,9 +4,10 @@
  "name_en": "Fallacy of No Return",
  "code": "X78-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.T_IconMonsterHead_350_UI",
  "skill_desc": "使用声骸技能，召唤无归的谬误一部分的权能，对周围的敌人造成1次基于自身生命上限{0}的衍射伤害，使自身共鸣效率提升10%，全队角色攻击提升10%，持续20秒。\n长按声骸技能，可在震击结束后，消耗耐力持续进行攻击，每次造成基于生命上限{1}的衍射伤害；结束长按时，触发最后一击，造成基于生命上限{2}的衍射伤害。\n技能冷却：{3}秒",
@@ -130,6 +131,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

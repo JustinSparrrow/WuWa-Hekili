@@ -4,9 +4,10 @@
  "name_en": "Smiter",
  "code": "W40-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31090_UI.T_IconMonsterHead_31090_UI",
  "skill_desc": "使用声骸技能，召唤融躯战士，快速连续拳击敌人造成七段{0}的衍射伤害，随后使出一记上勾拳造成{1}的衍射伤害。\n技能冷却：{2}秒",
@@ -111,6 +112,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

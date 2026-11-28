@@ -4,9 +4,10 @@
  "name_en": "Rage Against the Statue",
  "code": "S56-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32031_UI.T_IconMonsterHead_32031_UI",
  "skill_desc": "使用声骸技能，幻形为重塑雕像的拳砾攻击目标，造成{0}的衍射伤害。长按声骸技能，持续幻形，前冲并攻击目标造成{1}的衍射伤害。\n技能冷却：{2}秒",
@@ -152,6 +153,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

@@ -4,9 +4,10 @@
  "name_en": "La Guardia",
  "code": "W32-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31052_UI.T_IconMonsterHead_31052_UI",
  "skill_desc": "使用声骸技能，幻形为卫冕节使，对周围目标造成一次{0}的物理伤害\n长按声骸技能，持续幻形，一定时间后挥剑并向前施放一道远程斩击，挥剑造成{1}的物理伤害，斩击可持续造成最多{2}次每次{3}的物理伤害。\n技能冷却：{4}秒",
@@ -186,6 +187,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

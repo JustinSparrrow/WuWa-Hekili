@@ -4,9 +4,10 @@
  "name_en": "Kronablight",
  "code": "R67-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32059_UI.T_IconMonsterHead_32059_UI",
  "skill_desc": "使用声骸技能，幻形为冠顶械隼，飞向高空并跃下对敌人造成{0}的导电伤害。\n技能冷却：{1}秒",
@@ -108,6 +109,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

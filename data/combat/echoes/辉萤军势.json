@@ -7,6 +7,7 @@
  "intensity": "怒涛级",
  "intensity_code": 2,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_994_UI.T_IconMonsterGoods_994_UI",
  "skill_desc": "使用声骸技能，幻形为辉萤军势进行攻击，可连续使用最多3次。\n向前方下砸并引发大范围的冰冻冲击，前两段下砸分别造成{0}和{1}冷凝伤害，最后一段造成{2}冷凝伤害，被冲击命中的敌人会被冰冻。\n 每次冲击使自身冷凝伤害加成提升{3}，共鸣技能伤害加成提升{4}，最多3层，持续{5}秒。\n 技能冷却：{6}秒",
@@ -151,6 +152,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

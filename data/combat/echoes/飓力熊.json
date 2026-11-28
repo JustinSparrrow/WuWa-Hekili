@@ -4,9 +4,10 @@
  "name_en": "Hurriclaw",
  "code": "H47-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32032_UI.T_IconMonsterHead_32032_UI",
  "skill_desc": "使用声骸技能，可幻形为飓力熊向前冲锋，命中时造成{0}的气动伤害，结束时挥击造成{1}的气动伤害。长按可持续冲锋，冲锋过程中再次使用声骸技能可施放挥击。\n技能冷却：{2}秒",
@@ -150,6 +151,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

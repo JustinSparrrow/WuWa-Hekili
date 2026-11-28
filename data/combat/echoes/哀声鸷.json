@@ -7,6 +7,7 @@
  "intensity": "怒涛级",
  "intensity_code": 2,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_997_UI.T_IconMonsterGoods_997_UI",
  "skill_desc": "使用声骸技能，幻形为哀声鸷发动二连爪击，分别造成{0}、{1}衍射伤害。\n幻形后，自身衍射伤害加成提升{2}，共鸣解放伤害加成提升{3}，持续{4}秒。\n技能冷却：{5}秒",
@@ -126,6 +127,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

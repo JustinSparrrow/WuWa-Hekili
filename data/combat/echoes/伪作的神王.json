@@ -4,9 +4,10 @@
  "name_en": "The False Sovereign",
  "code": "W87-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.T_IconMonsterHead_34017_UI",
  "skill_desc": "使用声骸技能，幻形为伪作的神王，发动旋转突进对敌人造成四段{0}的导电伤害。\n在首位装配该声骸技能时，自身导电伤害加成提升{1}，重击伤害加成提升{2}；使用变奏技能登场时可召唤伪作的神王，对敌人造成{3}的导电伤害。\n初始拥有{4}次可使用次数，每{5}秒可使用次数增加1次，可使用次数上限{6}次。\n技能冷却：{7}秒",
@@ -137,6 +138,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

@@ -4,9 +4,10 @@
  "name_en": "Lorelei",
  "code": "W83-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.T_IconMonsterHead_33011_UI",
  "skill_desc": "使用声骸技能，幻形为罗蕾莱，对周围敌人造成{0}的湮灭属性伤害。\n在首位装配该声骸技能时，自身湮灭伤害加成提升{1}，普攻伤害加成提升{2}。\n技能冷却：{3}秒",
@@ -97,6 +98,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

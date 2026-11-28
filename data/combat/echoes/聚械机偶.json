@@ -4,9 +4,10 @@
  "name_en": "Mech Abomination",
  "code": "R56-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "desc",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_993_UI.T_IconMonsterHead_993_UI",
  "skill_desc": "使用声骸技能，对周围的敌人造成一次{0}的导电伤害，并召唤聚械废料攻击敌人。废料命中目标时会造成{1}的导电伤害，并在一段时间后爆炸，造成{2}的导电伤害。\n 施放声骸技能后，自身攻击提升{3}，持续{4}秒。废料造成的伤害为角色的延奏技能伤害。 \n 技能冷却：{5}秒",
@@ -146,6 +147,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

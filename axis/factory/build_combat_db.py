@@ -49,7 +49,8 @@ sys.path.insert(0, HERE)
 
 from hekili.utils.logger import log                        # noqa: E402
 from storage import data_dir as db_data_dir                   # noqa: E402
-from storage import db_path as db_file, connect as db_connect, ensure_schema, recreate_views  # noqa: E402
+from storage import (db_path as db_file, connect as db_connect,           # noqa: E402
+                     ensure_schema, recreate_views, seed_static)
 import combat_fetcher as cf                            # noqa: E402  复用解析逻辑
 import echo_fetcher as ef                              # noqa: E402  强度->cost 映射共用
 
@@ -223,13 +224,13 @@ def _insert_echo(cur: sqlite3.Cursor, obj: dict, dataset_id: int,
                  set_ids: dict) -> int:
     cur.execute(
         """INSERT INTO echo(dataset_id, game_id, name_cn, code, category,
-                            intensity, intensity_code, cost, place, icon,
+                            intensity, intensity_code, cost, cost_source, place, icon,
                             skill_desc, skill_params_json, damage_json, rarity_json,
                             monster_info)
-           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (dataset_id, obj.get("game_id"), obj.get("name_cn"), obj.get("code"),
          obj.get("category"), obj.get("intensity"), obj.get("intensity_code"),
-         obj.get("cost"), obj.get("place"), obj.get("icon"),
+         obj.get("cost"), obj.get("cost_source"), obj.get("place"), obj.get("icon"),
          obj.get("skill_desc"),
          json.dumps(obj.get("skill_params"), ensure_ascii=False),
          json.dumps(obj.get("damage"), ensure_ascii=False),
@@ -316,6 +317,7 @@ def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Conn
     os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
     conn = db_connect(db_path)
     ensure_schema(conn)
+    seed_static(conn)      # 词条池是静态规则，不依赖抓取，每次建库顺手刷新
     _ensure_dicts(conn.cursor())
 
     # dataset 复用而不是重建：同一版本重跑不该产生第二个数据集

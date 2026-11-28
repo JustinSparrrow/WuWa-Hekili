@@ -4,9 +4,10 @@
  "name_en": "Voltscourge Stalker",
  "code": "H24-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31038_UI.T_IconMonsterHead_31038_UI",
  "skill_desc": "使用声骸技能，召唤雷鬃狼攻击，造成3段{0}的导电伤害。\n技能冷却：{1}秒",
@@ -107,6 +108,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

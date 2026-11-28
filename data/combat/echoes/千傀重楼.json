@@ -4,9 +4,10 @@
  "name_en": "Thousand-Puppet Pavilion",
  "code": "N91-",
  "category": "",
- "intensity": null,
+ "intensity": "海啸级",
  "intensity_code": 3,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34031_UI.T_IconMonsterHead_34031_UI",
  "skill_desc": "使用声骸技能，对周围敌人造成{1}的湮灭伤害，并召唤四把【千忆剑声】，持续{5}秒。\n【千忆剑声】存在期间，自身为目标附加「虚湮效应」时，将消耗一把【千忆剑声】对目标造成一次{0}的湮灭伤害，每{6}秒可触发一次。\n在首位装配该声骸技能时，自身湮灭伤害加成提升{2}，重击伤害加成提升{3}。\n技能冷却：{4}秒",
@@ -163,6 +164,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

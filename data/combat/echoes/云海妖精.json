@@ -4,9 +4,10 @@
  "name_en": "Nimbus Wraith",
  "code": "R05-",
  "category": "",
- "intensity": null,
+ "intensity": "轻波级",
  "intensity_code": 0,
- "cost": null,
+ "cost": 1,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31044_UI.T_IconMonsterHead_31044_UI",
  "skill_desc": "使用声骸技能，召唤云海妖精，为队伍中登场角色回复{0}生命上限的生命值，最多可治疗4次。\n技能冷却：{1}秒",
@@ -126,6 +127,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

@@ -82,6 +82,9 @@ BASE_CSS = """
        padding:1px 6px;font-size:11px;margin-right:4px}
   .miss{color:var(--warn);font-size:11px}
   .fx{color:#475569;font-size:12px}
+  .tag{display:inline-block;background:#EEF4FA;color:#3E6FA3;border-radius:4px;
+       padding:1px 5px;font-size:10px;margin-left:5px;font-weight:400}
+  code{background:#F1F5F9;border-radius:3px;padding:1px 4px;font-size:11px}
   .fx b{color:var(--text);font-weight:500}
   .skin{color:var(--muted);font-size:11px;font-style:italic}
 """
@@ -318,6 +321,67 @@ render();
 
 # ---------------------------------------------------------------- 声骸页
 
+def _echo_stats_html(conn: sqlite3.Connection) -> str:
+    """
+    声骸词条池（主词条 + 副词条）的只读表格。
+
+    为什么服务端渲染、不走前端筛选：这是**规则**不是数据，一共 20 多行，
+    永远不需要搜索排序。放进来是为了改 seed_echo_stats.sql 之后能立刻肉眼核对。
+    """
+    main = dao.list_main_stats(conn=conn)
+    subs = dao.sub_stat_tiers(conn=conn)
+
+    # 属性展示顺序：固定白值 → 双暴 → 治疗 → 属性伤害 → 效率 → 百分比
+    order = ["攻击", "生命", "暴击率", "暴击伤害", "治疗效果加成",
+             "冷凝伤害加成", "热熔伤害加成", "导电伤害加成", "气动伤害加成",
+             "衍射伤害加成", "湮灭伤害加成", "共鸣效率",
+             "攻击%", "生命%", "防御%"]
+    by_stat: dict[str, dict[int, dao.MainStat]] = {}
+    for m in main:
+        by_stat.setdefault(m.stat, {})[m.cost] = m
+    seen = [s for s in order if s in by_stat] + [s for s in by_stat if s not in order]
+
+    def cell(m: dao.MainStat | None) -> str:
+        if m is None:
+            return '<td class="num" style="color:#B8C1CC">—</td>'
+        tag = '<span class="tag">白值</span>' if m.is_fixed else ""
+        return f'<td class="num">{m.display}{tag}</td>'
+
+    main_rows = "".join(
+        f'<tr><td class="cn">{s}</td>' + "".join(
+            cell(by_stat[s].get(c)) for c in (4, 3, 1)) + "</tr>"
+        for s in seen)
+
+    # 副词条：档位数量不一致（8 或 4），所以按最宽的一行补空格
+    sub_order = ["暴击率", "暴击伤害", "攻击%", "生命%", "防御%", "共鸣效率",
+                 "固定生命", "固定攻击", "固定防御",
+                 "普攻伤害加成", "重击伤害加成", "共鸣技能伤害加成", "共鸣解放伤害加成"]
+    sub_order = [s for s in sub_order if s in subs] + [s for s in subs if s not in sub_order]
+    width = max((len(v) for v in subs.values()), default=0)
+    head = "".join(f'<th class="num">{i + 1}</th>' for i in range(width))
+    sub_rows = "".join(
+        f'<tr><td class="cn">{s}</td>' + "".join(
+            f'<td class="num">{v:g}</td>' for v in subs[s])
+        + "".join('<td class="num" style="color:#B8C1CC">—</td>'
+                  for _ in range(width - len(subs[s]))) + "</tr>"
+        for s in sub_order)
+
+    return f"""
+<h2 style="font-size:14px;font-weight:500;margin:0 0 6px">词条池（游戏全局规则）</h2>
+<div class="sub" style="margin-bottom:10px">
+  五星声骸 +25 口径 · 配表里没有这两张表的数据，是手工维护的
+  （<code>storage/seed_echo_stats.sql</code>）· 主词条按 cost 分池，<b>副词条全 cost 通用</b>
+</div>
+<div class="wrap" style="margin-bottom:18px"><table>
+<thead><tr><th style="width:130px">主词条</th><th class="num">4C</th><th class="num">3C</th>
+<th class="num">1C</th></tr></thead>
+<tbody>{main_rows}</tbody></table></div>
+<div class="wrap" style="margin-bottom:26px"><table>
+<thead><tr><th style="width:150px">副词条（{len(sub_order)} 种）</th>{head}</tr></thead>
+<tbody>{sub_rows}</tbody></table></div>
+"""
+
+
 def gen_echo(conn: sqlite3.Connection) -> str:
     """
     声骸页分两块：上面套装（2/5 件效果），下面声骸本体（技能 + 所属套装）。
@@ -339,13 +403,14 @@ def gen_echo(conn: sqlite3.Connection) -> str:
         echoes.append({
             "name": e.name_cn, "code": e.code, "category": e.category,
             "intensity": e.intensity, "cost": e.cost, "sets": e.sets,
+            "costSrc": e.cost_source or "",
             "rarity": e.rarity,
             "skill1": dao.render_template(e.skill_desc, e.skill_params, 1) if tiers else "",
             "skillN": dao.render_template(e.skill_desc, e.skill_params, tiers) if tiers > 1 else "",
             "tiers": tiers,
         })
 
-    body = """
+    body = _echo_stats_html(conn) + """
 <h2 style="font-size:14px;font-weight:500;margin:0 0 10px">套装（<span id="nset"></span>）</h2>
 <div class="wrap" style="margin-bottom:26px"><table>
 <thead><tr><th style="width:130px">套装</th><th style="width:70px" class="num">声骸数</th>
@@ -423,7 +488,8 @@ function render(){{
     <tr>
       <td><span class="cn">${{d.name}}</span>
           <div style="color:#94A3B8;font-size:11px">${{d.code||''}}</div></td>
-      <td class="num">${{d.cost==null?'<span class="miss">?</span>':d.cost+'C'}}</td>
+      <td class="num">${{d.cost==null?'<span class="miss">?</span>'
+        :d.cost+'C'+(d.costSrc==='rank'?'<span class="tag" title="配表缺强度，按魔物等级推定">推定</span>':'')}}</td>
       <td>${{d.intensity||'<span class="miss">缺</span>'}}</td>
       <td style="color:#64748B">${{d.category||'-'}}</td>
       <td>${{d.sets.map(s=>`<span class="tag">${{s}}</span>`).join('')}}</td>

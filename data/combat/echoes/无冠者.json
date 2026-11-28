@@ -7,6 +7,7 @@
  "intensity": "海啸级",
  "intensity_code": 2,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_9991_UI.T_IconMonsterGoods_9991_UI",
  "skill_desc": "使用声骸技能，幻形为无冠者，可连续使用最多4次，前2次均造成一段{0}的湮灭伤害，第3次造成两段{1}的湮灭伤害，第4次造成三段{2}的湮灭伤害\n幻形后，自身湮灭伤害加成提升{3}，共鸣技能伤害加成提升{4}，持续{5}秒。\n技能冷却：{6}秒",
@@ -152,6 +153,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

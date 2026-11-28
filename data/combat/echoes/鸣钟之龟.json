@@ -7,6 +7,7 @@
  "intensity": "海啸级",
  "intensity_code": 3,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_992_UI.T_IconMonsterGoods_992_UI",
  "skill_desc": "使用声骸技能，发动鸣钟之龟的加护，对附近敌人造成基于自身防御力{0}的冷凝伤害，并获得鸣钟之盾，持续{1}秒。\n鸣钟之盾能为队伍中登场角色提供{2}的减伤和{3}的伤害提升，受到{4}次攻击后消失。\n技能冷却：{5}秒",
@@ -133,6 +134,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:43"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

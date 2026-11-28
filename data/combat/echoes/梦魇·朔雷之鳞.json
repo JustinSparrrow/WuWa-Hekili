@@ -4,9 +4,10 @@
  "name_en": "Nightmare: Tempest Mephis",
  "code": "W75-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "same_code",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33017_UI.T_IconMonsterHead_YZ_33017_UI",
  "skill_desc": "使用声骸技能，幻形为梦魇·朔雷之鳞，对周围敌人造成{0}的导电伤害。\n在首位装配该声骸技能时，自身导电伤害加成提升{1}，共鸣技能伤害加成提升{2}。\n技能冷却：{3}秒",
@@ -120,6 +121,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

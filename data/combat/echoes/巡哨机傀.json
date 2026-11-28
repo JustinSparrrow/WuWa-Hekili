@@ -4,9 +4,10 @@
  "name_en": "Autopuppet Scout",
  "code": "X53-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "desc",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1003_UI.T_IconMonsterHead_1003_UI",
  "skill_desc": "使用声骸技能，幻形为巡哨机傀，对周围造成{0}冷凝伤害，并生成最多3块冰墙阻拦敌人。\n技能冷却：{1}秒",
@@ -104,6 +105,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

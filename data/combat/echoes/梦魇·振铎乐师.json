@@ -4,9 +4,10 @@
  "name_en": "Nightmare: Tambourinist",
  "code": "W60-",
  "category": "",
- "intensity": null,
+ "intensity": "巨浪级",
  "intensity_code": 1,
- "cost": null,
+ "cost": 3,
+ "cost_source": "same_code",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32043_UI.T_IconMonsterHead_32043_UI",
  "skill_desc": "使用声骸技能，召唤振铎乐师。队伍中的角色拾取湮灭回响时获得持续10秒的强化效果：攻击命中目标时，振铎乐师造成{0}湮灭伤害，最多10次。\n技能冷却：{1}秒",
@@ -76,6 +77,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

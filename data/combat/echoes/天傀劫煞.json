@@ -4,9 +4,10 @@
  "name_en": "Calamity Effigy",
  "code": "X81-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34032_UI.T_IconMonsterHead_34032_UI",
  "skill_desc": "使用声骸技能，幻形为天傀劫煞，对敌人造成{0}的气动伤害。\n在首位装配该声骸技能时，自身气动伤害加成提升{1}；为目标附加【集谐·偏移】时，自身气动伤害加成额外提升{2}，持续{3}秒。\n技能冷却：{4}秒",
@@ -130,6 +131,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }

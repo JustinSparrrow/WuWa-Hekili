@@ -4,9 +4,10 @@
  "name_en": "Nightmare: Crownless",
  "code": "H80-",
  "category": "",
- "intensity": null,
+ "intensity": "海啸级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "same_code",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33018_UI.T_IconMonsterHead_YZ_33018_UI",
  "skill_desc": "使用声骸技能，幻形为梦魇·无冠者，对前方敌人造成{0}的湮灭伤害。\n在首位装配该声骸技能时，自身湮灭伤害加成提升{1}，普攻伤害加成提升{2}。\n初始拥有{3}次可使用次数，每{4}秒可使用次数增加1次，可使用次数上限{5}次。梦魇·无冠者命中目标后，该声骸技能造成的伤害提升{6}，持续{7}秒，不可叠加。\n技能冷却：{4}秒",
@@ -125,6 +126,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:53"
  }
 }

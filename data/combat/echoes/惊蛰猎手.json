@@ -7,6 +7,7 @@
  "intensity": "轻波级",
  "intensity_code": 0,
  "cost": 1,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_031_UI.T_IconMonsterGoods_031_UI",
  "skill_desc": "使用声骸技能，召唤惊蛰猎手向敌人射击5次，前四次造成{0}导电伤害，最后一次造成{1}导电伤害。\n技能冷却：{2}秒",
@@ -128,6 +129,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:51"
  }
 }

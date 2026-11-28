@@ -7,6 +7,7 @@
  "intensity": "怒涛级",
  "intensity_code": 2,
  "cost": 4,
+ "cost_source": "datamine",
  "place": "瑝珑",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_222_UI.T_IconMonsterGoods_222_UI",
  "skill_desc": "使用声骸技能，幻形为云闪之鳞，穿梭攻击，可连续使用最多6次，前5次每次造成{0}导电伤害，终结一击造成{1}导电伤害，落雷造成{2}导电伤害。\n终结一击命中后，自身导电伤害加成提升{3}，共鸣解放伤害加成提升{4}，持续{5}秒。\n技能冷却：{6}秒",
@@ -151,6 +152,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:43"
+  "fetched_at": "2026-11-28T22:04:52"
  }
 }

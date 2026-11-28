@@ -4,9 +4,10 @@
  "name_en": "Reminiscence - Nightmare: Adam Smasher",
  "code": "X80-",
  "category": "",
- "intensity": null,
+ "intensity": "怒涛级",
  "intensity_code": 2,
- "cost": null,
+ "cost": 4,
+ "cost_source": "rank",
  "place": "",
  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34029_1_UI.T_IconMonsterHead_34029_1_UI",
  "skill_desc": "使用声骸技能，对范围内敌人造成总共十六段{2}的物理伤害。\n在首位装配该声骸技能时，若装配角色为露西或丽贝卡，则自身暴击提升{4}，且声骸技能也将根据其装配角色替换为对应的特殊效果。\n若装配角色为露西，则声骸技能替换为：\n·短按声骸技能，对周围敌人造成{0}的衍射伤害。\n·长按声骸技能，对周围敌人造成{0}的衍射伤害，并进入特殊的移动状态，持续期间提高露西的移动速度并减缓周围敌人的时间流速。\n若装配角色为丽贝卡，则声骸技能替换为：\n·使用声骸技能，发射导弹，对敌人造成十六段{1}的导电伤害。\n技能冷却：{3}秒",
@@ -131,6 +132,6 @@
  "source": {
   "version": "3.8",
   "has_detail": true,
-  "fetched_at": "2026-11-28T21:39:42"
+  "fetched_at": "2026-11-28T22:04:54"
  }
 }
