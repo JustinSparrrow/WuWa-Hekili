@@ -33,6 +33,8 @@ v<主>.<次>-<一句话概括>.md
 | [v2.1](v2.1-双主题.md) | 夜间 / 日间双主题 | "白色系我也喜欢，最好能自己选是否开夜间模式" | `ui/theme.py`（调色板化）、全部 `ui/*.py` 的颜色引用、`settings_window.py` |
 | [v2.2](v2.2-素材工坊界面.md) | 素材工坊统一画风并并入主菜单 | "把留给用户自己抠图的程序界面也优化一下…直接并入主菜单吧" | `ui/asset_factory.py`（新）、`tools/factory/asset_factory_gui.py`（改启动器）、`start_menu.py`、`main.py` |
 | [v2.3](v2.3-收尾与打包.md) | 收尾：README 重写 + 打包脚本重构 | "可以收尾了…重构 build.bat，生成新一版的" | `build.bat`（重写）、`tools/build/`（新）、`README.md`、`requirements.txt`、`utils/logger.py`、`config_manager.py`、`routine_uploader.py`、`main.py` |
+| [v2.4](v2.4-角色战斗数据库.md) | 角色战斗数据库（**新模块**） | 讨论"智能写轴"时指出"得先有角色一手资料" | `tools/factory/combat_fetcher.py`（新）、`data/combat/`（新） |
+| [v2.5](v2.5-战斗数据换成SQLite.md) | 战斗数据换成 SQLite | "直接建立一个数据库来保存角色数据，所以我们需要一个数据库设计" | `tools/factory/build_combat_db.py`（新）、`docs/combat-db-design.md`（新）、`data/combat.db` |
 
 ## 每份记录必含的六段
 
