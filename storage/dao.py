@@ -55,6 +55,43 @@ class Action:
 
 
 @dataclass(frozen=True)
+class Trait:
+    """技能树上的属性节点（消耗材料解锁的那种小点点），不是固有技能。"""
+    name: str
+    value: float
+    is_percent: bool
+
+
+@dataclass(frozen=True)
+class Chain:
+    level: int
+    name: str
+    desc: str | None
+    params: list
+
+
+@dataclass(frozen=True)
+class SkillBrief:
+    """技能的定位信息（不含参数）。参数走 find_actions 拿。"""
+    slot: str
+    name: str
+    desc: str | None
+
+
+# 剧本 slot 与游戏内技能类型的对应。顺序就是游戏里技能面板的排列顺序。
+SLOT_CN = {
+    "basic": "常态攻击",
+    "skill": "共鸣技能",
+    "ult": "共鸣解放",
+    "forte": "共鸣回路",
+    "intro": "变奏技能",
+    "outro": "延奏技能",
+    "passive": "固有技能",
+    "tune_break": "谐度破坏",
+}
+
+
+@dataclass(frozen=True)
 class Weapon:
     name_cn: str
     name_en: str | None
@@ -204,6 +241,76 @@ def find_actions(character: str, slot: str | None = None,
     sql.append("ORDER BY slot, label")
     try:
         return [Action(*r) for r in conn.execute(" ".join(sql), args)]
+    finally:
+        if close:
+            conn.close()
+
+
+def list_traits(character: str,
+                conn: sqlite3.Connection | None = None) -> list[Trait]:
+    """
+    技能树属性节点（"暴击提升 1.2%" 这种）。
+
+    注意这不是"固有技能"：固有技能是两个带机制的被动，这些是技能树上
+    消耗材料点出来的纯属性小节点。同一个角色会有多个同名节点（不同分支各一个），
+    **全部累加**才是总加成 —— 所以别去重。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        out = []
+        for name, text in conn.execute(
+                """SELECT t.name, t.value_text FROM character_trait t
+                   JOIN character c ON c.id = t.character_id
+                   WHERE c.name_cn = ? ORDER BY t.id""", (character,)):
+            text = (text or "").strip()
+            pct = text.endswith("%")
+            try:
+                value = float(text.rstrip("%"))
+            except ValueError:
+                continue
+            out.append(Trait(name=name, value=value, is_percent=pct))
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+def list_chains(character: str,
+                conn: sqlite3.Connection | None = None) -> list[Chain]:
+    """共鸣链 6 条。desc 里是 {0}{1} 占位符，params 是对应的值。"""
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        out = []
+        for level, name, desc, pj in conn.execute(
+                """SELECT ch.level, ch.name, ch.desc, ch.params_json
+                   FROM chain ch JOIN character c ON c.id = ch.character_id
+                   WHERE c.name_cn = ? ORDER BY ch.level""", (character,)):
+            try:
+                params = json.loads(pj) if pj else []
+            except json.JSONDecodeError:
+                params = []
+            out.append(Chain(level=level, name=name, desc=desc, params=params))
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+def list_skills(character: str,
+                conn: sqlite3.Connection | None = None) -> list[SkillBrief]:
+    """技能列表（只带名字和描述，参数用 find_actions 取）。按游戏内面板顺序。"""
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    order = list(SLOT_CN)
+    try:
+        rows = conn.execute(
+            """SELECT s.slot, s.name, s.desc FROM skill s
+               JOIN character c ON c.id = s.character_id
+               WHERE c.name_cn = ?""", (character,)).fetchall()
+        rows = sorted(rows, key=lambda r: (order.index(r[0]) if r[0] in order else 99, r[1]))
+        return [SkillBrief(slot=r[0], name=r[1], desc=r[2]) for r in rows]
     finally:
         if close:
             conn.close()

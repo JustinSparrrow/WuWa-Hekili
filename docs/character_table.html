@@ -29,6 +29,8 @@
   tr:hover td{background:#FAFCFF}
   tr.bad td{background:var(--warnbg)}
   .cn{font-weight:500}
+  a.cn{color:var(--text);text-decoration:none;border-bottom:1px dashed #C7D2DE}
+  a.cn:hover{color:var(--accent);border-bottom-color:var(--accent)}
   .en{color:var(--muted);font-size:12px;margin-left:6px}
   .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .el{display:inline-flex;align-items:center;gap:5px}
@@ -88,7 +90,8 @@ function render(){
   });
   document.getElementById('tb').innerHTML = rows.map(r=>`
     <tr class="${bad(r)?'bad':''}">
-      <td><span class="cn">${r.name_cn}</span><span class="en">${r.name_en||''}</span>
+      <td><a class="cn" href="characters/${r.name_cn}.html"
+             title="打开 ${r.name_cn} 的详情页（面板 / 技能 / 共鸣链）">${r.name_cn}</a><span class="en">${r.name_en||''}</span>
           ${r.code?'':'<span class="miss"> 无代号</span>'}</td>
       <td><span class="el"><span class="dot" style="background:${COLORS[r.element]||'#999'}"></span>${r.element||'?'}</span></td>
       <td>${r.weapon||'?'}</td>
