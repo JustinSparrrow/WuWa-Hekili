@@ -40,6 +40,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.2](v3.2-数据层独立与声骸.md) | 数据层独立 + 声骸入库（**结构调整**） | "是不是真得把数据层独立出来…正规开发遇到这种模块化问题都是如何解决的" | `storage/`（新）、`axis/factory/netfetch.py`（新）、`echo_fetcher.py`（新）、`data/`（原 axis/data 上移） |
 | [v3.3](v3.3-声骸词条池与cost补全.md) | 声骸词条池 + cost 补全 | "1、3、4cost的副词条都不一样…你抓的声骸记录的里面有cost记录吗" | `storage/seed_echo_stats.sql`（新）、`echo_fetcher.py`（+2 命令）、`schema.sql`（echo +cost_source）、`dao.py` |
 | [v3.4](v3.4-外壳拆分与模块页面.md) | 主界面抽成 shell + 模块页面（**结构调整**） | "我们的主界面ui是不是得独立出来啊？这calc和axis都是要作为模块放进软件" | `shell/`（新）、`ui/`（新，共享表现层）、`hekili/api.py`（新）、`hekili/controller.py`（新）、`calc/api.py`（新） |
+| [v3.5](v3.5-拉表页改成纯入口.md) | 拉表页只留入口，计算全交给网页 | "拉表没必要写qt了，就选择之后界面上来个打开网页" | `shell/pages/calc_page.py`（重写）、`calc/api.py`（收窄到 3 个函数） |
 
 ## 每份记录必含的六段
 

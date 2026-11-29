@@ -14,7 +14,13 @@ python -m calc.cli --audit          # 61 个角色谁的数据坏了
 
 ```
 cli  →  render  →  analysis  →  sources  →  core  →  storage
+                 api ──┘（门面，外壳只 import 它）
 ```
+
+`api.py` 是给软件外壳用的门面，**只暴露三个东西**：
+`list_characters()`、`make_character_page()`、`make_atlas_page()`。
+它不做计算，只把 render 层的两三个函数包一层 —— 界面需要什么就在这里加一个，
+不要顺手把内部对象 re-export 出去（门面一旦"什么都能拿"就不再是边界）。
 
 | 层 | 干什么 | 不干什么 |
 |---|---|---|
