@@ -86,6 +86,13 @@ def _first_hit_pct(character: str) -> float | None:
 
 def audit_one(character: str) -> Row:
     ch = dao.get_character(character)
+    if ch is None:
+        # 名字打错、或者版本更新删了角色。命令行传错一个名字不该 traceback，
+        # 应该和"数据有问题"一样被列进报告里
+        return Row(character=character, element="?", weapon_type="?",
+                   scaling="?", atk=0.0, hp=0.0, bare=0.0, equipped=0.0,
+                   warnings=[f"库里没有「{character}」"])
+
     row = Row(character=character, element=ch.element or "?",
               weapon_type=ch.weapon_type or "?", scaling=SC.of(character),
               atk=0.0, hp=0.0, bare=0.0, equipped=0.0)
@@ -96,7 +103,7 @@ def audit_one(character: str) -> Row:
         row.warnings.append("裸装算不出来（配装解析失败）")
         return row
     row.atk = rb.st_base
-    row.hp = dao.get_character(character).hp_90 or 0.0
+    row.hp = ch.hp_90 or 0.0          # 上面已经查过了，不要再查一次
     row.bare = rb.total
 
     weapon = _best_weapon(character)

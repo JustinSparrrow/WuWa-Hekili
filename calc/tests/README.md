@@ -7,7 +7,11 @@ calc/tests/
 ├── test_echo.py         14 项  声骸：底值 / 套装 / 词条分路
 ├── test_damage.py       17 项  伤害链：缩放 / 条件匹配 / 覆盖率
 ├── test_chain.py         9 项  共鸣链：判定顺序 / 阶数过滤 / 作用域
-└── test_outro.py        15 项  延奏：伤害类型三维度 / 视为改写 / 变体
+├── test_outro.py        15 项  延奏：伤害类型三维度 / 视为改写 / 变体
+├── test_compare.py      16 项  对比：决策指标不是攻击 / pp 与 % 的刻度 / 差值方向
+├── test_support.py      13 项  拐力：通用与特化分离 / 元素与打法过滤
+├── test_audit.py        11 项  体检：阈值 / 英文 slot / 不存在的角色
+└── test_verify.py       10 项  自检框架：三态判定 / 待填项不算失败
 ```
 
 纯 `unittest`，**不需要 PySide6**（系统 python 就能跑）：
