@@ -14,13 +14,22 @@ python -m calc.cli --audit          # 61 个角色谁的数据坏了
 
 ```
 cli  →  render  →  analysis  →  sources  →  core  →  storage
-                 api ──┘（门面，外壳只 import 它）
 ```
 
-`api.py` 是给软件外壳用的门面，**只暴露三个东西**：
-`list_characters()`、`make_character_page()`、`make_atlas_page()`。
-它不做计算，只把 render 层的两三个函数包一层 —— 界面需要什么就在这里加一个，
-不要顺手把内部对象 re-export 出去（门面一旦"什么都能拿"就不再是边界）。
+**没有门面文件，外壳直接调 `render`。** `shell/pages/calc_page.py` 只做两件事：
+`write_character(角色)` 生成单角色页、`write_atlas()` 生成对比页，拿到路径丢给浏览器。
+
+以前有个 `calc/api.py` 包了三个函数，纯粹是转发 —— 已删。判据是**谁会因此改代码**：
+
+- 门面的价值来自"有不归你管的消费者"。Spring 里 `ServiceImpl` 背后可能被十几个
+  模块调、还可能有外部系统按接口签名对接，抽接口是为了"契约不变、实现随便换"。
+- 这里是自用的：全项目只有 `calc_page.py` 一个调用点，3 行代码。calc 内部要改名，
+  改这 3 行比把门面一起改再检查门面有没有漂移更快。
+- 顺带一提，那个门面里"函数内 import"也是空转 —— calc 是纯标准库（连 numpy 都不用），
+  延迟 import 没省下任何启动时间。
+
+同理 `calc/__init__.py` 不做 re-export：`calc.Panel` 和 `calc.core.panel.Panel`
+同时存在，只会让人多花一秒确认它们是不是同一个东西。
 
 | 层 | 干什么 | 不干什么 |
 |---|---|---|

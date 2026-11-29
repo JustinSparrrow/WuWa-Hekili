@@ -2,8 +2,9 @@
 
 主窗口、导航、模块页面。**只做装配，不含业务**。
 
-这个目录里搜不到 `import calc.core` / `import hekili.core` —— 页面只调各模块的
-`api.py`。业务规则写在这里就等于绕过了模块的对外接口，以后模块内部一改就断。
+这个目录里不写业务规则，只调模块里干活的函数：`calc.render.*` 的生成函数、
+`hekili.api.*` 的剧本查询。业务规则写在这里等于让同一件事有两份实现，
+以后模块内部一改就断。
 
 ## 为什么单独抽出来
 
@@ -24,7 +25,8 @@ shell/          ← 谁都能被装进来
 
 ## 加一个模块页面要动的地方
 
-1. 模块里加 `api.py`（门面），只暴露外壳要用的东西
+1. 模块里要有一个明确的入口函数（`calc` 就是 `render.write_character`）。**不必专门写
+   `api.py`** —— 只有转发没有逻辑的门面，等于让改名要改两处
 2. `shell/pages/<模块>_page.py`：`class FooPage(Page)`，填 `title` / `subtitle`
 3. `shell/app.py` 里三行：构造、`win.register(...)`、连信号
 

@@ -41,6 +41,9 @@ v<主>.<次>-<一句话概括>.md
 | [v3.3](v3.3-声骸词条池与cost补全.md) | 声骸词条池 + cost 补全 | "1、3、4cost的副词条都不一样…你抓的声骸记录的里面有cost记录吗" | `storage/seed_echo_stats.sql`（新）、`echo_fetcher.py`（+2 命令）、`schema.sql`（echo +cost_source）、`dao.py` |
 | [v3.4](v3.4-外壳拆分与模块页面.md) | 主界面抽成 shell + 模块页面（**结构调整**） | "我们的主界面ui是不是得独立出来啊？这calc和axis都是要作为模块放进软件" | `shell/`（新）、`ui/`（新，共享表现层）、`hekili/api.py`（新）、`hekili/controller.py`（新）、`calc/api.py`（新） |
 | [v3.5](v3.5-拉表页改成纯入口.md) | 拉表页只留入口，计算全交给网页 | "拉表没必要写qt了，就选择之后界面上来个打开网页" | `shell/pages/calc_page.py`（重写）、`calc/api.py`（收窄到 3 个函数） |
+| [v3.6](v3.6-删掉calc门面.md) | 删掉 calc 门面，外壳直调 render | "不需要把 calc 做成对外接口的，没必要，我们这个是自用的" | `calc/api.py`（删除）、`calc/__init__.py`（去 re-export）、`shell/pages/calc_page.py`、4 份 README |
+| [v3.7](v3.7-README重写.md) | 根 README 重写（411→135 行），深度内容搬进 docs/ | "正常的 README 只需要先写项目简介，然后项目亮点、项目更新现状，然后是快速开始" | `README.md`、`docs/` 新增 5 份、`docs/README.md` 重写、`hekili/README.md` |
+| [v3.8](v3.8-组队收益与副词条控制.md) | 组队收益（`--team`）+ 副词条控制变量 | （事后补记，原话未留档）组队数要和单人数能对照 | `calc/analysis/team.py`（新）、`calc/cli.py`、`calc/analysis/damage.py`、`calc/sources/echo.py`、`calc/tests/test_team.py`（新） |
 
 ## 每份记录必含的六段
 

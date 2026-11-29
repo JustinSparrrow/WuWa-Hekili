@@ -15,14 +15,22 @@
 
 from __future__ import annotations
 
+import os
+
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QComboBox, QHBoxLayout, QLabel,
                                QPushButton)
 
-from calc import api as calc_api
+# 外壳直接调 render —— calc 没有门面文件。
+# 这一页只用到"生成页 → 打开"这一个动作，包一层 api 只是多一个文件转发，
+# 内部要改名字还得改两处。calc 是纯标准库，也不存在"延迟 import 省启动时间"。
+from calc.render.atlas import write as write_atlas
+from calc.render.report import write_character
+from hekili.utils.logger import log
 from shell.page import Page
 from shell.widgets import h1, hint
+from storage import dao
 from ui.card import Card
 
 
@@ -36,6 +44,16 @@ def _flush_ui() -> None:
     app = QApplication.instance()
     if app is not None:
         app.processEvents()
+
+
+def _abspath(path: str | None) -> str | None:
+    """
+    当前两个生成函数都返回绝对路径，这里再转一次是防御 ——
+    `QUrl.fromLocalFile` 对相对路径会按"当前工作目录"解析，而从 exe 快捷方式
+    启动时工作目录不一定是仓库根。以后谁改了落盘位置退回相对路径，
+    症状是浏览器打开一个不存在的文件，而且不报错。
+    """
+    return os.path.abspath(path) if path else None
 
 
 class CalcPage(Page):
@@ -114,7 +132,7 @@ class CalcPage(Page):
         """第一次显示时灌角色列表。之后不重灌，避免用户选的被冲掉。"""
         if self._loaded:
             return
-        self._chars = calc_api.list_characters()
+        self._chars = dao.list_characters()
         names = [c.name_cn for c in self._chars]
 
         self.cb_char.blockSignals(True)
@@ -146,14 +164,21 @@ class CalcPage(Page):
         """
         点了按钮 → 显示进度 → 生成 → 打开浏览器。
 
-        三个按钮的动作只差"调哪个生成函数、提示写什么"，所以合并成一个
-        流程函数，避免三份 try/finally 各写一遍（漏一个就是按钮永久禁用）。
+        两个按钮只差"调哪个生成函数、提示写什么"，所以共用一个流程，
+        避免各写一份 try/finally（漏一个就是按钮永久禁用、或者异常冒到
+        Qt 事件循环里）。
         """
         button.setEnabled(False)
         self.lab_status.setText(busy_text)
         _flush_ui()
+
+        path: str | None = None
         try:
             path = fn()
+        except Exception:                       # noqa: BLE001
+            # 生成失败只需要"提示"和"按钮能再点"。异常不兜的话会冒到 Qt 事件
+            # 循环里，而打包成 windowed 之后 stderr 是 None，traceback 直接丢。
+            log.exception("生成页面失败：%s", done_text)
         finally:
             button.setEnabled(True)
 
@@ -168,8 +193,8 @@ class CalcPage(Page):
         if not name:
             return
         self._run(self.btn_open, "正在生成…",
-                  lambda: calc_api.make_character_page(name), name)
+                  lambda: _abspath(write_character(name)), name)
 
     def _on_open_atlas(self) -> None:
         self._run(self.btn_atlas, "正在生成对比页…",
-                  calc_api.make_atlas_page, "全部角色对比")
+                  lambda: _abspath(write_atlas()), "全部角色对比")
