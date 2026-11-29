@@ -315,8 +315,13 @@ def _zone_of(text: str) -> str | None:
         return "bonusDmg"
     if "共鸣效率" in text:
         return "energyRegen"
-    # 「回复生命值」「生命上限」是治疗量，不是面板生命% —— 必须排在「生命」之前
-    if "回复" in text or "治疗" in text or "生命上限" in text:
+    # 治疗 / 护盾量：必须是"回复 1.5% 生命上限""基于生命上限的护盾"这种。
+    #
+    # **不能只看「生命上限」** —— 「白芷的生命上限提升12%，持续10秒」是
+    # 面板生命%，早期把「生命上限」整个当治疗，于是白芷 3 阶共鸣链
+    # 解析成 heal 12（治疗加成），面板一点没加。这类错不会报错，
+    # 只是那个角色的血条短了一截。
+    if ("回复" in text or "治疗" in text or "恢复" in text or "护盾" in text):
         return "heal"
     if "攻击" in text:
         return "atkPct"

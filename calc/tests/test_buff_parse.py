@@ -241,5 +241,35 @@ class TestTemplate(unittest.TestCase):
                          "生命提升10%")
 
 
+class TestHealVsPanelHP(unittest.TestCase):
+    """
+    「生命上限」既可能是治疗量，也可能是面板生命%。
+
+    区分的唯一依据是**有没有治疗动词**：
+
+        回复 1.5% 生命上限      → 治疗量
+        基于生命上限的护盾      → 护盾量
+        生命上限提升 12%        → 面板生命%
+
+    早期把「生命上限」整个当治疗，白芷 3 阶共鸣链因此解析成
+    `heal 12`（治疗加成），面板一点没加 —— 血条短了一截，不报错。
+    """
+
+    def test_panel_hp_not_heal(self):
+        got = [(b.zone, b.value) for b in bp.inline_buffs("白芷的生命上限提升12%，持续10秒")]
+        self.assertIn(("hpPct", 12.0), got)
+
+    def test_heal_still_heal(self):
+        """带「治疗量」的仍然是治疗区，不能因为改了判定就变成面板生命。"""
+        got = [(b.zone, b.value) for b in bp.inline_buffs("治疗量为生命上限的8%")]
+        self.assertIn(("heal", 8.0), got)
+
+    def test_shield_is_not_panel(self):
+        """「基于生命上限的护盾」是护盾量，不是给角色加面板生命。"""
+        got = [b.zone for b in bp.inline_buffs("获得基于莉莉10%生命上限的护盾")]
+        self.assertNotIn("hpPct", got)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
