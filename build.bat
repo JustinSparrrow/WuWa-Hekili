@@ -98,7 +98,8 @@ echo   回归测试...
 %PYEXE% calc\tests\test_support.py >nul 2>&1 || goto :test_fail
 %PYEXE% calc\tests\test_audit.py >nul 2>&1 || goto :test_fail
 %PYEXE% calc\tests\test_verify.py >nul 2>&1 || goto :test_fail
-echo   全部测试通过（hekili 89 + storage 7 + calc 139）
+%PYEXE% calc\tests\test_team.py >nul 2>&1 || goto :test_fail
+echo   全部测试通过（hekili 89 + storage 7 + calc 155）
 echo.
 
 rem ---------------------------------------------------- 1. 清理

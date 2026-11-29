@@ -111,6 +111,32 @@ def cmd_outro(only: str = "") -> None:
         print()
 
 
+def cmd_team(names: list[str], *, focus: str | None = None,
+             motion: float = 100.0, main_weapon: str | None = None,
+             echo_set: str | None = None) -> None:
+    """
+    组队收益：主 C 吃满队友加成后打多少，每个队友贡献多少。
+
+    只算主 C 一份伤害 —— 队伍总输出还需要每个人各打多久（轴 + 动作时长），
+    那两样现在都没有。这个数在"选拐"和"选配装"时直接用得上。
+    """
+    from calc.analysis import team as T
+
+    if len(names) < 2:
+        print("至少要有主 C 和一个队友：--team 主C 队友1 [队友2]")
+        return
+
+    # 第一个是主 C：武器/声骸用命令行给的，其余人用默认（不带声骸）
+    members = [T.Member(names[0], main_weapon, echo_set)]
+    members += [T.Member(n) for n in names[1:]]
+
+    r = T.compute_team(members, motion=motion, damage_type=focus)
+    if r is None:
+        print("算不出来（角色名可能不在库里）")
+        return
+    print(T.render(r))
+
+
 def cmd_support(only: str = "", focus: str | None = None,
                 element: str | None = None) -> None:
     """
@@ -395,7 +421,15 @@ def main() -> None:
                     help="看共鸣链解析结果")
     ap.add_argument("--chain-level", type=int, default=6, metavar="阶",
                     help="配装用几阶共鸣链（0~6，默认 6）")
+    ap.add_argument("--team", nargs="+", metavar="角色",
+                    help="组队收益：第一个是主 C，后面是队友。"
+                         "例：--team 散华 折枝 莉莉")
     args = ap.parse_args()
+
+    if args.team:
+        cmd_team(args.team, focus=args.focus, motion=args.motion,
+                 main_weapon=args.weapon, echo_set=args.echo)
+        return
 
     if args.audit is not None:
         cmd_audit(args.audit)

@@ -108,13 +108,19 @@ def _merge_panel(*dicts: dict | None) -> dict[str, float]:
 def compute(build: Build, *, motion: float = 100.0,
             damage_type: str | None = None, element: str | None = None,
             enemy: Enemy | None = None, include_outro: bool = False,
-            defense_ignored: bool = False) -> DamageResult | None:
+            defense_ignored: bool = False,
+            extra_effects: list | None = None) -> DamageResult | None:
     """
     一套配装、一个技能的期望伤害。
 
     `motion` 是倍率（百分数，300 表示 300%）。默认 100% —— 这样返回值的
     大小就等于"每 100% 倍率打多少"，方便把不同技能横向比。
     `enemy=None` 或 `defense_ignored=True` 时防御区记 1.0（只比相对差异时用）。
+
+    `extra_effects` 是**别人给的加成**（队友延奏、未来还有队伍光环）。
+    它们和自身效果走同一条匹配逻辑：条件不符的自动被排除，面板类自动进面板。
+    组队计算唯一的入口就是这里 —— 不要为"有队友"另写一条乘法链，
+    那样两套条件判断迟早不一致。
     """
     got = resolve(build)
     if got is None:
@@ -122,6 +128,8 @@ def compute(build: Build, *, motion: float = 100.0,
     ch, weapon, traits = got
 
     effs = E.collect(build, include_outro=include_outro)
+    if extra_effects:
+        effs = effs + list(extra_effects)
     echo_panel = build.echo.panel_bonus() if build.echo else None
     echo_detail = build.echo.panel_entries() if build.echo else None
 

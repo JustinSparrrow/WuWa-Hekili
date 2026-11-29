@@ -117,7 +117,7 @@ WuWa_Hekili/
 │   ├── cli.py              命令行入口
 │   ├── core/               zones(乘区) panel(面板) scaling(缩放) build(配装)
 │   ├── sources/            buff_parse echo chain passive outro effects
-│   ├── analysis/           damage compare support audit verify
+│   ├── analysis/           damage compare support team audit verify
 │   ├── render/             report atlas entry outro_page（生成 HTML）
 │   ├── tests/              89 项回归测试
 │   └── out/                生成物落点（gitignore）
@@ -154,7 +154,7 @@ shell ──→ 模块的 api ──→ 模块内部 ──→ storage ──→
 1. **模块不认识外壳**：`hekili` / `calc` 里不许出现 `import shell`。需要"打开某个窗口/弹个提示"时发信号或返回值，由外壳决定怎么做。
 2. **外壳只碰 `api.py`**：页面里不 import `calc.core.damage` 这种内部模块，只 import `calc.api`。内部怎么重构，外壳不用跟着改。
 3. **两个根别混**：`package_root()` 是 `hekili/`（configs/logs 在这儿），`repo_root()` 是仓库根（`tools/` 这些包外脚本用）；数据一律走 `storage.connection.data_dir()` / `icons_dir()`。
-4. **改完跑测试**：`calc` 139 项 + `hekili` 89 项 + `storage` 7 项，见各自 `tests/README.md`。
+4. **改完跑测试**：`calc` 155 项 + `hekili` 89 项 + `storage` 7 项，见各自 `tests/README.md`。
    覆盖率：`python tools/checks/coverage.py --html`。
 
 ---
@@ -315,7 +315,7 @@ build.bat --no-zip        # 只出目录
 build.bat --keep-temp     # 保留 build/ 与 .spec 方便排查
 ```
 
-打包前会自动跑一遍 235 项测试（hekili 89 + calc 139 + storage 7），不过就不出包。版本号只在 `build.bat` 顶部改一处。
+打包前会自动跑一遍 251 项测试（hekili 89 + calc 155 + storage 7），不过就不出包。版本号只在 `build.bat` 顶部改一处。
 
 产物布局：
 

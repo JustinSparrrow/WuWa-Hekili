@@ -26,7 +26,7 @@ cli  →  render  →  analysis  →  sources  →  core  →  storage
 |---|---|---|
 | `core/` | 公式、面板、配装模型。纯计算，输入数字输出数字 | 不读文本、不查库里的效果表 |
 | `sources/` | 从文本/配表里把效果捞出来，统一成 `Effect` | 不算伤害 |
-| `analysis/` | 做判断：哪套强、能打多少、数据有没有坏 | 不排版 |
+| `analysis/` | 做判断：哪套强、能打多少、组队收益、数据有没有坏 | 不排版 |
 | `render/` | 生成 HTML | 不做任何计算 |
 
 为什么分这么细：`core` 改一版公式，`sources` 和 `render` 一行都不用动；

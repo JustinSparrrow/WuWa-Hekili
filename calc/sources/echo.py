@@ -314,7 +314,8 @@ def plan_from_dict(d: dict, default_set: str | None = None) -> EchoPlan:
 
 def auto_plan(set_name: str, element: str | None = None, *,
               crit_main: str = "暴击伤害",
-              subs: list[str] | None = None) -> EchoPlan:
+              subs: list[str] | None = None,
+              tier: int = -1) -> EchoPlan:
     """
     按角色属性自动配一套**满档**声骸。
 
@@ -328,6 +329,8 @@ def auto_plan(set_name: str, element: str | None = None, *,
     - 1C：攻击%
 
     副词条默认 暴击率/暴击伤害/攻击%/共鸣效率 —— 这是主 C 的通用四件套。
+    **组队计算时所有人用同一套**（`subs` + `tier` 一致），把词条这个变量钉死，
+    剩下的差异才只来自配队本身。
     """
     main3 = f"{element}伤害加成" if element else "攻击%"
     sub_names = subs or ["暴击率", "暴击伤害", "攻击%", "共鸣效率"]
@@ -335,4 +338,5 @@ def auto_plan(set_name: str, element: str | None = None, *,
         set_name,
         main_stats={4: crit_main, 3: main3, 1: "攻击%"},
         sub_stats=[(n, 0) for n in sub_names],
+        tier=tier,
     )
