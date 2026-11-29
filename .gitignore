@@ -28,6 +28,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+coverage.xml
 
 # ============================================================ 大体积 / 生成素材
 # 注意：v3.0 把 assets 移进了 hekili/，这几条规则必须跟着改路径。

@@ -1,0 +1,17 @@
+# 开发/验证用的依赖 —— 跑程序本身不需要装这些。
+#
+# 运行时依赖在 requirements.txt；分开的理由：
+#   · 打包体积：development-only 的东西不该进 PyInstaller
+#   · 用户环境：只是想用悬浮窗的人不该被要求装覆盖率工具
+#
+# 安装：pip install -r requirements-dev.txt
+
+coverage>=7.0        # 覆盖率（JaCoCo 的等价物），tools/checks/coverage.py 用它
+
+# 下面两个是这个项目**没有**采用的东西，列在这里防止以后重复讨论：
+#
+#   pytest          当前用标准库 unittest。切换的收益是 fixture 和参数化，
+#                   成本是 hekili/tests 那 89 项要全改；而且项目里的错误模式
+#                   是"数值差一点"，不是"断言写得不优雅"，收益不明显。
+#
+#   pytest-cov      只在用 pytest 时才有意义。unittest 直接 `coverage run -m unittest`。

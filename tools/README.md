@@ -119,6 +119,26 @@ python tools/factory/build_db.py --char 爱弥斯
 
 ## checks/ — 检查与观测
 
+### `coverage.py` — 覆盖率（JaCoCo 的等价物）
+
+```bash
+python tools/checks/coverage.py                  # 终端表
+python tools/checks/coverage.py --html           # 另出 htmlcov/index.html
+python tools/checks/coverage.py --branch         # 分支覆盖（更慢）
+python tools/checks/coverage.py --suites calc    # 只跑一套
+python tools/checks/coverage.py --fail-under 60  # 低于阈值返回 1
+```
+
+对应关系：`.coverage` ≈ `jacoco.exec`（已 ignore）、`--html` ≈ JaCoCo 的报告、
+`--xml` 出 Cobertura 格式（CI/Sonar 认）。
+
+**默认不设阈值。** 这个项目的错误模式是「数字差一点但不报错」，
+覆盖率只用来找盲区（"这个文件一行没测过"），拿它当门槛只会逼出一堆
+`assertIsNotNone` 式的空测试。
+
+按套算 source：只跑 `--suites calc` 就只量 `calc`，否则总量会被一堆
+没跑的包稀释成没有意义的数字。
+
 ### `routine_lint.py` — 剧本体检（**最常用**）
 
 ```bash

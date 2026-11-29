@@ -5,7 +5,9 @@ calc/tests/
 ├── test_zones.py        14 项  乘区公式边界值（纯函数，无依赖）
 ├── test_buff_parse.py   20 项  文本解析（每条都是真实踩过的坑）
 ├── test_echo.py         14 项  声骸：底值 / 套装 / 词条分路
-└── test_damage.py       17 项  伤害链：缩放 / 条件匹配 / 覆盖率
+├── test_damage.py       17 项  伤害链：缩放 / 条件匹配 / 覆盖率
+├── test_chain.py         9 项  共鸣链：判定顺序 / 阶数过滤 / 作用域
+└── test_outro.py        15 项  延奏：伤害类型三维度 / 视为改写 / 变体
 ```
 
 纯 `unittest`，**不需要 PySide6**（系统 python 就能跑）：

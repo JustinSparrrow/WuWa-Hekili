@@ -88,7 +88,13 @@ echo   回归测试...
 %PYEXE% hekili\tests\test_director_press.py >nul 2>&1 || goto :test_fail
 %PYEXE% hekili\tests\test_managers.py >nul 2>&1 || goto :test_fail
 %PYEXE% storage\tests\test_routine_count.py >nul 2>&1 || goto :test_fail
-echo   三套测试全部通过
+%PYEXE% calc\tests\test_zones.py >nul 2>&1 || goto :test_fail
+%PYEXE% calc\tests\test_buff_parse.py >nul 2>&1 || goto :test_fail
+%PYEXE% calc\tests\test_echo.py >nul 2>&1 || goto :test_fail
+%PYEXE% calc\tests\test_damage.py >nul 2>&1 || goto :test_fail
+%PYEXE% calc\tests\test_chain.py >nul 2>&1 || goto :test_fail
+%PYEXE% calc\tests\test_outro.py >nul 2>&1 || goto :test_fail
+echo   全部测试通过（hekili 89 + storage 7 + calc 89）
 echo.
 
 rem ---------------------------------------------------- 1. 清理
