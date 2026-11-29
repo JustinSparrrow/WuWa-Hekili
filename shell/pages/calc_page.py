@@ -81,13 +81,15 @@ class CalcPage(Page):
         row.addWidget(left, 2)
 
         # ---------------- 右：网页里有什么 ----------------
+        # 这里写的每一条都必须是真的 —— 之前写"能看加深/防御拆解"，
+        # 但 report.py 只到面板和倍率，那等于骗用户点开。
         right = Card(padding=18, spacing=10)
-        right.body.addWidget(h1("网页里能做什么"))
+        right.body.addWidget(h1("网页里有什么"))
         for line in (
-            "换武器 —— 每把武器的面板、暴击期望和相对差值，切换即时重算",
-            "看拆解 —— 攻击 / 增伤 / 加深 / 暴击 / 防御 / 抗性每一步的来源",
-            "查技能 —— 常态攻击、共鸣技能、解放、回路各段的倍率与伤害",
-            "对套装 —— 声骸套装与词条的加成，按乘区分别列出",
+            "换武器 —— 每把武器的面板与相对差值，切换即时重算",
+            "两套面板 —— 含 / 不含技能树属性，方便对照游戏里的数字",
+            "查技能 —— 常态攻击、共鸣技能、解放、回路各段的倍率与段数",
+            "看共鸣链 —— 1~6 阶的效果原文与数值",
         ):
             item = QLabel(f"·  {line}")
             item.setObjectName("Muted")
@@ -96,8 +98,8 @@ class CalcPage(Page):
 
         right.body.addSpacing(6)
         right.body.addWidget(hint(
-            "声骸按「满档」假设：5 槽副词条全取最高档，套装 5 件效果当常驻。\n"
-            "这是上限，不是现实值 —— 用来比方案，别拿去对游戏。"))
+            "伤害链（增伤 / 加深 / 防御 / 抗性）目前在命令行里算：\n"
+            "python -m calc.cli 散华 --dmg --focus 普攻伤害"))
         right.body.addStretch(1)
         row.addWidget(right, 3)
 

@@ -443,8 +443,10 @@ def render_character(name: str, weapon_name: str | None = None) -> str:
 </div>
 
 <div class="note">
-  <b>还没算进去的：</b>声骸主副词条、套装效果、共鸣链、固有技能。
-  前三样要么依赖你的实际配装，要么数值只写在自然语言描述里（还没结构化）。
+  <b>这一页只到「面板 × 倍率」。</b>声骸词条、套装效果、共鸣链、固有技能、
+  延奏加成都已经能在 `calc/sources` 里解析成结构化数值（见
+  `calc/analysis/damage.py` 的乘区链），但**还没渲染到这个页面** ——
+  完整的伤害链目前走命令行：<code>python -m calc.cli 散华 --dmg --focus 普攻伤害</code>。
   <b>技能树属性</b>已经在上面算进去了（见页面底部明细，同名节点全部累加）。
 </div>
 
