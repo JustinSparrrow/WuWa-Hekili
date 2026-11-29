@@ -15,6 +15,12 @@ python calc/tests/test_zones.py
 python -m unittest discover -s calc/tests -p "test_*.py"
 ```
 
+**这里没有 `__init__.py`**：测试是**一组平铺的文件**，不是包。
+每个文件都能单独运行、单独定位失败，和 Java 里 `src/test/java` 下一个类一个测试
+文件是一回事。加了 `__init__.py` 之后 `discover` 会把它当包处理，
+好处只有"能 `from tests.xxx import`"，而我们从不跨文件 import 测试 ——
+没有收益，反而让 IDE 把它显示成模块而不是测试目录。
+
 ## 写什么：错过的才写
 
 这里的用例不是覆盖率驱动。每条都对应一次**真实出错**，注释里写着当时的现象。
