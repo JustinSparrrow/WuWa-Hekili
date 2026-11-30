@@ -215,6 +215,11 @@ def ledger(raw: dict) -> list[dict]:
                     if ck not in actions:
                         found = dao.find_actions(owner_cn, slot=hint,
                                                  label_like=clean, kind="dmg")
+                        if not found:
+                            # 双形态角色的动作会挂到"另一个形态"的槽里：
+                            # 爱弥斯的机甲普攻/重击/空中全在 skill 槽（共赴长航）下，
+                            # 但这一步的 type 是 basic/heavy。按槽查不到就放开再查一次。
+                            found = dao.find_actions(owner_cn, label_like=clean, kind="dmg")
                         actions[ck] = found[0] if found else None
                     act = actions[ck]
                     row["label"] = label

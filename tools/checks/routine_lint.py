@@ -199,11 +199,13 @@ def _check_action_name(name: str, atype: str, char_name: str | None,
         report.add("warning", where,
                    f"action={name!r} 只匹配到近似项（{near}），确认是同一招")
     hint = SLOT_HINT.get(atype)
-    if hint and all(h.slot != hint for h in hits):
-        report.add("warning", where,
-                   f"action={name!r} 在库里的槽位是 "
-                   f"{'/'.join(sorted({h.slot for h in hits}))}，"
-                   f"和 type={atype!r} 通常不在同一栏，确认没写错")
+    slots = {h.slot for h in hits}
+    if hint and hint not in slots:
+        # 双形态角色（爱弥斯）的机甲普攻/重击挂在 skill 槽下，type 却还是 basic/heavy。
+        # 这种情况是正常的，只提一句，别当错误。
+        report.add("info", where,
+                   f"action={name!r} 在 {('/'.join(sorted(slots)))} 槽，"
+                   f"和 type={atype!r} 的常规槽位（{hint}）不同 —— 双形态角色常见")
 
 
 def _check_action(action, where, team, current_char, report, asset_mgr, strict,
