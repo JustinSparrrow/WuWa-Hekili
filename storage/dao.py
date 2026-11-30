@@ -311,6 +311,35 @@ def find_actions(character: str, slot: str | None = None,
             conn.close()
 
 
+def damage_labels_by_skill(character: str,
+                           conn: sqlite3.Connection | None = None
+                           ) -> dict[str, list[str]]:
+    """
+    {技能名: [伤害条目, ...]}。和 `find_actions(kind='dmg')` 同一批条目，
+    但按 `skill` 分组 —— 技能的**描述**是整条技能共用的，判定"这一招算什么
+    伤害类型"必须能把标签按技能归堆（见 `calc/sources/action_type.py`）。
+
+    技能名只在同一角色内唯一（不同角色都有叫「常态攻击」的），所以键不带角色。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    sql = """SELECT s.name, sp.label
+               FROM skill_param sp
+               JOIN skill s ON s.id = sp.skill_id
+               JOIN character c ON c.id = s.character_id
+              WHERE c.name_cn = ? AND sp.kind = 'dmg'
+              ORDER BY s.slot, s.id, sp.ord"""
+    out: dict[str, list[str]] = {}
+    try:
+        for skill_name, label in conn.execute(sql, (character,)):
+            if label:
+                out.setdefault(skill_name or "", []).append(label)
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
 def list_traits(character: str,
                 conn: sqlite3.Connection | None = None) -> list[Trait]:
     """

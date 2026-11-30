@@ -51,6 +51,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.14](v3.14-代码清理与口径统一.md) | 清理死代码 + 统一时长/凭据两个口径 + 槽函数兜底 | "先整理代码，把前面写的有问题的、没有被调用的代码删掉，要时常看看自己代码是否优雅" | `hekili/controller.py`、`hekili/core/director.py`、`tools/preview_axis.py`、`shell/pages/account_page.py`、全库未使用 import |
 | [v3.15](v3.15-攻略全量抓取与体检.md) | 攻略全量抓取（续跑 / 提速）+ 攻略档体检 | "把棉被所有攻略都跑下来，然后进行一个比对" | `tools/factory/bili_playbook.py`、`tools/checks/playbook_audit.py`（新）、`tools/README.md` |
 | [v3.16](v3.16-步骤动作名字段.md) | 步骤加 `action` 字段（`[动作名]` 语法）+ 账本不再猜 | "先把步骤加 action 字段，账本那 27 步先按猜来" | `hekili/core/script_parser.py`、`tools/checks/{axis_ledger,routine_lint}.py`、`docs/routine-syntax.md` |
+| [v3.17](v3.17-伤害类型以描述为准.md) | 伤害类型改读技能描述（193 段「视为其他伤害」） | "角色技能文本里面有很多种诸如此类的视作其他伤害，你都得修改过来" | `calc/sources/action_type.py`（新）、`storage/dao.py`、`tools/checks/axis_ledger.py`、`build.bat` |
 
 ## 每份记录必含的六段
 

@@ -47,7 +47,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from calc.analysis import damage as D                       # noqa: E402
+from calc.analysis import damage as D
+from calc.sources import action_type as AT                       # noqa: E402
 from calc.core.build import Build                            # noqa: E402
 from storage import dao                                      # noqa: E402
 
@@ -85,12 +86,6 @@ ACTION_MAP: dict[str, dict[tuple[str, str], list[str]]] = {
     },
 }
 
-#: 槽位 -> 伤害类型（决定吃哪类增伤）。共鸣回路不在 calc 的词表里，记 None。
-SLOT_TYPE = {
-    "basic": "普攻", "skill": "共鸣技能", "ult": "共鸣解放",
-    "intro": "变奏技能", "echo": "声骸技能",
-}
-
 #: 动作类型 -> 库里应该在哪个槽位。查的时候带上，避免同名标签串槽
 #: （莫宁的变奏和大招都叫「技能伤害」，不带槽位会取错）。
 SLOT_HINT = {
@@ -117,13 +112,24 @@ def _lookup(character: str, action_type: str, variant, stage: int) -> tuple[str 
     return label, ("guess" if label.endswith("?") else "ok")
 
 
-def damage_type_of(label: str, slot: str) -> str | None:
-    """按动作名判定伤害类型。`重击·/空中/闪避反击` 都在 basic 槽里，得看名字。"""
-    if label.startswith("重击"):
-        return "重击"
-    if slot == "forte":
-        return None          # 共鸣回路：calc 词表里没有，不给类型加成
-    return SLOT_TYPE.get(slot)
+_DECLARED: dict[str, dict[str, str]] = {}
+
+
+def declared_for(character: str) -> dict[str, str]:
+    """
+    这个角色"某一招算什么伤害类型"的**声明表**（来自技能描述）。
+
+    为什么要查它：名字只说明按了哪个键。卡提希娅的共鸣技能写着"视为普攻伤害"，
+    爱弥斯的重击写着"该技能伤害为共鸣解放伤害"——按名字判全错，而且看不出来。
+    """
+    if character not in _DECLARED:
+        _DECLARED[character] = AT.declared_types(character)
+    return _DECLARED[character]
+
+
+def damage_type_of(label: str, slot: str, character: str | None = None) -> str | None:
+    """按**声明**判，没声明才退回名字/槽位。"""
+    return AT.type_for(label, slot, declared_for(character) if character else None)
 
 
 def per100_table(characters: list[str]) -> dict[tuple[str, str | None], float]:
@@ -137,7 +143,7 @@ def per100_table(characters: list[str]) -> dict[tuple[str, str | None], float]:
         build = Build(character=ch)
         if not build.is_available():
             continue
-        for dt in (None, "普攻", "重击", "共鸣技能", "共鸣解放", "变奏技能"):
+        for dt in (None, "普攻", "重击", "共鸣技能", "共鸣解放", "变奏技能", "声骸技能"):
             r = D.compute(build, motion=100.0, damage_type=dt)
             if r is not None:
                 out[(ch, dt)] = r.total
@@ -234,7 +240,7 @@ def ledger(raw: dict) -> list[dict]:
                         row["conf"] = "guess" if label.endswith("?") else conf
                         row["motion"] = act.effective or 0.0
                         row["slot"] = act.slot
-                        row["dtype"] = damage_type_of(clean, act.slot)
+                        row["dtype"] = damage_type_of(clean, act.slot, owner_cn)
 
             if nxt is not None:
                 cur_en, cur = in_en, in_cn
@@ -248,7 +254,12 @@ def summarize(rows: list[dict], per100: dict) -> dict:
     for r in rows:
         if r["motion"] is not None:
             k = (r["char"], r.get("dtype"))
-            r["damage"] = per100.get(k, 0.0) * r["motion"] / 100.0
+            # 声明出来的类型可能不在 calc 词表里（震谐 / 骇破）。
+            # 这种退回"无类型"那一栏：少算加成，但不能把整步当 0 伤害。
+            unit = per100.get(k)
+            if unit is None:
+                unit = per100.get((r["char"], None), 0.0)
+            r["damage"] = unit * r["motion"] / 100.0
         s = out["scripts"].setdefault(r["script"], {"damage": 0.0, "steps": 0, "mapped": 0})
         s["steps"] += 1
         if r["damage"] is not None:
