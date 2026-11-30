@@ -148,6 +148,10 @@ def ledger(raw: dict) -> list[dict]:
     """
     把一条轴翻成明细行。返回的每行都能拿去核对。
 
+    动作名来源有两条，**显式优先**：
+      1. 步骤里写了 `action`（剧本 `a2[夏弥尔之星第一段伤害]` / 编辑器导出）→ conf=ok
+      2. 没写 → 查 `ACTION_MAP`，回来带 `?` 的是 guess（当前 90 步里 27 步这样）
+
     剧本里的 `team_config` 用**英文名**（和 assets 目录一致），而 `dao` / `Build`
     认的是**中文名**。这层转换必须在一处做完 —— 混着传的症状是"库里找不到"，
     看着像数据缺失，其实是名字对不上。
@@ -195,7 +199,13 @@ def ledger(raw: dict) -> list[dict]:
                     label, conf = INTRO_MAP.get(in_en), "guess"
                     owner_cn = in_cn
                 else:
-                    label, conf = _lookup(cur_en, t, v, stage)
+                    # 剧本里写了 [动作名] 就直接用，不再靠映射表猜；
+                    # 没写的（现在 27 步）还是走 _lookup，出来带 `?` 标 guess
+                    explicit = (step.get("action") or "").strip()
+                    if explicit:
+                        label, conf = explicit, "ok"
+                    else:
+                        label, conf = _lookup(cur_en, t, v, stage)
                     owner_cn = cur
                 row["char"] = owner_cn
                 if label:

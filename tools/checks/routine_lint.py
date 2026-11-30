@@ -45,6 +45,13 @@ from hekili.utils.paths import project_root     # noqa: E402
 ROOT = str(project_root())
 
 # 剧本里允许出现的动作类型，和 Director.ACTION_TYPES / widgets 的兜底一致
+#: type -> 库里应该在哪个槽位。和 axis_ledger 的 SLOT_HINT 同口径；
+#: 只用来判断"这一招是不是挂错栏了"，不参与计算。
+SLOT_HINT = {
+    "basic": "basic", "heavy": "basic", "skill": "skill",
+    "ult": "ult", "execution": "forte", "intro": "intro",
+}
+
 ALLOWED_TYPES = {
     "basic", "heavy", "skill", "ult", "echo",
     "jump", "dodge", "execution", "intro",
@@ -164,6 +171,41 @@ def _check_team(data, report, asset_mgr=None):
     return normalized
 
 
+def _check_action_name(name: str, atype: str, char_name: str | None,
+                       where: str, report) -> None:
+    """
+    拿 `action` 去库里核对。
+
+    退化路径是必要的：`main._preflight` 在启动时也会跑体检，而**打包版可能没有库**
+    （或者库坏了）。这时候不该因为"核对不了"就拦下剧本，只提示一句。
+    """
+    if not char_name:
+        report.add("warning", where, f"action={name!r} 已写，但该步角色未知，无法核对")
+        return
+    try:
+        from storage import dao
+        hits = dao.find_actions(char_name, label_like=name, kind="dmg")
+    except Exception as e:                                    # 库不在 / 库坏了
+        report.add("info", where, f"action={name!r} 无法核对（库不可用：{e}）")
+        return
+    if not hits:
+        report.add("error", where,
+                   f"action={name!r} 在库里查不到（{char_name}）。"
+                   f"拼错会让账本标成 unmapped，倍率算 0")
+        return
+    exact = [h for h in hits if h.label == name]
+    if not exact:
+        near = "、".join(h.label for h in hits[:3])
+        report.add("warning", where,
+                   f"action={name!r} 只匹配到近似项（{near}），确认是同一招")
+    hint = SLOT_HINT.get(atype)
+    if hint and all(h.slot != hint for h in hits):
+        report.add("warning", where,
+                   f"action={name!r} 在库里的槽位是 "
+                   f"{'/'.join(sorted({h.slot for h in hits}))}，"
+                   f"和 type={atype!r} 通常不在同一栏，确认没写错")
+
+
 def _check_action(action, where, team, current_char, report, asset_mgr, strict,
                   ignore_custom=False):
     """
@@ -233,6 +275,19 @@ def _check_action(action, where, team, current_char, report, asset_mgr, strict,
                 report.add("info", where,
                            f"variant 编号({vnum}) 与图标编号({cnum}) 不一致，"
                            f"但目录里没有第 {vnum} 张，只能这样用")
+
+    # action：显式动作名。**只核对，不阻断** —— 库里查不到仍能跑（账本标 unmapped），
+    # 但多半是拼错或抄了别的角色的招式，值得报出来。
+    explicit = action.get("action")
+    if explicit is not None:
+        if not isinstance(explicit, str) or not explicit.strip():
+            report.add("error", where, "action 要写成库里的动作名字符串，不能为空")
+        elif atype == "intro":
+            report.add("warning", where,
+                       "intro 那一步的伤害算接替者的变奏，写 action 不会生效")
+        else:
+            _check_action_name(explicit.strip(), atype, team.get(display_char),
+                               where, report)
 
     # 并行标记只汇总，不逐条报（这是有意配置，不是错误）
     if action.get("parallel"):

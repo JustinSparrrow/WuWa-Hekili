@@ -124,6 +124,7 @@ class Token:
     uncancellable: bool = False
     duration_ms: Optional[int] = None
     repeat: int = 1
+    action_name: str = ""      # [方括号] 里的库内动作名（可选）
 
 
 @dataclass
@@ -353,13 +354,29 @@ class Lexer:
                 seen.add("repeat")
 
             elif ch == "[":
-                # 未开放的语法，明确报错而不是吞掉
+                # [库内动作名]：把"这一步到底是哪一招"钉死。不写就还是按 type+variant 猜
                 end = mods.find("]", pos)
-                body = mods[pos + 1:end] if end > 0 else ""
-                diags.append(Diagnostic(
-                    LEVEL_WARNING, "W005",
-                    f"方括号语法尚未启用，内容 [{body}] 被忽略", line, col, snippet))
-                pos = (end + 1) if end > 0 else len(mods)
+                if end < 0:
+                    diags.append(Diagnostic(
+                        LEVEL_ERROR, "E007",
+                        "动作名写法是 [库里的动作名]，缺少右方括号 ]",
+                        line, col, snippet))
+                    pos = len(mods)
+                    break
+                body = mods[pos + 1:end].strip()
+                if not body:
+                    diags.append(Diagnostic(
+                        LEVEL_ERROR, "E007",
+                        "方括号里要写库内的动作名，如 a[夏弥尔之星第一段伤害]",
+                        line, col, snippet))
+                elif "action" in seen:
+                    diags.append(Diagnostic(LEVEL_WARNING, "W002",
+                                            "动作名写了两次，以最后一个为准", line, col, snippet))
+                    tok.action_name = body
+                else:
+                    tok.action_name = body
+                    seen.add("action")
+                pos = end + 1
 
             else:
                 diags.append(Diagnostic(
@@ -439,6 +456,8 @@ class Parser:
                     mods.append("duration")
                 if tok.repeat > 1:
                     mods.append("repeat")
+                if tok.action_name:
+                    mods.append("action")
 
                 for n in range(tok.repeat):
                     action = {
@@ -448,6 +467,7 @@ class Parser:
                         "_hold": tok.hold,
                         "_uncancellable": tok.uncancellable,
                         "_duration_ms": tok.duration_ms,
+                        "_action": tok.action_name,
                         "_parallel": pending_parallel,
                     }
                     steps.append(Step(action=action, line=tok.line, col=tok.col,
@@ -552,6 +572,10 @@ class Resolver:
         if a["_duration_ms"] is not None:
             out["duration_ms"] = int(a["_duration_ms"])
 
+        # 显式动作名：写完这一行，账本就不用再猜这一步是哪招了
+        if a.get("_action"):
+            out["action"] = a["_action"]
+
         if key == 'a' and num == '1':
             out["force_general"] = True
 
@@ -651,6 +675,8 @@ class ScriptWriter:
             # parallel 要写在"前一个动作"之后，这里先记着，拼的时候补
             if act.get("duration_ms"):
                 suffix += "{%s}" % act["duration_ms"]
+            if act.get("action"):
+                suffix += "[%s]" % act["action"]
 
             token = letter + suffix
             if act.get("parallel") and parts:

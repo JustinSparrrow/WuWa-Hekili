@@ -209,16 +209,19 @@ core/preset/director.py   组装 + 对外接口
 注意：`core/engine/` 目录现在是**空的**（只有一个 `__init__.py`），
 看起来是之前留的坑位。
 
-### 8. 没有全局异常兜底
+### 8. 全局异常兜底（**部分已做**，v3.14）
 
-**现状**：`main.py:207 on_action_detected()` 是 Qt 槽函数，内部没有 try。
-且 `start_execution()` 之外的初始化（`Director(...)`）也没有 try。
+**已做**：`controller.on_action_detected` 外面包了 try/except + `log.exception`，
+原方法体拆成 `_handle_action`。
 
-**后果**：槽函数里抛异常，PySide6 默认只打一行 traceback 到 stderr
-（打包成 `-w` 无控制台后就**彻底看不见**）。程序不会崩，但**状态机卡死**，
-玩家只看到"按什么都没反应"，没有任何提示。
+**顺带纠正一个旧结论**：这里原来写"程序不会崩，只是状态机卡死"——**是错的**。
+PySide6 在槽里遇到未捕获异常会打 traceback 然后 **abort 整个进程**；
+`-w` 打包没有 stderr，现象就是"按了没反应、悬浮窗消失、日志空白"。
 
-**建议**：在 `on_action_detected` 和 `on_tick` 外层包一层：
+**还没做**：
+
+- `on_tick`（心跳槽）没有同样的兜底，异常一样会带走进程
+- 失败时没给玩家任何提示。建议只弹一次：
 
 ```python
 try:

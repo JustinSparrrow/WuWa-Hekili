@@ -172,6 +172,24 @@ class TestNewSyntax(unittest.TestCase):
         self.assertTrue(a["uncancellable"])
         self.assertEqual(a["duration_ms"], 700)
 
+    def test_action_name(self):
+        """`[动作名]` 钉死这一步是哪一招，账本靠它不用再猜。"""
+        acts = self.p.parse("爱a2[夏弥尔之星第一段伤害]e")
+        self.assertEqual(acts[0]["action"], "夏弥尔之星第一段伤害")
+        self.assertEqual(acts[0]["variant"], "2", "action 不改判定，type/variant 照旧")
+        self.assertNotIn("action", acts[1], "没写就不该凭空多出这个字段")
+
+    def test_action_name_with_other_modifiers(self):
+        acts = self.p.parse("爱a3+{700}[某招式伤害]")
+        a = acts[0]
+        self.assertEqual((a["variant"], a["hold"], a["duration_ms"], a["action"]),
+                         ("3", True, 700, "某招式伤害"))
+
+    def test_empty_action_name_is_error(self):
+        acts, diags = self.p.parse_with_diagnostics("爱a[]")
+        self.assertTrue(any(d.is_error and d.code == "E007" for d in diags))
+        self.assertNotIn("action", acts[0])
+
 
 class TestDiagnostics(unittest.TestCase):
     """容错的核心：错误必须能被看见、能定位。"""
@@ -244,6 +262,10 @@ class TestRoundTrip(unittest.TestCase):
     def test_roundtrip_parallel(self):
         rendered = self._roundtrip("琳z&q")
         self.assertIn("&", rendered)
+
+    def test_roundtrip_action_name(self):
+        rendered = self._roundtrip("爱a2[夏弥尔之星第一段伤害]莫e")
+        self.assertIn("[夏弥尔之星第一段伤害]", rendered)
 
 
 class TestRealRoutine(unittest.TestCase):
