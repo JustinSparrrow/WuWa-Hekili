@@ -65,6 +65,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.28](v3.28-提升至只记补差.md) | 「由A提升至B」只记补差 B-A（A 是重复计算）+ 治疗/额外倍率归位 | "打，把 specialFinal1 的 8 条都清掉" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
 | [v3.29](v3.29-公式图与特殊处理登记.md) | 公式图 + 特殊处理登记表 + 角色资源设计稿；发现 scaling.json 是空的 | "把计算公式这张图片加上…角色资源设计一下" | `calc/README.md`、`docs/diagrams/damage-formula.svg`（新）、`docs/axis-resources.md`（新） |
 | [v3.30](v3.30-缩放可疑角色排除.md) | 4 个"缩放可疑"逐个排除：效应/治疗/转模，不是缩放问题 | "查下这 4 个角色在攻略里是怎么缩放的" | `data/combat/scaling.json`、`calc/README.md` |
+| [v3.31](v3.31-对外提问清单.md) | 对外提问清单：A 机制 / B 数据 / C 实测 / D 工程，每条不读代码可回答 | "把问题具体总结一下，我拿去问知道的人" | `docs/open-questions.md`（新）、`docs/README.md` |
 
 ## 每份记录必含的六段
 
