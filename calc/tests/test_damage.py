@@ -169,5 +169,34 @@ class TestEffectUptime(unittest.TestCase):
         self.assertAlmostEqual(e.full_value, 18)
 
 
+class TestPanelRounding(unittest.TestCase):
+    """
+    白值取整：配表里 35/61 个角色的满级白值是 x.5，游戏面板只显示整数。
+
+    口径来自社群引擎（代号 CC）：先 `round(白值)`，再让百分比去乘，
+    最后 `白值 + round(固定值 + 白值×百分比)`。
+    不取整的话，攻击百分比越高差得越多，而且**只在半数角色身上偏低** ——
+    做横向对比时会误以为那些角色本身弱一点。
+    """
+
+    def test_half_up_not_bankers(self):
+        """Python 的 round 是银行家舍入（312.5 → 312），必须自己写 .5 向上。"""
+        from calc.core.panel import _round_half_up
+        self.assertEqual(_round_half_up(312.5), 313)
+        self.assertEqual(_round_half_up(287.5), 288)
+        self.assertEqual(_round_half_up(457.5), 458)
+        self.assertEqual(_round_half_up(100.4), 100)
+
+    def test_fractional_base_atk_is_rounded(self):
+        from calc.core.panel import compute_panel
+        from storage import dao
+        ch = dao.get_character("卡提希娅")
+        if ch is None or ch.atk_90 is None:
+            self.skipTest("库里没有这个角色")
+        p = compute_panel(ch, None, [], include_traits=False)
+        self.assertEqual(p.base_atk, 313.0, "312.5 应取整成 313（和参考实现一致）")
+        self.assertEqual(p.atk, p.base_atk, "没有百分比加成时面板 = 白值")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

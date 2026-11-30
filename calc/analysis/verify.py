@@ -110,10 +110,13 @@ def _panel_checks() -> list[Check]:
         _truth("无攻击%时攻击加成记为 0", bare.atk_pct == 0, g, str(bare.atk_pct)),
     ]
 
-    # 差分：攻击加成有两条等价路径，结果必须一致
+    # 差分：攻击加成有两条等价路径，结果必须一致。
+    # 注意口径 —— 白值先取整、百分比部分单独四舍五入（见 panel._round_half_up）：
+    # `总攻 = 整(白值) + 四舍五入(固定值 + 白值 × 攻击%)`。
+    from calc.core.panel import _round_half_up
     p = compute_panel(ch, None, [], include_traits=False, extra={"atk_pct": 18.0})
-    path_a = p.base_atk * (1 + 18.0 / 100)
-    path_b = p.base_atk + p.base_atk * 18.0 / 100
+    path_a = p.base_atk + _round_half_up(p.base_atk * 18.0 / 100)
+    path_b = p.base_atk + _round_half_up(p.base_atk * 0.18)
     out.append(_near("面板攻击两条路径一致（差分）", p.atk, path_a, g, tol=0.15))
     out.append(_near("两条路径本身一致（差分）", path_a, path_b, g, tol=1e-9))
 
@@ -132,8 +135,9 @@ def _panel_checks() -> list[Check]:
     w = dao.list_weapons(min_rarity=1, weapon_type=ch.weapon_type)
     if w:
         pw = compute_panel(ch, w[0], [], include_traits=False)
-        out.append(_truth("基础攻击 = 角色 + 武器白值",
-                          pw.base_atk == float(ch.atk_90 or 0) + float(w[0].max_atk or 0),
+        out.append(_truth("基础攻击 = 角色 + 武器白值（取整后）",
+                          pw.base_atk == float(_round_half_up(
+                              float(ch.atk_90 or 0) + float(w[0].max_atk or 0))),
                           g, f"{pw.base_atk}"))
     return out
 

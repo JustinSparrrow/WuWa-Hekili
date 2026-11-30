@@ -53,6 +53,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.16](v3.16-步骤动作名字段.md) | 步骤加 `action` 字段（`[动作名]` 语法）+ 账本不再猜 | "先把步骤加 action 字段，账本那 27 步先按猜来" | `hekili/core/script_parser.py`、`tools/checks/{axis_ledger,routine_lint}.py`、`docs/routine-syntax.md` |
 | [v3.17](v3.17-伤害类型以描述为准.md) | 伤害类型改读技能描述（193 段「视为其他伤害」） | "角色技能文本里面有很多种诸如此类的视作其他伤害，你都得修改过来" | `calc/sources/action_type.py`（新）、`storage/dao.py`、`tools/checks/axis_ledger.py`、`build.bat` |
 | [v3.18](v3.18-三类伤害.md) | 伤害分三条轴（属性/类别/类型）+ 偏谐独立 + 修「X vs X伤害」 | "震谐都是有buff的啊……这部分错了我们上层建筑就全错了" | `calc/sources/{action_type,effects}.py`、`calc/analysis/damage.py`、`tools/checks/axis_ledger.py`、`docs/damage-formula.md` |
+| [v3.19](v3.19-和椰果引擎对拍.md) | 和椰果引擎逐数对拍（49 组全一致）+ 白值取整 | "和椰果的拉表工具对比一下，我们是否正确" | `calc/core/panel.py`、`calc/core/zones.py`、`calc/analysis/verify.py`、`calc/tests/{test_zones,test_damage}.py`、`docs/damage-formula.md` |
 
 ## 每份记录必含的六段
 

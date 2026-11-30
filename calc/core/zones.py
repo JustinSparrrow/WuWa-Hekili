@@ -108,5 +108,8 @@ def damage(bases: float, motion: float, *, bonus: float = 0.0, deepen: float = 0
     d *= crit_expectation(crit_rate, crit_dmg)
     if enemy_level is not None:
         d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
-    d *= resist_multiplier(enemy_res, res_pen, res_down)
+        d *= resist_multiplier(enemy_res, res_pen, res_down)
+    # 没给敌人等级 = **没有敌人**，抗性区也要回 1.0。
+    # 以前只跳过防御区、抗性照乘默认的 10%，于是"裸伤"比参考实现低 10%，
+    # 而两边都叫"不计敌人"，对拍时差这 10% 会被误判成公式错。
     return d

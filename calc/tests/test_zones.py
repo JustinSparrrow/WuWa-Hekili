@@ -129,5 +129,53 @@ class TestMultipliers(unittest.TestCase):
                                   1 + 1.0, places=2)
 
 
+class TestReferenceParity(unittest.TestCase):
+    """
+    和社群计算引擎（代号 CC）**逐项对拍**的固定值。
+
+    这些期望值不是"我们算出来觉得对"，而是把同一组输入（面板 1000、倍率 100%、
+    暴击 5/150、敌人 90 级 10% 抗性…）喂给那套引擎跑出来的原值。
+    它的许可协议是 Unlicense（公有领域），公式可逐条审查 ——
+    所以这组数可以当"外部真值"用，而不是自说自话。
+
+    覆盖的乘区：暴击 → 增伤 → 加深 → 防御 → 抗性 → 减防/穿防/减抗。
+    没覆盖的：易伤 / 最终 / 谐度 / 同奏 —— **我们还没建模**（见 zones.damage 的说明）。
+    """
+
+    BASE = 1000.0
+
+    def _check(self, expected: float, **kw) -> None:
+        got = Z.damage(self.BASE, 100.0, **kw)
+        self.assertAlmostEqual(got, expected, places=3,
+                               msg=f"输入 {kw} 得到 {got}，参考实现是 {expected}")
+
+    def test_bare_panel(self):
+        self._check(1025.0)
+
+    def test_bonus_and_deepen(self):
+        """增伤 × 加深 是两个独立乘区：1.4 × 1.2，不是 1 + 0.6。"""
+        self._check(1722.0, bonus=40, deepen=20)
+
+    def test_enemy_defense_and_resist(self):
+        self._check(776.944591029, bonus=40, deepen=20, enemy_level=90, enemy_res=10)
+
+    def test_penetration(self):
+        """防御区是乘算、抗性区是加算 —— 这里两个同时出现，最容易记反。"""
+        self._check(982.882473623, bonus=40, deepen=20, enemy_level=90,
+                    enemy_res=10, def_pen=20, res_down=15)
+
+    def test_crit_and_def_down(self):
+        self._check(3543.655651208, bonus=120, deepen=60, crit_rate=80, crit_dmg=240,
+                    enemy_level=90, enemy_res=10, def_down=10)
+
+    def test_negative_resist(self):
+        """负抗性收益减半：-20% 只等于 +10%。"""
+        self._check(565.237467018, enemy_level=90, enemy_res=-20)
+
+    def test_high_resist(self):
+        """80% 以上换成反比函数，收益骤降。"""
+        self._check(93.427680499, enemy_level=90, enemy_res=90)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

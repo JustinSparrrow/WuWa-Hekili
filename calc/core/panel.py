@@ -32,6 +32,17 @@ from dataclasses import dataclass, field
 from calc.core.zones import BASE_CRIT_DMG, BASE_CRIT_RATE, crit_expectation
 from storage import dao
 
+def _round_half_up(x: float) -> int:
+    """
+    四舍五入（.5 向上），**不能用内置 round**。
+
+    Python 的 `round` 是银行家舍入：`round(312.5) == 312`（往偶数靠）。
+    JS 的 `Math.round(312.5) == 313`。配表里正好有 312.5 这样的白值，
+    差这 1 点会让对拍永远差 1 —— 而且只在部分角色上出现，很难发现。
+    """
+    return int(x + 0.5) if x >= 0 else -int(-x + 0.5)
+
+
 # 游戏固定的基础值，不随角色变。
 # 暴击两个常量从 zones 里取 —— 公式库里只留一份定义，这里只是转发。
 BASE_ENERGY_REGEN = 100.0
@@ -126,7 +137,16 @@ def compute_panel(character: dao.CharacterMeta,
 
     char_atk = float(character.atk_90 or 0)
     weapon_atk = float(weapon.max_atk or 0) if weapon else 0.0
-    base_atk = char_atk + weapon_atk
+
+    # **白值先取整**，再让百分比去乘。
+    #
+    # 配表里 35/61 个角色的满级白值是 x.5（287.5 / 312.5 / 462.5…），
+    # 但游戏面板只显示整数，社群工具（代号 CC）也是 `round(base)` 之后再算百分比。
+    # 不取整的话，攻击百分比越高差得越多：200% 攻击的配装会低 1.5 点，
+    # 而且**只在这些角色身上偏低**，做横向对比时看起来像"这个角色弱一点"。
+    base_atk = float(_round_half_up(char_atk + weapon_atk))
+    base_hp = float(_round_half_up(float(character.hp_90 or 0)))
+    base_def = float(_round_half_up(float(character.def_90 or 0)))
 
     atk_pct = bonus.get("atk_pct", 0.0)
     atk_flat = bonus.get("atk_flat", 0.0)
@@ -135,19 +155,20 @@ def compute_panel(character: dao.CharacterMeta,
     def_pct = bonus.get("def_pct", 0.0)
     def_flat = bonus.get("def_flat", 0.0)
 
-    # 固定值在乘完百分比之后才加 —— 它不吃加成（见模块 docstring）
+    # 固定值在乘完百分比之后才加 —— 它不吃加成（见模块 docstring）。
+    # 合计取整：面板显示的是整数，社群工具也是 `base + round(flat + base×pct%)`。
     p = Panel(
         base_atk=base_atk,
-        atk=round(base_atk * (1 + atk_pct / 100) + atk_flat, 1),
+        atk=float(base_atk + _round_half_up(atk_flat + base_atk * atk_pct / 100)),
         atk_pct=round(atk_pct, 2),
         atk_flat=round(atk_flat, 1),
         crit_rate=round(BASE_CRIT_RATE + bonus.get("crit_rate", 0.0), 2),
         crit_dmg=round(BASE_CRIT_DMG + bonus.get("crit_dmg", 0.0), 2),
         energy_regen=round(BASE_ENERGY_REGEN + bonus.get("energy_regen", 0.0), 2),
-        hp=round(float(character.hp_90 or 0) * (1 + hp_pct / 100) + hp_flat, 1),
+        hp=float(base_hp + _round_half_up(hp_flat + base_hp * hp_pct / 100)),
         hp_pct=round(hp_pct, 2),
         hp_flat=round(hp_flat, 1),
-        defense=round(float(character.def_90 or 0) * (1 + def_pct / 100) + def_flat, 1),
+        defense=float(base_def + _round_half_up(def_flat + base_def * def_pct / 100)),
         def_pct=round(def_pct, 2),
         def_flat=round(def_flat, 1),
         sources={"bonus": bonus, "detail": detail,
