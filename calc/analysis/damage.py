@@ -164,6 +164,11 @@ def compute(build: Build, *, motion: float = 100.0,
     el = element if element is not None else ch.element
     zones = E.zone_sums(effs, damage_type=dt, element=el, action=action)
 
+    # 谐度破坏增幅是**角色属性**，不在技能/武器/声骸里，所以单独加。
+    # 集谐区（直伤也吃）和谐度区（只作用于偏谐）都要用它。
+    from calc.core import tune_break as TB
+    zones["tuneBreakBoost"] = zones.get("tuneBreakBoost", 0.0) + TB.of(build.character)
+
     # 偏谐（震谐 / 集谐）**走另一条公式**：基值是敌人系数，不吃增伤和双暴，
     # 但吃谐度区 —— 和直伤恰好相反。混着算会同时多算面板、少算谐度。
     tags = {dt} if isinstance(dt, str) else set(dt or ())

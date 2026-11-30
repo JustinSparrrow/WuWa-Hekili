@@ -169,6 +169,30 @@ class TestEffectUptime(unittest.TestCase):
         self.assertAlmostEqual(e.full_value, 18)
 
 
+class TestTuneBreakBoost(unittest.TestCase):
+    """
+    谐度破坏增幅是**角色属性**，解包数据里没有（stats 只有 life/atk/def）。
+
+    漏了它的表现：集谐区恒为 1、谐度区恒为 1，偏谐伤害少 10%，直伤在
+    有集谐层数时少 1.2%/层 —— 都不报错，只是"偏低一点"。
+    """
+
+    def test_known_character(self):
+        from calc.core import tune_break as TB
+        self.assertEqual(TB.of("琳奈"), 10.0)
+        self.assertEqual(TB.of("爱弥斯"), 10.0)
+
+    def test_unknown_is_zero(self):
+        from calc.core import tune_break as TB
+        self.assertEqual(TB.of("散华"), 0.0, "没配置的按 0，宁可少算不虚高")
+
+    def test_reaches_compute(self):
+        from calc.analysis import damage as D
+        from calc.core.build import Build
+        r = D.compute(Build(character="琳奈"), motion=100.0, damage_type={"震谐"})
+        self.assertEqual(r.tune_break_boost, 10.0)
+
+
 class TestPixieRouting(unittest.TestCase):
     """偏谐类型要**自动换公式**，不能还走"面板 × 倍率"。"""
 
@@ -178,8 +202,10 @@ class TestPixieRouting(unittest.TestCase):
         from calc.core import zones as Z
         r = D.compute(Build(character="琳奈"), motion=100.0, damage_type={"震谐"})
         self.assertEqual(r.scaling, "pixie")
-        self.assertAlmostEqual(r.raw, Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 100.0),
-                               places=4)
+        # 琳奈的谐度破坏增幅是 10（角色属性，见 tune_break.json）
+        self.assertAlmostEqual(
+            r.raw, Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 100.0, tune_break_boost=10.0),
+            places=4)
         self.assertEqual(r.bonus, 0.0, "偏谐不吃增伤")
 
     def test_direct_unchanged(self):
