@@ -253,14 +253,112 @@ def summarize(rows: list[dict], per100: dict) -> dict:
     return out
 
 
+def review(raw: dict) -> list[dict]:
+    """
+    把"猜出来的"步骤按 (角色, type, variant, 名字) 归并，再去库里找同槽位候选。
+
+    为什么归并：27 步其实只有十来种，逐条看等于把同一个判断重复六遍。
+    """
+    rows = ledger(raw)
+    groups: dict[tuple, dict] = {}
+    for r in rows:
+        if r["conf"] not in ("guess", "unmapped"):
+            continue
+        key = (r["char"], r["type"], str(r["variant"] or ""), r["label"])
+        g = groups.setdefault(key, {"char": r["char"], "type": r["type"],
+                                    "variant": r["variant"], "label": r["label"],
+                                    "where": []})
+        g["where"].append(f"{r['script'][:6]}#{r['idx']}")
+
+    out = []
+    for g in groups.values():
+        hint = SLOT_HINT.get(g["type"], g["type"])
+        g["slot"] = hint
+        g["cands"] = dao.find_actions(g["char"], slot=hint, kind="dmg")
+        clean = (g["label"] or "").rstrip("?")
+        g["exact"] = any(c.label == clean for c in g["cands"])
+        out.append(g)
+
+    # 同一个名字被两个变体指到 —— 双形态角色最容易出这种错
+    shared: dict[tuple, set] = {}
+    for r in rows:
+        if r["conf"] in ("guess", "unmapped") and r["label"]:
+            shared.setdefault((r["char"], r["label"].rstrip("?")), set()).add(
+                str(r["variant"] or ""))
+    for g in out:
+        g["shared_variants"] = sorted(
+            shared.get((g["char"], (g["label"] or "").rstrip("?")), set()))
+    return out
+
+
+#: 同一个槽位里混着别的动作族（basic 槽里既有普攻也有重击/空中/闪避），
+#: 判"有没有选错"时只看同族，不然 18 条候选全是噪音。
+_FAMILY_SKIP = ("普攻", "重击", "空中", "闪避", "震谐")
+
+
+def _family(cands: list, atype: str) -> list:
+    if atype == "heavy":
+        return [c for c in cands if "重击" in c.label]
+    if atype == "skill":
+        return [c for c in cands if not any(w in c.label for w in _FAMILY_SKIP)]
+    return cands
+
+
+def _rank(cands: list, label: str) -> list:
+    """按名字相似度排，让人一眼看到最可能的那条（同槽位动辄十几条）。"""
+    import difflib
+    clean = (label or "").rstrip("?")
+    return sorted(cands, key=lambda c: -difflib.SequenceMatcher(None, clean, c.label).ratio())
+
+
+def _fmt_cands(cands: list, limit: int = 4) -> str:
+    items = [f"{c.label}（{c.effective:.1f}%×{c.hits}）" for c in cands[:limit]]
+    more = f"；…同槽位共 {len(cands)} 条" if len(cands) > limit else ""
+    return ("；".join(items) + more) if items else "（该槽位没有伤害条目）"
+
+
+def print_review(groups: list[dict]) -> None:
+    total_steps = sum(len(g["where"]) for g in groups)
+    print(f"# 待确认动作对照表（{total_steps} 步 / {len(groups)} 种）\n")
+    print("候选按**名字相似度**排序，不是按倍率。倍率只用来判断「这两个是不是同一招」。\n")
+    print("| 轴#步 | 角色 | 类型·变体 | 账本用的名字 | 库里同槽位候选（倍率×段数） | 判断 | 建议 |")
+    print("|---|---|---|---|---|---|---|")
+    for g in groups:
+        where = "、".join(g["where"])
+        kind = f"{g['type']}" + (f"·v{g['variant']}" if g["variant"] else "")
+        clean = (g["label"] or "").rstrip("?")
+        fam = _family(g["cands"], g["type"])
+        ranked = _rank(fam or g["cands"], g["label"])
+        if not g["exact"]:
+            judge, advice = "✗ 该槽位没有这个名字", "从候选里挑一条，或回去确认这一步到底是什么动作"
+        elif len(fam) == 1:
+            judge, advice = "✓ 同类只有这一条", f"落 `{clean}`"
+        else:
+            judge = f"⚠ 同类 {len(fam)} 条（同槽位共 {len(g['cands'])} 条）"
+            advice = f"名字对得上就先落 `{clean}`；若有更合理的从候选里挑"
+        if len(g["shared_variants"]) > 1:
+            vs = "/".join("v" + x if x else "无变体" for x in g["shared_variants"])
+            judge += f"；**{vs} 撞同一个动作**"
+            advice = "这几步在游戏里不是同一招，**至少要改掉一个**"
+        print(f"| {where} | {g['char']} | {kind} | {g['label']} | "
+              f"{_fmt_cands(ranked)} | {judge} | {advice} |")
+    print()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="轴伤害账本")
     ap.add_argument("routine", help="剧本 JSON 路径")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--review", action="store_true",
+                    help="只打印待确认动作的对照表（Markdown，拿去人工过一遍）")
     args = ap.parse_args()
 
     with open(args.routine, encoding="utf-8") as f:
         raw = json.load(f)
+
+    if args.review:
+        print_review(review(raw))
+        return 0
 
     rows = ledger(raw)
     chars = sorted({r["char"] for r in rows})
