@@ -21,7 +21,7 @@
 | A5 覆盖率 | ✅ 有方案：按游戏时间轴 `active_buffs[id, expire]`，用命中帧判定 | 需要先有帧数据（B1） |
 | A6 多标签 | ✅ 拆 `DamageTag`（伤害归属）/ `CastTag`（触发钩子） | 概念先记下，暂不动 |
 | A7 敌人数值 | ✅ **已用第二个实现交叉验证**：防御 1512、等级常数 3674、偏谐 716.22×14/3/1 全对 | 已完成 |
-| B1 帧数据 | ✅ `wuwalab.com`（60fps，含 earliest_cancel / time_stop / landing_frame） | 需要确认许可与抓取方式 |
+| B1 帧数据 | ✅ `wuwalab.com`（60fps，含 earliest_cancel / time_stop / landing_frame） | ⚠ **无开源协议**（页脚 © 2026 WuwaLAB，Discord 登录 + Patreon/Ko-fi）：**不要爬取随仓库分发**。要么找作者问授权，要么只本地校对自录视频 |
 | B2 字幕/ASR | ✅ `/x/player/wbi/v2` + `SenseVoice-small(int8) + sherpa-onnx`（~18x 实时） | 换转写后端 |
 | B3 user_echo | ✅ 确认无背包接口，只能 `getRoleDetail` 拿 5 件 | 接受，不再找 |
 | B4 特效 | ✅ 改用 LLM 批量预处理 + JSON Schema | 排期 |
