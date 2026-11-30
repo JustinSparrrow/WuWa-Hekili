@@ -52,10 +52,14 @@ class TestZonePriority(unittest.TestCase):
         """
         「伤害**倍率**提升」是抬高倍率，不是增伤。
 
-        今汐「变奏技能蟠龙清辉伤害倍率增加50%」= 那一段 ×1.5，
+        今汐「变奏技能蟠龙清辉伤害倍率提升50%」= 特殊乘区 ×1.5，
         判成增伤会算成 +50%（差很多，因为增伤是加法）。
+
+        注意措辞：**「倍率提升」和「倍率增加」在参考实现里是两个乘区** ——
+        提升 → specialFinal1，增加 → extraRatio（加到倍率上）。
+        这里的真实文本是「提升」。
         """
-        b = _one("变奏技能蟠龙清辉伤害倍率增加50%")
+        b = _one("变奏技能蟠龙清辉伤害倍率提升50%")
         self.assertEqual(b.zone, "multBoost")
 
     def test_each_layer_is_not_interval(self):

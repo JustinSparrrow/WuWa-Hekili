@@ -125,6 +125,11 @@ def _skill_type_before_damage(clause: str) -> str | None:
     return best[1] if best else None
 
 
+#: 「此次伤害为 X 伤害」——只用来给「额外一击」定位归属
+_DECL_TYPE_RE = re.compile(
+    r"(?:此次|该次|本次|该|此)?伤害(?:为|视为|算作|作为)\s*([\u4e00-\u9fa5]{2,6}?伤害)")
+
+
 def _damage_type_of(clause: str) -> str | None:
     """
     伤害类型。四层判定，从确定到兜底：
@@ -349,12 +354,18 @@ def _zone_of(text: str) -> str | None:
     # 「伤害倍率增加50%」是**抬高技能倍率**，不是增伤乘区 ——
     # 今汐「变奏技能蟠龙清辉伤害倍率增加50%」等于那一段直接 ×1.5。
     # 必须排在「伤害加成/提升」之前，否则会被归进增伤区，算成 +50%。
-    # 「额外倍率」是**加到倍率上**（`motion + 额外倍率×段数`），
-    # 和「倍率提升 X%」（特殊乘区 1+X%）不是一回事。珂莱塔三链的 1032% 属于前者。
-    if "倍率" in text and "额外" in text:
+    # 「额外倍率 / 倍率增加」是**加到倍率上**（`motion + 额外×段数`）；
+    # 「倍率提升」是特殊乘区（1+X%）。参考实现就是按这个措辞分的：
+    #   琳奈「幻光折跃的伤害倍率**提升**120%」→ specialFinal1
+    #   忌炎「克己伤害倍率**增加**120%」      → extraRatio
+    if "额外倍率" in text or ("倍率" in text and "增加" in text):
         return "extraRatio"
     if "倍率" in text:
         return "multBoost"
+    # 「额外造成 X% 攻击的伤害」「额外进行一次攻击」——这类是**多打一段**，
+    # 不是给已有伤害加成。珂莱塔三链 1032%、相里要一链 8%×6 都属于这种。
+    if ("额外造成" in text or "额外进行" in text) and "伤害" in text:
+        return "extraRatio"
     # **暴击必须在「伤害提升」之前判**：
     # 「共鸣回路冰绽的暴击伤害提升100%」含「伤害提升」，
     # 排在后面会被归成「增伤（限暴击伤害）」，数值一样但乘区完全不同。
@@ -673,7 +684,14 @@ def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
 
             # 「200%额外倍率」这种写法没有"提升/增加"动词，但它就是个加成 ——
             # 只放过这一种，别把"造成200%攻击的伤害"（纯倍率描述）也放进来。
-            if not any(v in clause for v in CHANGE_VERBS) and "额外倍率" not in clause:
+            # 「额外造成…伤害」没有"提升/增加"动词，但它确实是一段伤害；
+            # 只放过这几个词，别把"造成200%攻击的伤害"（纯倍率描述）也放进来。
+            # 珂莱塔三链被逗号切开后，"额外"留在前半句，所以要连句子一起看。
+            extra_hit = ("额外" in sentence and "伤害" in clause
+                         and re.search(r"\d+(?:\.\d+)?\s*%", clause) is not None)
+            if not any(v in clause for v in CHANGE_VERBS) \
+                    and "额外倍率" not in clause and "额外造成" not in clause \
+                    and "额外进行" not in clause and not extra_hit:
                 continue
             # 换算公式不是固定加成：「每超过1%的共鸣效率计算为0.2%的伤害提升」
             # 这里的 1 和 0.2 都是**比率**，真实数值取决于共鸣效率有多少。
@@ -681,10 +699,28 @@ def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
             if "计算为" in clause:
                 continue
             zone = raw_zone
+            # 「造成珂莱塔1032%攻击的冷凝伤害」单独看会被"攻击"判成 atkPct；
+            # 有句子级「额外」且这句没有增益动词时，它就是一次额外伤害。
+            if extra_hit and not any(v in clause for v in CHANGE_VERBS):
+                zone = "extraRatio"
             if zone is None:
-                continue
-            dtype = None if (zone in PANEL_ZONES or zone in GLOBAL_ZONES) \
-                else _damage_type_of(clause)
+                # 「…，额外进行一次攻击，造成 X% 攻击的伤害」——分句之后「额外」
+                # 留在了前半句，后半句只剩一个纯倍率描述。靠句子级的「额外」兜住。
+                if "额外" in sentence and "伤害" in clause and re.search(r"\d+(?:\.\d+)?\s*%", clause):
+                    zone = "extraRatio"
+                else:
+                    continue
+            # 额外倍率要挂到"这次多打的伤害算什么类型"，类型常常写在**下一句**
+            # （`…造成450%的衍射伤害，该次伤害为重击伤害`），所以按整句取。
+            if zone in PANEL_ZONES or zone in GLOBAL_ZONES:
+                dtype = None
+            elif zone == "extraRatio":
+                # 「造成 450% 的衍射伤害，该次伤害为重击伤害」——元素在前提早返回 None，
+                # 会漏掉后半句真正的归属，所以这里只看"伤害为/视为 X"的声明。
+                m = _DECL_TYPE_RE.search(sentence)
+                dtype = m.group(1) if m else _damage_type_of(clause)
+            else:
+                dtype = _damage_type_of(clause)
             elem = _element_of(clause)
             for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%", clause):
                 value = _to_float(m.group(1))
