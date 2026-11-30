@@ -69,6 +69,46 @@ def resist_multiplier(base_res: float, res_pen: float = 0.0,
     return 1 / ((r + 0.2) * 5)
 
 
+def vuln_multiplier(dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
+                    enemy_reduction: float = 0.0) -> float:
+    """
+    易伤区（对敌）。「使目标受到 X% 伤害提升」走这里，**和增伤不是一个区**。
+
+    公式是 `max(0, 1 + (易伤 - 穿免 - 敌人免伤) / 100)`：
+    三项同区加算，穿免专门抵消敌人的免伤。
+
+    和「受到伤害降低」一字之差、含义相反 —— 后者是减伤，不是易伤。
+    解析时只认「受到伤害提升 / 增加」，遇到「降低」必须放过。
+    """
+    return max(0.0, 1 + (dmg_taken_inc - dmg_red_pen - enemy_reduction) / 100)
+
+
+def tune_strain_multiplier(tune_break_boost: float, layers: float) -> float:
+    """
+    集谐区：`1 + 0.0012 × 谐度破坏增幅 × 集谐·干涉层数`。
+
+    0.0012 是「每点增幅、每层干涉」的换算率（社群实测口径），
+    所以 100 点增幅、3 层 = +36% —— 震谐队的伤害大头就在这一项。
+    """
+    return 1 + 0.0012 * tune_break_boost * layers
+
+
+def tune_break_multiplier(tune_break_boost: float) -> float:
+    """
+    谐度区：`1 + 谐度破坏增幅 / 100`。
+
+    **只用于偏谐伤害（`tune` 公式），不乘直伤。** 参考实现里直伤链是
+    `加深 → 增伤 → 易伤 → 抗性 → 防御 → 集谐 → 同奏 → 最终 → 特殊 → 暴击`，
+    没有这一项；它在 `tune` 链里才出现。挂错链会让带增幅的队伍凭空翻倍。
+    """
+    return 1 + tune_break_boost / 100
+
+
+def unison_multiplier(layers: float) -> float:
+    """同奏区：每层【同奏增益】+3%，`1 + 0.03 × 层数`。"""
+    return 1 + 0.03 * layers
+
+
 def crit_expectation(crit_rate: float, crit_dmg: float) -> float:
     """
     暴击期望倍率 = 1 + 等效暴击率 × (暴伤 - 1)。
@@ -95,17 +135,32 @@ def damage(bases: float, motion: float, *, bonus: float = 0.0, deepen: float = 0
            enemy_level: int | None = None, char_level: int = 90,
            enemy_res: float = 10.0,
            def_down: float = 0.0, def_pen: float = 0.0,
-           res_pen: float = 0.0, res_down: float = 0.0) -> float:
+           res_pen: float = 0.0, res_down: float = 0.0,
+           dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
+           enemy_reduction: float = 0.0,
+           final: float = 0.0, special1: float = 0.0, special2: float = 1.0,
+           tune_break_boost: float = 0.0, tune_strain_layers: float = 0.0,
+           unison_layers: float = 0.0) -> float:
     """
-    单段期望伤害。`enemy_level=None` 时不计防御区（回 1.0），用于只看相对差异。
+    单段期望伤害，**十个乘区全齐**（和社群引擎同一条链）。
 
-    这是"裸伤"口径：不含易伤、最终、特殊、集谐/谐度/同奏那些区。
-    缺了它们不影响**同一角色换配装**的比较（都是公因子），但算绝对值时会偏低。
+    `enemy_level=None` 时不打敌人：防御和抗性都回 1.0。
+
+    乘区顺序不影响乘积（全是乘法），但 `special` 内部是
+    `(special1 ? 1+s1% : 1) × special2`，别摊平成加法。
     """
     d = bases * (motion / 100)
     d *= deepen_multiplier(deepen)
     d *= bonus_multiplier(bonus)
+    d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
     d *= crit_expectation(crit_rate, crit_dmg)
+    d *= tune_strain_multiplier(tune_break_boost, tune_strain_layers)
+    # **谐度区不进直伤链**：参考实现里 `tuneBreak = 1 + 增幅/100` 只挂在
+    # 「偏谐伤害（tune）」那条公式上，直伤链是 集谐 → 同奏 → 最终。
+    # 挂在直伤上会让带增幅的队伍凭空翻倍。
+    d *= unison_multiplier(unison_layers)
+    d *= 1 + final / 100
+    d *= (1 + special1 / 100 if special1 else 1) * special2
     if enemy_level is not None:
         d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
         d *= resist_multiplier(enemy_res, res_pen, res_down)

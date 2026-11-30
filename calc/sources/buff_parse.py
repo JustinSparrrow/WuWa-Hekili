@@ -52,9 +52,15 @@ def normalize_text(text: str | None) -> str:
     return (text or "").translate(_FULLWIDTH)
 
 # 真乘区：会进伤害计算
+#: 全局乘区：吃全队所有伤害，不挂伤害类型限制
+GLOBAL_ZONES = frozenset({"finalDmg", "dmgTakenInc", "tuneBreakBoost",
+                          "tuneStrainLayer", "unisonBoonLayer"})
+
 MULTIPLIER_ZONES = frozenset({
     "atkPct", "hpPct", "defPct", "critRate", "critDmg", "energyRegen",
     "bonusDmg", "deepenDmg", "defPen", "resDown", "healBonus",
+    "dmgTakenInc", "finalDmg", "specialFinal1",
+    "tuneBreakBoost", "tuneStrainLayer", "unisonBoonLayer",
     # 倍率提升不是「乘区」，但它直接改伤害、必须被解析出来 ——
     # 所以算 multiplier（会出现在 gains 里），但不进 effects.DAMAGE_ZONES
     # （不能按 1+sum 相加，那是给增伤用的算法）。
@@ -344,6 +350,21 @@ def _zone_of(text: str) -> str | None:
         return "critDmg"
     if "暴击" in text:
         return "critRate"
+    # 易伤：**只认「受到伤害提升 / 增加」**。「受到伤害降低」是减伤（另一套机制），
+    # 两者只差一个字，判错会让全队伤害凭空高 20%，而且看不出来。
+    if "受到伤害提升" in text or "受到伤害增加" in text or "受到伤害提高" in text:
+        return "dmgTakenInc"
+    # 最终伤害：独立乘区，不能并进增伤。
+    # 「每层/每点…最终伤害提升」是层数换算（集谐、同奏），这里不接 —— 没有层数，
+    # 接成固定值等于把 3% 当成 3%×N 的常驻，宁可不算。
+    if "最终伤害" in text:
+        if "每层" in text or "每点" in text:
+            return None
+        return "finalDmg"
+    # 谐度破坏增幅：必须带「提升/增加」，否则「每点谐度破坏增幅计入…」这种
+    # 换算句会被误判成固定增幅，数值完全不同量级。
+    if "谐度破坏增幅" in text and ("提升" in text or "增加" in text):
+        return "tuneBreakBoost"
     if "伤害加成" in text or "伤害提升" in text or "额外提升" in text:
         return "bonusDmg"
     if "共鸣效率" in text:
@@ -388,8 +409,10 @@ def classify(clause: str, local: str = "") -> tuple[str, str | None, str | None]
     zone = (local and _zone_of(local)) or _zone_of(clause)
     if zone is None:
         return None
-    # 面板属性不挂伤害类型（见 PANEL_ZONES）
-    if zone in PANEL_ZONES:
+    # 面板属性 / 全局乘区不挂伤害类型。
+    # 「造成的最终伤害提升 20%」里的"最终伤害"是乘区名，不是伤害类型 ——
+    # 不剥掉的话它会变成一个永远匹配不上的条件，等于白写。
+    if zone in PANEL_ZONES or zone in GLOBAL_ZONES:
         dtype = None
     return zone, dtype, elem
 
@@ -644,7 +667,8 @@ def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
             zone = raw_zone
             if zone is None:
                 continue
-            dtype = None if zone in PANEL_ZONES else _damage_type_of(clause)
+            dtype = None if (zone in PANEL_ZONES or zone in GLOBAL_ZONES) \
+                else _damage_type_of(clause)
             elem = _element_of(clause)
             for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%", clause):
                 value = _to_float(m.group(1))

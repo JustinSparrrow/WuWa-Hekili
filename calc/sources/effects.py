@@ -94,6 +94,9 @@ ZONE_CN = {
     "energyRegen": "共鸣效率",
     "bonusDmg": "增伤", "deepenDmg": "加深", "multBoost": "倍率",
     "defPen": "无视防御", "resDown": "减抗",
+    "dmgTakenInc": "易伤", "finalDmg": "最终伤害",
+    "specialFinal1": "特殊乘区", "tuneBreakBoost": "谐度破坏增幅",
+    "tuneStrainLayer": "集谐干涉层数", "unisonBoonLayer": "同奏增益层数",
     "healBonus": "治疗加成", "heal": "治疗量",
     "duration": "持续", "stacks": "层数",
     "interval": "间隔", "restore": "回能", "cap": "上限",
@@ -105,8 +108,16 @@ PANEL_ZONES = frozenset({
     "critRate", "critDmg", "energyRegen", "healBonus",
 })
 
-# 伤害乘区
-DAMAGE_ZONES = frozenset({"bonusDmg", "deepenDmg", "defPen", "resDown"})
+# 伤害乘区。
+#
+# 前四个是 1.x 就有的；后六个是 3.x 加的（易伤 / 最终 / 特殊 / 谐度 / 集谐 / 同奏）。
+# **名字和社群引擎（代号 CC）的 action id 一模一样** —— 不是巧合：对拍时两边要
+# 能直接对上，改名就等于给自己造一层翻译。
+DAMAGE_ZONES = frozenset({
+    "bonusDmg", "deepenDmg", "defPen", "resDown",
+    "dmgTakenInc", "finalDmg", "specialFinal1",
+    "tuneBreakBoost", "tuneStrainLayer", "unisonBoonLayer",
+})
 
 _PANEL_FIELD = {
     "atkPct": "atk_pct", "atkFlat": "atk_flat",
@@ -210,7 +221,8 @@ def _as_tags(damage_type) -> frozenset[str]:
     return frozenset(_norm_tag(x) for x in damage_type)
 
 
-def matches(e: Effect, damage_type=None, element: str | None = None) -> bool:
+def matches(e: Effect, damage_type=None, element: str | None = None,
+            action: str | None = None) -> bool:
     """
     条件匹配。规则是**限定条件必须被满足，未限定则通吃**：
 
@@ -223,9 +235,15 @@ def matches(e: Effect, damage_type=None, element: str | None = None) -> bool:
     因为"没说算什么技能的伤害"就没法声称某种限定加成能吃到。
 
     `damage_type` 可以是字符串，也可以是**集合/元组**（类别 + 类型同时命中）。
+
+    `action` 是这一步的**库内动作名**。它只用来兜住一类错位：
+    加成写的是「重击·爱弥斯造成的伤害加深200%」，而这一招在技能描述里被声明成
+    「共鸣解放伤害」——按类型比永远不相等，200% 就整条丢掉。
+    名称对得上就认，因为**文案点的是这一招**，不是这个类别。
     """
     if e.damage_type and _norm_tag(e.damage_type) not in _as_tags(damage_type):
-        return False
+        if not (action and action.startswith(_norm_tag(e.damage_type) or "")):
+            return False
     if e.element and e.element != element:
         return False
     return True
@@ -265,7 +283,7 @@ def damage_zones(effects: list[Effect], *, damage_type=None,
 
 
 def zone_sums(effects: list[Effect], *, damage_type=None,
-              element: str | None = None,
+              element: str | None = None, action: str | None = None,
               include_conditional: bool = False) -> dict[str, float]:
     """
     按乘区求和，返回 `{zone: 总值}`。给算伤害用。
@@ -278,7 +296,7 @@ def zone_sums(effects: list[Effect], *, damage_type=None,
     out: dict[str, float] = {z: 0.0 for z in DAMAGE_ZONES}
     up: dict[str, float] = {}
     for e in effects:
-        if e.zone not in DAMAGE_ZONES or not matches(e, damage_type, element):
+        if e.zone not in DAMAGE_ZONES or not matches(e, damage_type, element, action):
             continue
         if e.conditional and not include_conditional:
             continue

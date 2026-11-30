@@ -169,6 +169,32 @@ class TestEffectUptime(unittest.TestCase):
         self.assertAlmostEqual(e.full_value, 18)
 
 
+class TestActionScopedBuff(unittest.TestCase):
+    """
+    「重击·爱弥斯造成的伤害加深200%」这类**点名到招式**的加成。
+
+    这招在技能描述里被声明成「共鸣解放伤害」，按类型比永远不相等 ——
+    200% 会整条丢掉，两步重击各少算 3 倍，而账本看起来完全正常。
+    所以匹配要能靠动作名兜住。
+    """
+
+    def setUp(self):
+        from calc.sources import effects as E
+        self.E = E
+        self.e = E.Effect(zone="deepenDmg", value=200, source="测试",
+                          damage_type="重击伤害")
+
+    def test_matches_by_action_name(self):
+        self.assertTrue(self.E.matches(self.e, "共鸣解放", None, "重击·爱弥斯·二段蓄力伤害"))
+
+    def test_does_not_match_other_actions(self):
+        self.assertFalse(self.E.matches(self.e, "共鸣解放", None, "共鸣解放·星辉破界而来·终结伤害"))
+
+    def test_without_action_falls_back_to_type(self):
+        """不传动作名（老调用）行为不变：只看类型。"""
+        self.assertFalse(self.E.matches(self.e, "共鸣解放"))
+
+
 class TestPanelRounding(unittest.TestCase):
     """
     白值取整：配表里 35/61 个角色的满级白值是 x.5，游戏面板只显示整数。

@@ -39,7 +39,9 @@ from calc.sources import effects as E
 from calc.core.build import Build, resolve
 from calc.core.panel import compute_panel
 from calc.core.zones import (bonus_multiplier, deepen_multiplier, crit_expectation,
-                        defense_multiplier, enemy_defense, resist_multiplier)
+                        defense_multiplier, enemy_defense, resist_multiplier,
+                        tune_strain_multiplier, unison_multiplier,
+                        vuln_multiplier)
 
 # 「此次伤害视为声骸技能伤害」「该伤害视为共鸣解放伤害」
 _AS_TYPE_RE = re.compile(r"(?:此次|该|本)?伤害视为\s*([\u4e00-\u9fa5]{2,6}伤害)")
@@ -56,6 +58,9 @@ class Enemy:
 class DamageResult:
     """一段伤害的完整拆解。所有乘区单独留一份，页面和终端都能用。"""
     total: float = 0.0
+    #: 未取整的原始值。**中间量必须用它** —— `total` 是给人看的（1 位小数），
+    #: 拿它去乘倍率会把误差放大：每 100% 差 0.05，12000% 的招式就差 6 点。
+    raw: float = 0.0
     atk: float = 0.0
     base_atk: float = 0.0       # 角色白值 + 武器白值，未加成
     motion: float = 0.0
@@ -65,6 +70,13 @@ class DamageResult:
     deepen: float = 0.0         # 加深，百分数
     def_pen: float = 0.0
     res_down: float = 0.0
+    # 3.x 追加的乘区。默认值即"没有"，不影响老调用方。
+    dmg_taken_inc: float = 0.0  # 易伤（对敌）
+    final: float = 0.0          # 最终伤害
+    special1: float = 0.0       # 特殊乘区（倍率的提升等）
+    tune_break_boost: float = 0.0
+    tune_strain_layers: float = 0.0
+    unison_layers: float = 0.0
     crit_rate: float = 0.0
     crit_dmg: float = 0.0
     energy_regen: float = 100.0  # 不参与伤害，但对比时要看
@@ -107,7 +119,8 @@ def compute(build: Build, *, motion: float = 100.0,
             damage_type=None, element: str | None = None,
             enemy: Enemy | None = None, include_outro: bool = False,
             defense_ignored: bool = False,
-            extra_effects: list | None = None) -> DamageResult | None:
+            extra_effects: list | None = None,
+            action: str | None = None) -> DamageResult | None:
     """
     一套配装、一个技能的期望伤害。
 
@@ -117,6 +130,11 @@ def compute(build: Build, *, motion: float = 100.0,
     `motion` 是倍率（百分数，300 表示 300%）。默认 100% —— 这样返回值的
     大小就等于"每 100% 倍率打多少"，方便把不同技能横向比。
     `enemy=None` 或 `defense_ignored=True` 时防御区记 1.0（只比相对差异时用）。
+
+    `action` 是这一步的库内动作名（`重击·爱弥斯·二段蓄力伤害`）。传了它，
+    `zone_sums` 就能把「重击·爱弥斯造成的伤害加深 200%」这种**点名到招式**的加成
+    认出来 —— 哪怕这招在技能描述里被声明成「共鸣解放伤害」。
+    不传也不报错，只是这类加成会被漏掉。
 
     `extra_effects` 是**别人给的加成**（队友延奏、未来还有队伍光环）。
     它们和自身效果走同一条匹配逻辑：条件不符的自动被排除，面板类自动进面板。
@@ -142,12 +160,19 @@ def compute(build: Build, *, motion: float = 100.0,
 
     dt = damage_type
     el = element if element is not None else ch.element
-    zones = E.zone_sums(effs, damage_type=dt, element=el)
+    zones = E.zone_sums(effs, damage_type=dt, element=el, action=action)
 
     bonus = zones.get("bonusDmg", 0.0)
     deepen = zones.get("deepenDmg", 0.0)
     def_pen = zones.get("defPen", 0.0)
     res_down = zones.get("resDown", 0.0)
+    # 3.x 的六个区。没解析到值时都是 0，乘区因子为 1 —— 和老口径完全一致。
+    dmg_taken_inc = zones.get("dmgTakenInc", 0.0)
+    final = zones.get("finalDmg", 0.0)
+    special1 = zones.get("specialFinal1", 0.0)
+    tune_boost = zones.get("tuneBreakBoost", 0.0)
+    tune_layers = zones.get("tuneStrainLayer", 0.0)
+    unison_layers = zones.get("unisonBoonLayer", 0.0)
 
     # 缩放属性：绝大多数角色乘攻击，但生命/防御缩放的角色乘错了会差 20~60 倍。
     # 见 calc/scaling.py —— 那个配置是人工维护的，默认 attack。
@@ -158,6 +183,13 @@ def compute(build: Build, *, motion: float = 100.0,
     d = base * (motion / 100)
     d *= deepen_multiplier(deepen)
     d *= bonus_multiplier(bonus)
+    d *= vuln_multiplier(dmg_taken_inc)
+    d *= tune_strain_multiplier(tune_boost, tune_layers)
+    # 谐度区只作用于偏谐伤害，不进直伤链（见 zones.tune_break_multiplier）
+    d *= unison_multiplier(unison_layers)
+    d *= 1 + final / 100
+    if special1:
+        d *= 1 + special1 / 100
     cm = crit_expectation(panel.crit_rate, panel.crit_dmg)
     d *= cm
 
@@ -174,15 +206,23 @@ def compute(build: Build, *, motion: float = 100.0,
         ("倍率", f"{motion:g}%"),
         ("增伤", f"+{bonus:g}% → ×{bonus_multiplier(bonus):.3f}"),
         ("加深", f"+{deepen:g}% → ×{deepen_multiplier(deepen):.3f}"),
+        ("易伤", f"+{dmg_taken_inc:g}%"),
+        ("最终", f"+{final:g}%"),
+        ("谐度", f"+{tune_boost:g}%") if tune_boost else ("谐度", "无"),
+        ("集谐", f"{tune_layers:g} 层") if tune_layers else ("集谐", "无"),
+        ("同奏", f"{unison_layers:g} 层") if unison_layers else ("同奏", "无"),
         ("暴击", f"{panel.crit_rate:g}% / {panel.crit_dmg:g}% → ×{cm:.3f}"),
         ("防御", f"×{dm:.3f}" if enemy else "不计（只看相对）"),
         ("抗性", f"×{rm:.3f}" if enemy else "不计（只看相对）"),
     ]
 
     return DamageResult(
-        total=round(d, 1), atk=panel.atk, base_atk=panel.base_atk, motion=motion,
+        total=round(d, 1), raw=d, atk=panel.atk, base_atk=panel.base_atk, motion=motion,
         scaling=sc, st_base=base,
         bonus=bonus, deepen=deepen, def_pen=def_pen, res_down=res_down,
+        dmg_taken_inc=dmg_taken_inc, final=final, special1=special1,
+        tune_break_boost=tune_boost, tune_strain_layers=tune_layers,
+        unison_layers=unison_layers,
         crit_rate=panel.crit_rate, crit_dmg=panel.crit_dmg,
         energy_regen=panel.energy_regen,
         def_mult=round(dm, 4), res_mult=round(rm, 4),

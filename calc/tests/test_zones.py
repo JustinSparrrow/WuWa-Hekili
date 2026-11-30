@@ -176,6 +176,34 @@ class TestReferenceParity(unittest.TestCase):
         """80% 以上换成反比函数，收益骤降。"""
         self._check(93.427680499, enemy_level=90, enemy_res=90)
 
+    # ── 3.x 追加的六个区，逐项和参考实现对齐 ──
+    def test_vuln(self):
+        """易伤是独立区：1 + 20%，不是并进增伤。"""
+        self._check(1230.0, dmg_taken_inc=20)
+
+    def test_final(self):
+        self._check(1332.5, final=30)
+
+    def test_tune_strain(self):
+        """集谐：1 + 0.0012 × 增幅 × 层数 → 100 点 3 层 = +36%。"""
+        self._check(1394.0, tune_break_boost=100, tune_strain_layers=3)
+
+    def test_tune_break_not_in_direct(self):
+        """
+        谐度区**不进直伤链** —— 它只挂在偏谐（tune）公式上。
+
+        这条一开始写错了：把 `1 + 增幅/100` 也乘进直伤，带增幅的队伍凭空翻倍，
+        而且翻得"很合理"（增幅越高伤害越高），只有对拍能发现。
+        """
+        self._check(1025.0, tune_break_boost=100)
+
+    def test_unison(self):
+        """同奏：每层 +3%。"""
+        self._check(1117.25, unison_layers=3)
+
+    def test_special(self):
+        self._check(1537.5, special1=50)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

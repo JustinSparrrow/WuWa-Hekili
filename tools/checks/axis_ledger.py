@@ -143,7 +143,9 @@ def per100_table(characters: list[str]) -> dict[tuple[str, str | None], float]:
         for dt in (None, "普攻", "重击", "共鸣技能", "共鸣解放", "变奏技能", "声骸技能"):
             r = D.compute(build, motion=100.0, damage_type=dt)
             if r is not None:
-                out[(ch, dt)] = r.total
+                # 用未取整的 raw：这一步的系数会被倍率放大几十上百倍，
+                # 拿显示值（1 位小数）去乘，12000% 的招式能差 6 点。
+                out[(ch, dt)] = r.raw
     return out
 
 
@@ -254,17 +256,43 @@ def ledger(raw: dict) -> list[dict]:
     return rows
 
 
-def summarize(rows: list[dict], per100: dict) -> dict:
-    """按轴、按角色汇总。"""
+_UNIT: dict[tuple, float | None] = {}
+
+
+def _unit_damage(r: dict) -> float | None:
+    """
+    这一步"每 100% 倍率"的伤害。
+
+    **按动作名算，不是按伤害类型算。** 有些加成点名到招式
+    （「重击·爱弥斯造成的伤害加深 200%」），而这一招的声明类型是共鸣解放 ——
+    只按类型查表，那条加成就永远命中不了，两步重击各少算 3 倍。
+    """
+    from calc.analysis import damage as D
+    from calc.core.build import Build
+
+    tags = {x for x in (r.get("dtype"), r.get("type")) if x}
+    label = (r.get("label") or "").rstrip("?")
+    key = (r["char"], tuple(sorted(tags)) or None, label or None)
+    if key not in _UNIT:
+        res = D.compute(Build(character=r["char"]), motion=100.0,
+                        damage_type=(tags or None), action=label or None)
+        _UNIT[key] = res.raw if res is not None else None
+    return _UNIT[key]
+
+
+def summarize(rows: list[dict], per100: dict | None = None) -> dict:
+    """
+    按轴、按角色汇总。
+
+    `per100` 保留成可选参数只是为了兼容老调用 —— 现在逐行按动作名重算，
+    因为同一种伤害类型下，不同招式的加成可能不同（点名到招式的那些）。
+    """
     out: dict = {"scripts": {}, "by_char": {}}
     for r in rows:
         if r["motion"] is not None:
-            k = (r["char"], r.get("dtype"))
-            # 声明出来的类型可能不在 calc 词表里（震谐 / 骇破）。
-            # 这种退回"无类型"那一栏：少算加成，但不能把整步当 0 伤害。
-            unit = per100.get(k)
-            if unit is None:
-                unit = per100.get((r["char"], None), 0.0)
+            unit = _unit_damage(r)
+            if unit is None:                     # 库里没有这个角色
+                unit = (per100 or {}).get((r["char"], r.get("dtype")), 0.0)
             r["damage"] = unit * r["motion"] / 100.0
         s = out["scripts"].setdefault(r["script"], {"damage": 0.0, "steps": 0, "mapped": 0})
         s["steps"] += 1
