@@ -71,6 +71,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.34](v3.34-资源余额流.md) | 资源余额流（只记账）：4 个资源能记，椿/绯雪不适合模型 | "哪里遇到问题整理出来告诉我" | `calc/core/resources.py`（新）、`data/combat/resources.json`（新）、`calc/tests/test_resources.py`（新）、`tools/checks/axis_ledger.py` |
 | [v3.35](v3.35-抗性定论与资源填数.md) | A8 抗性定论（我们对了）+ A9 光噪 13 层封顶 + A10 资源填数 | "瓶颈问题核查与结论补充" | `calc/core/{zones,resources}.py`、`data/combat/resources.json`、`docs/damage-formula.md` |
 | [v3.36](v3.36-四张结构图.md) | 四张结构图：产品流程 / 模块分层 / 表关系 / 类图 | "帮我做几张图" | `docs/diagrams/`（product-flow、module-layers、db-schema、calc-classes） |
+| [v3.37](v3.37-轴契约层与转换器.md) | 轴契约层 Routine/ActionRef + 四向转换器（D1 打通） | "架构审视与演进建议" | `storage/contracts.py`（新）、`axis/convert.py`（新）、`calc/tests/test_convert.py`（新） |
 
 ## 每份记录必含的六段
 
