@@ -1,6 +1,5 @@
 import json
 import os
-import sys
 
 from hekili.utils.logger import log
 

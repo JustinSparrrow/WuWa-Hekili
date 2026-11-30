@@ -1,0 +1,152 @@
+Rotation & How to play 
+
+Phoebe’s rotation goal is very simple: enter either her Absolution or Confession mode as quickly as possible, then get her Starflash Heavy Attacks off as quickly as possible, 2 or 4 depending on her mode, before swapping out with her Outro. Below are the ways to do so quickly.
+
+ℹ️
+Info
+Echo Timing
+
+Summon Capitaneus or Nightmare: Mourning Aix at any point in her rotation.
+
+Standard Rotation: Absolution
+
+This is Phoebe’s Main DPS rotation. 
+
+Intro
+
+Skill: Mirror Summon (Cancel animation endlag via Dash)
+
+Dash (Make sure to Dash into the Ring of Mirrors)
+
+Heavy: Absolution Litany (Cancel animation on cast via Ultimate)
+
+Ultimate
+
+Basic: Chamuel’s Star 1
+
+Basic: Chamuel’s Star 2
+
+Basic: Chamuel’s Star 3 (Cancel animation on cast via Dash)
+
+Dash
+
+Heavy: Starflash
+
+Basic: Chamuel’s Star 1
+
+Basic: Chamuel’s Star 2
+
+Basic: Chamuel’s Star 3 (Cancel animation on cast via Dash)
+
+Dash
+
+Heavy: Starflash
+
+Basic: Chamuel’s Star 1
+
+Basic: Chamuel’s Star 2
+
+Basic: Chamuel’s Star 3 (Cancel animation on cast via Dash)
+
+Dash
+
+Heavy: Starflash
+
+Basic: Chamuel’s Star 1
+
+Basic: Chamuel’s Star 2
+
+Basic: Chamuel’s Star 3 (Cancel animation on cast via Dash)
+
+Dash
+
+Heavy: Starflash (Cancel animation endlag via Outro)
+
+Outro
+
+Standard Rotation: Confession
+
+This is Phoebe’s Hybrid rotation, to be used in a team with Zani.
+
+During Confession Phoebe’s Opener rotation, make sure to cast Phoebe’s Hold Skill: Utter Confession so her Ultimate applies Spectro Frazzle stacks. This is not needed after the Opener, since Phoebe never leaves the Confession state even if her Forte gauge runs out.
+
+Intro (Cancel animation endlag via Ultimate)
+
+Ultimate
+
+Skill: Mirror Summon (Cancel animation on cast via Dash)
+
+Dash (Make sure to dash inside of the Ring of Mirrors)
+
+Basic: Chamuel’s Star 1
+
+Basic: Chamuel’s Star 2
+
+Basic: Chamuel’s Star 3 (Cancel animation on cast via Dash)
+
+Dash
+
+Heavy: Starflash
+
+Basic: Chamuel’s Star 1
+
+Basic: Chamuel’s Star 2
+
+Basic: Chamuel’s Star 3 (Cancel animation on cast via Dash)
+
+Dash
+
+Heavy: Starflash (Cancel animation endlag via Outro)
+
+Outro
+
+Additional Tips & Tricks
+
+The Confession Mode trick of cancelling Phoebe’s Intro with her Ultimate is not used in Absolution mode, since Spectro Frazzle needs to be applied by herself onto the enemy in order to trigger the 5P Eternal Radiance set, which she uses in Absolution mode. However, this can completely be circumvented in Quickswap by casting Heavy: Absolution Litany before her rotation starts, and save time in the process at the cost of some damage.
+
+Speaking of Quickswap, Phoebe is very Quickswap-compatible, as even though her Outro instantly interrupts any action you input prior to casting it (make sure to keep this in mind), it never expires on Swap. Plus, her Starflash Heavy Attacks all make for very good Swap Cancel windows, and she can also Swap Cancel some of her Basic Attack 3’s and her Skill cast if it’s needed to save time during your other characters’ Swap Cancel windows.
+
+ SYNERGIES
+Zani
+ - As Confession Phoebe's only synergy currently, Zani's damage output is buffed to tremendous heights as she mostly deals Spectro Frazzle DMG during her Ultimate stance. Providing Spectro RES Shred and massive Spectro Frazzle DMG Amplify boosts on Outro, Phoebe is by far and away the best option for Zani, making for one of the top teams in the meta.
+Rover (Spectro)
+ 
+Ciaccona
+ 
+Chisa
+ - These are Phoebe's main Negative Status appliers. Phoebe needs Spectro Frazzle to function as a DPS, Spectro Rover is the character of choice in single-wave while Ciaccona will be preferred in multi-wave. Finally, Chisa is great as a quickswap support/secondary damage dealer option who can buff Phoebe well with her Outro, Rejuvenating Glow and her Weapon while also dealing good damage of her own if her swap windows are properly utilized.
+Lynae
+ 
+Rebecca
+ 
+Phrolova
+ - The best second slot partners for DPS Phoebe by far, Lynae provides the strongest generalist buffs which make her stand above every other buffing option for Phoebe and makes for her best team; Rebecca is a very close contender as she can provide a ramp-up Heavy DMG buff, several generalist buffs, and her own personal damage. Phrolova is a more damage-oriented version of this with lower buffs, since she can provide Heavy ATK DMG Amplification via her Outro but most importantly a ton of personal damage and crowd control at relatively low field time costs for a DPS (but still a higher field time compared to the previous two).
+Mortefi
+ 
+Sanhua
+ 
+Iuno
+ - Additional buffing options for Phoebe. Mortefi and Iuno provide Heavy ATK DMG Amplification and some personal damage, but while it is Phoebe's main damage type, the Amplification stat is already too saturated on her because of her kit and as a result the buff has minimal value; Sanhua hence presents herself as another fully F2P-accessible option which buffs Basic Attacks via her Outro instead, which winds up to be equivalent to Mortefi's buffing profile, with Iuno providing less buffs and having higher personal damagee instead.
+ EXAMPLE TEAMS
+
+BEST TEAM (ABSOLUTION)
+
+ALTERNATIVE TEAM (ABSOLUTION)
+
+Ciaccona is the best and only partner for Absolution Phoebe in Whimpering Wastes, and in that mode in specific she is best used with Lynae, Shorekeeper or Chisa (in Quickswap only).
+
+BEST TEAM (CONFESSION)
+
+Spectro Rover is the strongest partner by far if played in Quickswap. The majority of players should however stick to Shorekeeper for the easiest experience.
+
+EXPERT QUICKSWAP (ABSOLUTION)
+
+Only use this team if you have a lot of quickswap experience, else consider other teams. Ciaccona is only worth using for Whimpering Wastes.
+
+TRIPLE SPECTRO TEAM (ABSOLUTION)
+
+Spectro Rover should be on Moonlit Clouds.
+
+Privacy Policy
+
+Copyright © 2022 - 2026 Prydwen.gg

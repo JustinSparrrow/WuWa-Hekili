@@ -43,7 +43,7 @@ sys.path.insert(0, _root)
 from calc.render import atlas, entry                                  # noqa: E402
 from calc.analysis import compare as cmp                                     # noqa: E402
 from calc.analysis import verify                                             # noqa: E402
-from calc.core.build import Build, builds_for_weapons                    # noqa: E402
+from calc.core.build import Build                                       # noqa: E402
 from calc.sources.echo import auto_plan                                     # noqa: E402
 from calc.core.panel import panel_for                                     # noqa: E402
 from calc.render.report import OUT_DIR, write_character                     # noqa: E402
@@ -337,7 +337,7 @@ def cmd_damage(name: str, *, weapon: str | None = None, echo_set: str | None = N
         print(f"  {_pad(k, 8)}{v}")
     print(f"  {'=' * 44}")
     print(f"  {'期望伤害':<8}{r.total:,.0f}")
-    print(f"\n  注：'裸伤指数' 是这个数除以倍率、乘回 100 —— 用于跨技能比较。")
+    print("\n  注：'裸伤指数' 是这个数除以倍率、乘回 100 —— 用于跨技能比较。")
 
 
 def cmd_pair(name: str, a: str, b: str) -> None:

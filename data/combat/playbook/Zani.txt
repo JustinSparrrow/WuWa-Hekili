@@ -1,0 +1,118 @@
+Rotation & How to play 
+
+Zani’s rotation goal is to get off as many Nightfall attacks as possible, as quickly as possible, while getting all of her self-buffs up and running. To do this, other teammates must apply Spectro Frazzle either before or during her Inferno Mode, and she must fill her first Forte gauge. Below are some of the ways you can do this.
+
+ℹ️
+Info
+Echo Timing
+
+Summon Capitaneus at any point in her rotation.
+
+Standard Rotation (2 Nightfall)
+
+This is the rotation that doesn’t require any Quickswap. It’s quite weak by modern standards, but may be enough to land you clearing scores in Matrix with Phoebe by Zani’s side. In the Opener, make sure to do the Skill + Basic 3 after Zani’s Intro as well to get her Forte Skill ready.
+
+Intro
+
+Skill: Targeted Action
+
+Ultimate: Rekindle
+
+Basic: Daybreak
+
+Basic: Dawning
+
+Basic: Nightfall
+
+Basic: Daybreak
+
+Basic: Dawning
+
+Basic: Nightfall (Cancel animation endlag via Ultimate)
+
+Ultimate: The Last Stand
+
+Skill
+
+Basic 3 (Swap)
+
+Outro
+
+3 Nightfall Rotation (S6/Quickswap)
+
+This rotation either works at S6 or with Phoebe+Spectro Rover, by replenishing Blaze in the middle of Zani’s rotation, thanks to this team applying more Spectro Frazzle than Zani can build in advance. At S6, the following rotation requires no Quickswap, as it restores Blaze for Zani mid-rotation. Make sure to cast Skill + Basic 3 before this rotation starts in the Opener to save time. Targeted Action can also be pre-built and cast in Quickswap if you want to take this rotation to the next level.
+
+Intro
+
+Skill: Targeted Action (Cancel animation endlag via Ultimate)
+
+Ultimate: Rekindle
+
+Basic: Daybreak
+
+Basic: Dawning
+
+Basic: Nightfall (Swap)
+
+→ Replenish Spectro Frazzle here
+
+Basic: Daybreak
+
+Basic: Dawning
+
+Basic: Nightfall (Swap)
+
+→ If needed, replenish some more Spectro Frazzle here
+
+Basic: Daybreak
+
+Basic: Dawning
+
+Basic: Nightfall (Cancel animation endlag via Ultimate)
+
+Ultimate: The Last Stand
+
+Skill
+
+Basic 3 (Swap)
+
+Outro
+
+This rotation takes an extensive amount of time, but if enough time can be saved via Quickswap, then this is always worth it to execute and quite simple compared to other Quickswap rotations in the game.
+
+Additional Tips & Tricks
+
+As mentioned in the 3 Nightfall rotation, Zani has many Swap Cancel windows. Her Basic 3, her Dawning and Nightfall attacks, and her Targeted Action Skill all make for great windows to save time and execute her rotation while other teammates execute their own. The more time you save, the likelier you are to gain big DPS increases from doing the 3 Nightfall rotation. In other words: more time saves, more Nightfalls, more damage. Since none of the buffs on her team are lost on swap, you can swap to your heart’s content in the middle of everybody’s rotation.
+
+Keep in mind that a lot of this can be utilized in even the Phoebe + Scorekeeper team composition, just that you’ll only be able to squeeze in some minor Phoebe and Shorekeeper attacks to make your loop faster and deal slightly more damage. If you push this team the furthest you can, you may find the time to cast 3 Nightfalls per rotation as well, if you save a lot of time through Quickswap that you can spend holding down Zani’s Skill twice in her Ultimate rotation, or if you get lucky with parries.
+
+Zani can even execute up to 4 Nightfalls in the Phoebe + Spectro Rover team if Phoebe saves her Ultimate to do it in the middle of Zani’s rotation and Spectro Rover cycles them quickly thanks to their slightly shorter Ultimate cooldown of 20s. However, making this worth it over 3 Nightfall requires some very advanced Quickswap that most Zani players, even Zani mains, won’t be able to pull off without it coming at a DPS loss over a full run’s worth of rotations. Ultimately, sticking to a 25s-long 3 Nightfall loop with a fast Opener rotation to cycle more Zani Ultimates over a full run is how far we recommend to optimize Zani to make her still have a viable spot in the meta.
+
+ SYNERGIES
+Phoebe
+ - Phoebe in her Confession mode is the perfect Zani teammate. Providing 100% DMG Amplification, able to run a supportive set like Moonlit Clouds for extra damage and also being able to fully fill Zani's Blaze bar by applying lots of Spectro Frazzle, no teammate choice Zani has can compare to Phoebe, making her the best Zani team choice by huge amounts.
+Rover (Spectro)
+ 
+Ciaccona
+ - These two are the other Spectro Frazzle appliers Zani has to try to fill her Blaze bar. While neither compare to Phoebe, having 2 Frazzle appliers in the team they can allow Zani to execute 3 Nightfalls per rotation (with some quickswap if Phoebe + Spectro Rover is used) for extra damage, making Phoebe + Spectro Rover the best Zani team when fully optimized (with Ciaccona as a worse alternative if need be).
+Iuno
+ 
+Phrolova
+ 
+Mortefi
+ - All 3 of these characters can Amplify Zani's Heavy Attack DMG via their Outros to buff her damage further. While none of them quite compete with Phoebe's 100% Amplification, Phrolova has a lot of personal damage to her name and Mortefi is F2P-accessible with higher buffing. Iuno is an in-between of the two with extra sustain.
+The Shorekeeper
+ 
+Verina
+ - As the best generalist Support, it's no surprise Shorekeeper can slot in any team in the game as she provides high team-wide ATK%, 15% DMG Amplification, CRIT Rate and CRIT DMG buffs making her the best option for Zani teams without quickswap (she also has much higher sustain than Spectro Rover if that's desired!)
+ EXAMPLE TEAMS
+
+TEAM #1: BEST TEAM
+
+TEAM #2: PREMIUM ALTERNATIVES
+
+TEAM #3: F2P TEAM
+
+Privacy Policy
+
+Copyright © 2022 - 2026 Prydwen.gg

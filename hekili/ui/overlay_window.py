@@ -30,9 +30,9 @@
 from __future__ import annotations
 
 from PySide6.QtCore import (QEasingCurve, QPoint, QPropertyAnimation,
-                            QRect, QRectF, QSize, Qt, Signal)
-from PySide6.QtGui import (QAction, QBrush, QColor, QFontMetricsF, QLinearGradient,
-                           QPainter, QPainterPath, QPen, QPixmap, QRadialGradient)
+                            QRect, QRectF, Qt, Signal)
+from PySide6.QtGui import (QAction, QBrush, QColor, QLinearGradient,
+                           QPainter, QPen, QPixmap, QRadialGradient)
 from PySide6.QtWidgets import QApplication, QMainWindow, QMenu, QWidget
 
 import ui.theme as theme

@@ -34,7 +34,7 @@ import json
 import os
 import re
 from functools import lru_cache
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from calc.sources import buff_parse as bp
 from storage.connection import data_dir

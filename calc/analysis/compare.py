@@ -31,8 +31,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from calc.core.build import Build, resolve
-from calc.core.panel import compute_panel
+from calc.core.build import Build
 
 # 指标定义：(字段, 显示名, 刻度)
 #   point = 点值（攻击类），percent_point = 百分点（暴击/充能类），multiple = 倍率

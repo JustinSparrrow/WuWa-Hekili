@@ -39,9 +39,7 @@ from calc.sources import effects as E
 from calc.core.build import Build, resolve
 from calc.core.panel import compute_panel
 from calc.core.zones import (bonus_multiplier, deepen_multiplier, crit_expectation,
-                        defense_multiplier, defense_multiplier_same_level,
-                        enemy_defense, resist_multiplier)
-from storage import dao
+                        defense_multiplier, enemy_defense, resist_multiplier)
 
 # 「此次伤害视为声骸技能伤害」「该伤害视为共鸣解放伤害」
 _AS_TYPE_RE = re.compile(r"(?:此次|该|本)?伤害视为\s*([\u4e00-\u9fa5]{2,6}伤害)")

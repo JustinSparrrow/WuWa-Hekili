@@ -20,7 +20,7 @@ shell/          ← 谁都能被装进来
 ├── main_window.py    主窗口（左导航 + QStackedWidget）
 ├── nav.py            左侧导航（自绘，选中项带金色竖条）
 ├── page.py           页面基类
-└── pages/            home / hekili_page / calc_page
+└── pages/            home / hekili_page / calc_page / account_page
 ```
 
 ## 加一个模块页面要动的地方

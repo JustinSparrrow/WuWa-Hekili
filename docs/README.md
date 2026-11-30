@@ -12,6 +12,7 @@
 | [gaps-assessment.md](gaps-assessment.md) | 想知道还差什么、下一步该做哪个（活文档，带状态） |
 | [damage-formula.md](damage-formula.md) | 想核对伤害怎么算出来的 |
 | [combat-db-design.md](combat-db-design.md) | 要改表结构或加字段 |
+| [db-schema.md](db-schema.md) | 想一眼看清 23 张表的关系，或者怀疑某张表是空的 / 没人用 |
 | [changelog/](changelog/README.md) | 想知道"这行代码为什么是这样" |
 
 ## changelog/ vs gaps-assessment.md

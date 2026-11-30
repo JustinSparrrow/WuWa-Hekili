@@ -42,23 +42,28 @@ WuWa_Hekili/
 │   ├── sources/            buff_parse echo chain passive outro effects
 │   ├── analysis/           damage compare support team audit verify
 │   ├── render/             report atlas entry outro_page（生成 HTML）
-│   ├── tests/              155 项回归测试
+│   ├── tests/              157 项回归测试
 │   └── out/                生成物落点（gitignore）
 │
-├── axis/                   【模块三】战斗轴模拟（骨架）
-│   └── factory/            抓取与建库脚本
+├── axis/                   【模块三】战斗轴（判断"打得出来吗、打多少"）
+│   ├── factory/            抓取与建库脚本（nanoka / wiki → _raw → combat.db）
+│   ├── kurobbs/            账号数据（登录 / 同步）→ data/user.db
+│   ├── timeline.py         剧本 + 时长表 → 时间轴网页
+│   └── editor.py           单页排轴编辑器（配队 / 拖拽 / 导出 JSON）
 │
 ├── storage/                【数据层】唯一 SQL 出口
 │   ├── connection.py       连接 / 建库 / WAL / icons_dir()
 │   ├── dao.py              查询函数（返回 dataclass）
-│   ├── schema.sql          表结构（20 表）
-│   ├── views.sql           查询口径（7 视图）
-│   └── tests/              步数口径等数据层测试
+│   ├── schema.sql          表结构（22 表）
+│   ├── views.sql           查询口径（6 视图）
+│   ├── user_schema.sql     用户库（3 表，落 data/user.db，gitignore）
+│   └── tests/              12 项数据层测试（步数口径 / 用户库拆分）
 │
 ├── data/                   数据根（运行时从这里读）
-│   ├── combat.db           配表库
-│   ├── combat/             JSON 快照 + _raw 原始缓存
-│   ├── icons/characters/   角色技能图标（入库数据的实体）
+│   ├── combat.db           配表库（可重建）
+│   ├── combat/             JSON 快照 + _raw 原文（等级曲线的唯一原料）
+│   ├── combat/playbook/    攻略档：成品 md + _raw 转写稿 + 索引
+│   ├── icons/characters/   角色技能图标与头像（入库数据的实体）
 │   └── video/              素材工厂的输入录屏（不进发布包）
 │
 ├── tools/                  开发工装（factory / checks / build）

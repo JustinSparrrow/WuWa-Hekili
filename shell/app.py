@@ -44,6 +44,7 @@ from hekili.controller import HekiliController                    # noqa: E402
 from hekili.utils.config_manager import config                    # noqa: E402
 from hekili.utils.logger import log                               # noqa: E402
 from shell.main_window import MainWindow                          # noqa: E402
+from shell.pages.account_page import AccountPage                  # noqa: E402
 from shell.pages.calc_page import CalcPage                        # noqa: E402
 from shell.pages.hekili_page import HekiliPage                    # noqa: E402
 from shell.pages.home import HomePage                             # noqa: E402
@@ -66,10 +67,12 @@ def main() -> int:
     home = HomePage()
     hekili_page = HekiliPage(controller)
     calc_page = CalcPage()
+    account_page = AccountPage()
 
     win.register("home", home, "开始", "上次的轴 · 模块入口")
     win.register("hekili", hekili_page, "连招提示", "选一条轴进入实战")
     win.register("calc", calc_page, "配装计算", "面板与伤害期望")
+    win.register("account", account_page, "账号数据", "库街区登录 · 声骸与共鸣链")
     win.finish("home")
 
     # ---- 装配 ----

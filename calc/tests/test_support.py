@@ -23,7 +23,6 @@ if _root not in sys.path:
     sys.path.insert(0, _root)
 
 from calc.analysis import support as S                    # noqa: E402
-from calc.sources import effects as E                     # noqa: E402
 
 
 class TestScopeDirection(unittest.TestCase):

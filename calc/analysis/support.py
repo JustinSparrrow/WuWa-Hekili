@@ -30,12 +30,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from calc.sources import buff_parse as bp
 from calc.sources import effects as E
 from calc.sources import outro as O
-from storage import dao
 
 
 @dataclass(frozen=True)

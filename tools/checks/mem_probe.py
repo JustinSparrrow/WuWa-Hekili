@@ -361,7 +361,7 @@ def _resolve_pid(args):
         print(f"没有找到名字包含 '{args.name}' 的进程。")
         return None
     if len(matches) > 1:
-        print(f"匹配到多个进程，请改用 --pid 指定：")
+        print("匹配到多个进程，请改用 --pid 指定：")
         for proc in matches:
             print(f"    {proc['pid']:>8}  {proc['name']}")
         return None

@@ -60,13 +60,8 @@ import argparse
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 import time
-import urllib.error
-import urllib.request
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -80,7 +75,7 @@ sys.path.insert(0, _root)
 
 from hekili.utils.logger import log                        # noqa: E402
 from hekili.utils.paths import repo_root                   # noqa: E402
-from netfetch import (CDN, DELAY, RETRIES, SITE, detect_version,   # noqa: E402
+from .netfetch import (CDN, DELAY, detect_version, # noqa: E402
                       fetch_json)
 from storage import data_dir as db_data_dir               # noqa: E402
 
@@ -560,7 +555,7 @@ def cmd_show(name: str) -> None:
             extra = f"  [{mult['hits']} 段, 合计 {mult['total']}%]" if mult.get("hits", 0) > 1 else ""
             print(f"      {p['kind']:<9} {p['label']:<22} Lv10={lv10}{extra}")
     if obj.get("chains"):
-        print(f"\n共鸣链：")
+        print("\n共鸣链：")
         for ch in obj["chains"]:
             print(f"  {ch['level']}. {ch['name']}  {ch.get('params')}")
 

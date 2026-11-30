@@ -44,6 +44,12 @@ v<主>.<次>-<一句话概括>.md
 | [v3.6](v3.6-删掉calc门面.md) | 删掉 calc 门面，外壳直调 render | "不需要把 calc 做成对外接口的，没必要，我们这个是自用的" | `calc/api.py`（删除）、`calc/__init__.py`（去 re-export）、`shell/pages/calc_page.py`、4 份 README |
 | [v3.7](v3.7-README重写.md) | 根 README 重写（411→135 行），深度内容搬进 docs/ | "正常的 README 只需要先写项目简介，然后项目亮点、项目更新现状，然后是快速开始" | `README.md`、`docs/` 新增 5 份、`docs/README.md` 重写、`hekili/README.md` |
 | [v3.8](v3.8-组队收益与副词条控制.md) | 组队收益（`--team`）+ 副词条控制变量 | （事后补记，原话未留档）组队数要和单人数能对照 | `calc/analysis/team.py`（新）、`calc/cli.py`、`calc/analysis/damage.py`、`calc/sources/echo.py`、`calc/tests/test_team.py`（新） |
+| [v3.10](v3.10-轴伤害账本与两个解析bug.md) | 轴伤害账本 + 修两个伤害类型解析 bug | "就按最大收益来，我看看我们程序做的轴怎么样" | `tools/checks/axis_ledger.py`（新）、`calc/sources/buff_parse.py`、2 份 calc 测试 |
+| [v3.11](v3.11-攻略视频转文字.md) | 攻略视频取文字链路（字幕/本地转写）+ `playbook/` 目录 + 莉莉玩法档 | "能不能把我前面提到的棉被的攻略视频学下来，然后时间最近的游戏理解覆盖时间久远的" | `tools/_private/{bili_captions,asr}.py`（新）、`data/combat/playbook/`（新） |
+| [v3.12](v3.12-攻略批量抓取与库审计.md) | 攻略视频批量抓取 + `playbook` 表 + 数据库结构审计与 ER 图 | "把棉被的视频都抓一遍吧，做成脚本放 tool 文件夹里面……哪些库没有作用或者没有内容" | `tools/factory/bili_playbook.py`（新）、`storage/{schema.sql,dao.py}`、`docs/db-schema.md`（新） |
+| [v3.13](v3.13-账号数据与用户库拆分.md) | 账号页（库街区登录/同步）+ 用户库拆成 `data/user.db` | "把登录库街区这个功能放主界面客户端上……做好保密放到对应的位置" | `storage/user_schema.sql`（新）、`axis/kurobbs/{login,sync}.py`（新）、`shell/pages/account_page.py`（新）、`shell/app.py`、`.gitignore` |
+| [v3.14](v3.14-代码清理与口径统一.md) | 清理死代码 + 统一时长/凭据两个口径 + 槽函数兜底 | "先整理代码，把前面写的有问题的、没有被调用的代码删掉，要时常看看自己代码是否优雅" | `hekili/controller.py`、`hekili/core/director.py`、`tools/preview_axis.py`、`shell/pages/account_page.py`、全库未使用 import |
+| [v3.15](v3.15-攻略全量抓取与体检.md) | 攻略全量抓取（续跑 / 提速）+ 攻略档体检 | "把棉被所有攻略都跑下来，然后进行一个比对" | `tools/factory/bili_playbook.py`、`tools/checks/playbook_audit.py`（新）、`tools/README.md` |
 
 ## 每份记录必含的六段
 

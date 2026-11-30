@@ -25,7 +25,6 @@ from calc.analysis import damage as D
 from calc.sources import effects as E
 from calc.core import scaling as SC
 from calc.core.build import Build
-from calc.sources.echo import auto_plan
 from storage import dao
 
 # 同一角色裸装 100% 倍率伤害的合理量级（90 级、不计防御抗性）

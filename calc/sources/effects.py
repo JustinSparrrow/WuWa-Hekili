@@ -27,8 +27,6 @@ from dataclasses import dataclass
 
 from calc.sources import buff_parse as bp
 from calc.core.build import Build, resolve
-from calc.core.panel import compute_panel
-from calc.core.zones import (bonus_multiplier, deepen_multiplier, crit_expectation)
 from storage import dao
 
 

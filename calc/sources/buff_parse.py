@@ -93,6 +93,32 @@ PANEL_ZONES = frozenset({
 })
 
 
+def _skill_type_before_damage(clause: str) -> str | None:
+    """
+    小句里哪个技能类型在修饰「伤害」—— 取**离「伤害」最近**的那个。
+
+    为什么不能用 `类型.{0,2}?伤害`：中间常插限定语，两个真实案例：
+
+        重击·机兵造成的伤害加深200%        ← 「重击」到「伤害」隔 6 个字
+        共鸣解放星辉破界而来·终结伤害加深25%  ← 隔 10 个字
+
+    旧写法两跳都落空，然后掉进兜底正则，于是第一条被判成**无类型**
+    （等于给所有伤害加 200%，爱弥斯的账凭空 ×3），第二条被截成
+    「界而来·终结伤害」这种不存在的类型（等于永远不生效）。
+
+    「最近」而不是「最先」：修饰语在中心词前面，越靠后越贴近中心词。
+    允许的间隔要有上限且不含句读，否则会跨小句抓错。
+    """
+    best: tuple[int, str] | None = None
+    for word in DAMAGE_TYPES:
+        for m in re.finditer(re.escape(word), clause):
+            tail = clause[m.end():]
+            if re.match(r"[^，。；、！？\s]{0,12}?伤害", tail):
+                if best is None or m.end() > best[0]:
+                    best = (m.end(), word)
+    return best[1] if best else None
+
+
 def _damage_type_of(clause: str) -> str | None:
     """
     伤害类型。四层判定，从确定到兜底：
@@ -120,8 +146,15 @@ def _damage_type_of(clause: str) -> str | None:
         if tail.startswith("伤害") or tail.startswith("的伤害"):
             return m.group(1) + "伤害"
 
-    hit = next((w for w in DAMAGE_TYPES
-                if re.search(re.escape(w) + r".{0,2}?伤害", clause)), None)
+    # 元素紧贴「伤害」= 这条是元素限定，不是技能类型限定，先判掉。
+    #
+    # 吟霖「下一位登场角色（或附近队伍中激活延奏技能的角色）导电伤害加深20%」：
+    # 放宽技能类型的间隔后，「延奏技能」到「伤害」只隔「的角色）导电」5 个字，
+    # 会被误判成"延奏技能伤害"。但真正限定的是元素 —— 技能名只是主语的一部分。
+    if re.search(r"(?:" + "|".join(e for e in ELEMENTS if e != "全属性") + r")伤害", clause):
+        return None
+
+    hit = _skill_type_before_damage(clause)
     if hit:
         return hit + "伤害"
 

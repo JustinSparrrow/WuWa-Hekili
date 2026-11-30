@@ -26,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 # 表结构和视图分开两个文件：表很少变，视图经常变（改查询口径不该改表）
 SCHEMA_SQL = HERE / "schema.sql"
 VIEWS_SQL = HERE / "views.sql"
+#: 玩家账号数据单独一个库。**不进版本库** —— 里面是账号信息（UID / 角色 / 声骸）
+USER_SCHEMA_SQL = HERE / "user_schema.sql"
 
 # 静态数据：配表里没有、只能按游戏内数值手工维护的那部分（声骸词条池）。
 # 单独一个文件而不用 Python 字符串，是为了能直接贴给游戏内面板核对。
@@ -56,7 +58,20 @@ def data_dir() -> Path:
 
 
 def db_path() -> Path:
+    """配表库。可重建，跟着仓库走。"""
     return data_dir() / "combat.db"
+
+
+def user_db_path() -> Path:
+    """
+    玩家账号库。**和配表库故意分开**：
+
+        combat.db  配表快照，删了能重抓，进版本库
+        user.db    你的号上有什么（UID / 角色 / 共鸣链 / 声骸），不进版本库
+
+    分开之后删配表不伤数据、清账号数据也不动配表，两个库的备份策略也不一样。
+    """
+    return data_dir() / "user.db"
 
 
 def icons_dir() -> Path:
@@ -100,6 +115,42 @@ def connect(path: str | Path | None = None, readonly: bool = False) -> sqlite3.C
 def ensure_schema(conn: sqlite3.Connection) -> None:
     """建表（IF NOT EXISTS，可重复执行）。"""
     conn.executescript(SCHEMA_SQL.read_text(encoding="utf-8"))
+
+
+def connect_user(readonly: bool = False,
+                 path: str | Path | None = None) -> sqlite3.Connection:
+    """
+    打开玩家账号库，**必要时自动建表**。
+
+    第一次跑就是空文件，让调用方自己记得建表迟早会漏一次，
+    症状是"查 user_character 报 no such table"。
+    """
+    p = Path(path) if path else user_db_path()
+    if not readonly:
+        p.parent.mkdir(parents=True, exist_ok=True)
+    conn = connect(p, readonly=readonly)
+    if not readonly:
+        conn.executescript(USER_SCHEMA_SQL.read_text(encoding="utf-8"))
+        _add_missing_columns(conn)
+        conn.commit()
+    return conn
+
+
+#: 加列只能靠 ALTER：`CREATE TABLE IF NOT EXISTS` 对已存在的表什么都不做，
+#: 所以老库不会自动长出新列，必须在这里补一次。
+_USER_COLUMNS = {
+    "account": {"role_num": "INTEGER DEFAULT 0", "game_level": "TEXT"},
+    "user_character": {},
+    "user_echo": {"set_name": "TEXT", "set_pieces": "INTEGER DEFAULT 0"},
+}
+
+
+def _add_missing_columns(conn: sqlite3.Connection) -> None:
+    for table, cols in _USER_COLUMNS.items():
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for name, decl in cols.items():
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
 
 
 def recreate_views(conn: sqlite3.Connection) -> None:

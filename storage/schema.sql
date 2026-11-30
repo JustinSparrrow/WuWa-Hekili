@@ -146,28 +146,6 @@ CREATE TABLE IF NOT EXISTS skill_icon (
   UNIQUE(dataset_id, character_id, category, file_name)
 );
 
--- 动作时长（毫秒）。**人工实测，没有任何数据源提供。**
---
--- 这一点必须写清楚，否则以后会有人以为"库里有就是权威数据"：
---   wiki 技能页只有倍率百分比，不写动作多长
---   解包 `_raw/*.json` 里 frame / anim / duration 字段**零命中**（全库搜过）
---   `skill_param.kind='duration'` 是**状态持续**（护盾 30 秒），不是动作时长
---
--- 所以这张表默认是空的。填法：进游戏录屏逐帧量，或者用打桩机掐表。
--- `source` 必须标实测/估算，`note` 写在哪测的 —— 没有来源的时长比没有更糟。
-CREATE TABLE IF NOT EXISTS action_time (
-  id           INTEGER PRIMARY KEY,
-  dataset_id   INTEGER NOT NULL REFERENCES dataset(id) ON DELETE CASCADE,
-  character_id INTEGER NOT NULL REFERENCES character(id) ON DELETE CASCADE,
-  action_type  TEXT NOT NULL CHECK (action_type IN
-                 ('basic','heavy','skill','ult','echo','intro','jump','dodge','execution')),
-  variant      TEXT NOT NULL DEFAULT '',   -- '2' = 普攻第二段；空 = 不分段
-  duration_ms  INTEGER NOT NULL,
-  source       TEXT,                       -- 实测 / 估算 / 官方
-  note         TEXT,
-  UNIQUE(dataset_id, character_id, action_type, variant)
-);
-
 -- 连招剧本索引。
 --
 -- **不带 dataset_id** —— 这里放的是用户创作，不是配表快照。
@@ -193,7 +171,34 @@ CREATE TABLE IF NOT EXISTS routine (
   updated_at   TEXT
 );
 
+-- 攻略档索引。**正文在磁盘上**（`data/combat/playbook/<角色>.md`），这里只存索引。
+--
+-- 为什么不把正文塞进库：正文是给人读、给人改的文档，会有版本、会被人手改标点；
+-- 放进 BLOB 之后 diff 不可读、改一个字要写一条 UPDATE。库里只需要能回答
+-- "这个角色有哪些攻略档、哪份最新"，那是 SQL 擅长的。
+--
+-- `published_at` 是**视频发布时间**，不是抓取时间。作者的要求是"近的理解覆盖旧的"，
+-- 排序必须按前者；抓取时间只说明我什么时候下的，混用会让老视频因为"刚抓"排到最前。
+CREATE TABLE IF NOT EXISTS playbook (
+  id            INTEGER PRIMARY KEY,
+  bvid          TEXT UNIQUE,        -- B 站唯一标识；手工写的档可空（SQLite 允许多个 NULL）
+  title         TEXT,
+  author        TEXT,
+  published_at  TEXT,               -- YYYY-MM-DD，视频发布日
+  duration_s    INTEGER,
+  character_key TEXT,               -- 中文角色名；通用/多角色的档留空
+  kind          TEXT NOT NULL DEFAULT 'video',   -- video / wiki / post / manual
+  source_url    TEXT,
+  path          TEXT NOT NULL,      -- 相对仓库根，如 data/combat/playbook/_raw/xxx.txt
+  char_count    INTEGER,
+  text_kind     TEXT,               -- caption(官方字幕) / asr(本地转写) / manual
+  asr_model     TEXT,
+  fetched_at    TEXT NOT NULL,
+  note          TEXT
+);
+
 -- ============================================================ 武器
+
 
 -- 一把一行，只存 90 级终态。
 -- 特效只留原文 + 参数，不做结构化：一条特效里塞了条件、触发方式、状态名、
@@ -321,26 +326,15 @@ CREATE TABLE IF NOT EXISTS echo_substat (
   UNIQUE(stat, tier)
 );
 
--- ============================================================ 用户域（玩家自己的声骸）
+-- ============================================================ 用户域
 
--- 用文本业务键（character_key + 位置），不挂 echo_id 的外键级联：
--- 重抓配表时 id 会重排，挂级联会把玩家的配装一起删掉。
-CREATE TABLE IF NOT EXISTS user_echo (
-  id             INTEGER PRIMARY KEY,
-  character_key  TEXT,            -- 装在哪个角色身上（中文名）
-  slot           INTEGER,         -- 1-5 号位
-  echo_game_id   TEXT,            -- 指向 echo.game_id，用文本而非自增 id
-  cost           INTEGER,
-  rarity         INTEGER,
-  level          INTEGER,
-  main_stat      TEXT,
-  main_value     REAL,
-  sub_stats_json TEXT,            -- [{"name":"暴击","value":6.3}, ...]
-  source         TEXT NOT NULL DEFAULT 'manual'
-                   CHECK (source IN ('api','manual')),
-  captured_at    TEXT,
-  UNIQUE(character_key, slot)
-);
+-- 玩家自己的数据**不在这个库**。
+--
+-- `data/user.db`（见 `storage/user_schema.sql`）：账号信息、角色练度、共鸣链、
+-- 武器、声骸。里面是账号隐私，不该跟着仓库走；而 combat.db 是可重建的配表快照。
+--
+-- 原来那张空的 `user_echo` 已迁走。`observed_value` / `routine` / `playbook`
+-- 留在本库：它们是"人工资产"而不是"账号信息"，泄露风险低，且要和配表 JOIN。
 
 -- ============================================================ 索引
 
@@ -358,3 +352,5 @@ CREATE INDEX IF NOT EXISTS idx_echo_name        ON echo(name_cn);
 CREATE INDEX IF NOT EXISTS idx_echo_cost        ON echo(cost);
 CREATE INDEX IF NOT EXISTS idx_echo_intensity   ON echo(intensity);
 CREATE INDEX IF NOT EXISTS idx_set_name         ON echo_set(name_cn);
+CREATE INDEX IF NOT EXISTS idx_playbook_char    ON playbook(character_key, published_at);
+CREATE INDEX IF NOT EXISTS idx_playbook_pub     ON playbook(published_at);

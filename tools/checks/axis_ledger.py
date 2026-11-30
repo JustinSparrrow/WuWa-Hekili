@@ -1,0 +1,301 @@
+"""
+轴伤害账本：把一条剧本逐步骤翻成"打了哪个动作、多少倍率、折多少伤害"。
+
+为什么需要它
+------------
+`calc` 能回答"这套配装打多少"，但回答不了"**这条轴**打多少" —— 中间隔着一层
+"剧本第 N 步到底是哪个动作"。这一层不打通，"收益最高的轴"就只能靠手感。
+
+为什么映射要写成显式表
+----------------------
+剧本里的 `variant` 是**作者选图标时留下的编号**，不是游戏里的段号：
+`skill v=2` 到底是「启明之音」还是「兵装融合」，从数据里推不出来。
+按顺序自动配（第 2 个图标配第 2 条倍率）在双形态角色上必然错位，
+而且错得**看起来很正常** —— 倍率数量级差不多。
+
+所以这里是一张人写的表，每行都能被复核；拿不准的标 `?`，打印时单独列出来。
+
+伤害怎么折
+----------
+复用 `calc.analysis.damage.compute`，**不另写公式**：
+
+    per100 = compute(build, motion=100, damage_type=伤害类型).total
+
+`per100` 是"这个角色每 100% 倍率打多少"。于是某一步的伤害 = per100 × 倍率/100。
+这样面板/暴击/增伤/加深只算一次，逐动作乘倍率即可。
+
+口径（故意选的，不是漏了）
+--------------------------
+- **裸装**（无武器无声骸）：三个角色一视同仁，比较的是"动作选择"而不是"谁配装好"
+- **敌人=None**：防御/抗性记 1.0，只看相对差异（和 `compare` 同一个约定）
+- **不算队友延奏加成**：那是组队维度，先固定为 0，免得把"谁拐谁"混进"轴排得好不好"
+- **不算声骸技能**：声骸是玩家装备，不属于角色动作
+- **不算延奏伤害**：库里没有 outro 槽的倍率（只有 17 个角色延奏带伤害）
+
+用法
+----
+    python tools/checks/axis_ledger.py hekili/configs/routines/爱琳莫轮椅轴.json
+    python tools/checks/axis_ledger.py <轴.json> --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from calc.analysis import damage as D                       # noqa: E402
+from calc.core.build import Build                            # noqa: E402
+from storage import dao                                      # noqa: E402
+
+#: (角色, 动作类型, variant) -> 该组动作的 label，按段序排列。
+#:
+#: 只在**这一步确实会用到**的组合上填；没填的组合打印成「未映射」而不是猜。
+#: `?` 结尾表示"我按图标顺序判断的，没把握，请核"。
+ACTION_MAP: dict[str, dict[tuple[str, str], list[str]]] = {
+    "Aemeath": {
+        ("basic", ""): ["普攻·爱弥斯第一段伤害", "普攻·爱弥斯第二段伤害",
+                        "普攻·爱弥斯第三段伤害", "普攻·爱弥斯第四段伤害"],
+        ("heavy", "heavy"): ["重击·爱弥斯·一段蓄力伤害?"],
+        ("skill", "2"): ["合击·突刺·兵装融合伤害?"],
+        ("skill", "3"): ["合击·突刺·启明之音伤害?"],
+        ("skill", "4"): ["合击·突刺·启明之音伤害?"],
+        ("ult", ""): ["星辉破界而来·过载伤害"],
+        ("ult", "2"): ["星辉破界而来·终结伤害"],
+        ("execution", "forte"): ["光翼共奏·登台伤害?"],
+    },
+    "Lynae": {
+        ("basic", ""): ["普攻第一段伤害", "普攻第二段伤害", "普攻第三段伤害"],
+        ("basic", "2"): ["绮彩巡游·普攻第一段伤害", "绮彩巡游·普攻第二段伤害"],
+        ("heavy", "heavy"): ["绮彩巡游·地面重击伤害?"],
+        ("skill", ""): ["琳奈式创想伤害?"],
+        ("ult", ""): ["爆炸喷涂伤害"],
+    },
+    "Mornye": {
+        ("basic", ""): ["普攻第一段伤害", "普攻第二段伤害",
+                        "普攻第三段伤害", "普攻第四段伤害"],
+        ("basic", "2"): ["普攻·广域观测模式第一段伤害", "普攻·广域观测模式第二段伤害",
+                         "普攻·广域观测模式第三段伤害"],
+        ("heavy", "heavy"): ["重击伤害?"],
+        ("skill", "2"): ["分布式阵列伤害?"],
+        ("ult", "2"): ["技能伤害"],
+    },
+}
+
+#: 槽位 -> 伤害类型（决定吃哪类增伤）。共鸣回路不在 calc 的词表里，记 None。
+SLOT_TYPE = {
+    "basic": "普攻", "skill": "共鸣技能", "ult": "共鸣解放",
+    "intro": "变奏技能", "echo": "声骸技能",
+}
+
+#: 动作类型 -> 库里应该在哪个槽位。查的时候带上，避免同名标签串槽
+#: （莫宁的变奏和大招都叫「技能伤害」，不带槽位会取错）。
+SLOT_HINT = {
+    "basic": "basic", "heavy": "basic", "skill": "skill",
+    "ult": "ult", "execution": "forte", "intro": "intro",
+}
+
+#: 切人那一步的伤害是**接替者**的变奏技能（延奏由切出的人放，库里没有 outro 倍率）。
+INTRO_MAP = {
+    "Aemeath": "以旋律穿越长空伤害?",
+    "Lynae": "来点儿颜色瞧瞧！伤害",
+    "Mornye": "技能伤害?",
+}
+
+
+def _lookup(character: str, action_type: str, variant, stage: int) -> tuple[str | None, str]:
+    """返回 (label, 置信度)。置信度：ok / guess / unmapped。"""
+    table = ACTION_MAP.get(character, {})
+    key = (action_type, "" if variant in (None, "") else str(variant))
+    labels = table.get(key)
+    if not labels:
+        return None, "unmapped"
+    label = labels[min(stage - 1, len(labels) - 1)]
+    return label, ("guess" if label.endswith("?") else "ok")
+
+
+def damage_type_of(label: str, slot: str) -> str | None:
+    """按动作名判定伤害类型。`重击·/空中/闪避反击` 都在 basic 槽里，得看名字。"""
+    if label.startswith("重击"):
+        return "重击"
+    if slot == "forte":
+        return None          # 共鸣回路：calc 词表里没有，不给类型加成
+    return SLOT_TYPE.get(slot)
+
+
+def per100_table(characters: list[str]) -> dict[tuple[str, str | None], float]:
+    """
+    每个 (角色, 伤害类型) 一条"每 100% 倍率打多少"的系数。
+
+    同角色同类型算一次就够 —— 倍率是线性的，逐动作乘上去即可。
+    """
+    out: dict[tuple[str, str | None], float] = {}
+    for ch in characters:
+        build = Build(character=ch)
+        if not build.is_available():
+            continue
+        for dt in (None, "普攻", "重击", "共鸣技能", "共鸣解放", "变奏技能"):
+            r = D.compute(build, motion=100.0, damage_type=dt)
+            if r is not None:
+                out[(ch, dt)] = r.total
+    return out
+
+
+def ledger(raw: dict) -> list[dict]:
+    """
+    把一条轴翻成明细行。返回的每行都能拿去核对。
+
+    剧本里的 `team_config` 用**英文名**（和 assets 目录一致），而 `dao` / `Build`
+    认的是**中文名**。这层转换必须在一处做完 —— 混着传的症状是"库里找不到"，
+    看着像数据缺失，其实是名字对不上。
+    """
+    team_en = {str(k): str(v) for k, v in (raw.get("team_config") or {}).items()}
+    to_cn = {}
+    for en in set(team_en.values()):
+        ch = dao.get_character_by_en(en)
+        to_cn[en] = ch.name_cn if ch else en
+    start_en = team_en.get(str(raw.get("initial_char_index", 1)), "")
+
+    actions = {}
+    rows: list[dict] = []
+    for script_key in ("opener_script", "loop_script"):
+        script = raw.get(script_key)
+        if not isinstance(script, list):
+            continue
+        cur_en = start_en
+        cur = to_cn.get(start_en, start_en)
+        run_key, stage = None, 1
+        for i, step in enumerate(script):
+            if not isinstance(step, dict):
+                continue
+            t, v = step.get("type"), step.get("variant")
+            key = (t, v)
+            stage = stage + 1 if (key == run_key and t == "basic") else 1
+            run_key = key
+
+            nxt = step.get("next_char")
+            in_en = team_en.get(str(nxt), cur_en) if nxt is not None else cur_en
+            in_cn = to_cn.get(in_en, in_en)
+
+            row = {"script": script_key, "idx": i, "char": cur, "type": t,
+                   "variant": v, "stage": stage, "label": None, "conf": "unmapped",
+                   "motion": None, "damage": None}
+
+            if t == "jump":
+                row["conf"] = "skipped"          # 跳跃没伤害
+            elif t == "echo":
+                row["conf"] = "skipped"          # 声骸技能看玩家装备，不属角色动作
+                row["label"] = "声骸技能（不计）"
+            else:
+                if t == "intro":
+                    # 切人这一步打的是接替者的变奏，角色归属也要跟着换
+                    label, conf = INTRO_MAP.get(in_en), "guess"
+                    owner_cn = in_cn
+                else:
+                    label, conf = _lookup(cur_en, t, v, stage)
+                    owner_cn = cur
+                row["char"] = owner_cn
+                if label:
+                    clean = label.rstrip("?")
+                    hint = SLOT_HINT.get(t)
+                    ck = (owner_cn, clean, hint)
+                    if ck not in actions:
+                        found = dao.find_actions(owner_cn, slot=hint,
+                                                 label_like=clean, kind="dmg")
+                        actions[ck] = found[0] if found else None
+                    act = actions[ck]
+                    row["label"] = label
+                    if act is None:
+                        row["conf"] = "unmapped"
+                        row["label"] = label + "（库里找不到）"
+                    else:
+                        row["conf"] = "guess" if label.endswith("?") else conf
+                        row["motion"] = act.effective or 0.0
+                        row["slot"] = act.slot
+                        row["dtype"] = damage_type_of(clean, act.slot)
+
+            if nxt is not None:
+                cur_en, cur = in_en, in_cn
+            rows.append(row)
+    return rows
+
+
+def summarize(rows: list[dict], per100: dict) -> dict:
+    """按轴、按角色汇总。"""
+    out: dict = {"scripts": {}, "by_char": {}}
+    for r in rows:
+        if r["motion"] is not None:
+            k = (r["char"], r.get("dtype"))
+            r["damage"] = per100.get(k, 0.0) * r["motion"] / 100.0
+        s = out["scripts"].setdefault(r["script"], {"damage": 0.0, "steps": 0, "mapped": 0})
+        s["steps"] += 1
+        if r["damage"] is not None:
+            s["mapped"] += 1
+            s["damage"] += r["damage"]
+        c = out["by_char"].setdefault(r["char"], {"damage": 0.0, "steps": 0, "motion": 0.0})
+        c["steps"] += 1
+        if r["damage"] is not None:
+            c["damage"] += r["damage"]
+            c["motion"] += r["motion"]
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="轴伤害账本")
+    ap.add_argument("routine", help="剧本 JSON 路径")
+    ap.add_argument("--json", action="store_true", help="输出 JSON")
+    args = ap.parse_args()
+
+    with open(args.routine, encoding="utf-8") as f:
+        raw = json.load(f)
+
+    rows = ledger(raw)
+    chars = sorted({r["char"] for r in rows})
+    per100 = per100_table(chars)
+    total = summarize(rows, per100)
+
+    if args.json:
+        print(json.dumps({"rows": rows, "summary": total,
+                          "per100": {f"{k[0]}|{k[1]}": v for k, v in per100.items()}},
+                         ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"轴：{os.path.basename(args.routine)}   角色：{', '.join(chars)}\n")
+    print("每 100% 倍率的伤害（裸装、不计防御抗性、不含队友加成）")
+    for (ch, dt), v in sorted(per100.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
+        print(f"  {ch:<8} {str(dt or '无类型'):<6} {v:8.1f}")
+
+    for script in ("opener_script", "loop_script"):
+        block = [r for r in rows if r["script"] == script]
+        if not block:
+            continue
+        print(f"\n{'=' * 66}\n{script}（{len(block)} 步）")
+        print(f"{'#':>2} {'角色':<8} {'动作':<26} {'倍率':>7} {'伤害':>9}  备注")
+        for r in block:
+            note = {"guess": "?", "unmapped": "未映射"}.get(r["conf"], "")
+            label = (r["label"] or "-")[:24]
+            mo = f"{r['motion']:.1f}" if r["motion"] is not None else "-"
+            dmg = f"{r['damage']:.0f}" if r["damage"] is not None else "-"
+            print(f"{r['idx']:>2} {r['char']:<8} {label:<26} {mo:>7} {dmg:>9}  {note}")
+
+    print(f"\n{'=' * 66}\n汇总")
+    for script, s in total["scripts"].items():
+        print(f"  {script:<14} {s['mapped']:>2}/{s['steps']:>2} 步可算   {s['damage']:>10.0f}")
+    print("  按角色：")
+    for ch, c in sorted(total["by_char"].items(), key=lambda kv: -kv[1]["damage"]):
+        print(f"    {ch:<8} {c['steps']:>2} 步  倍率合计 {c['motion']:>7.1f}%   {c['damage']:>10.0f}")
+
+    guesses = [r for r in rows if r["conf"] in ("guess", "unmapped")]
+    if guesses:
+        print(f"\n有 {len(guesses)} 步是我判断的或没对上（表里的 `?` / 未映射），要核：")
+        for r in guesses[:12]:
+            print(f"  {r['script'][:6]}#{r['idx']:<2} {r['char']:<8} {r['type']:<9} "
+                  f"v={str(r['variant']):<6} -> {r['label']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

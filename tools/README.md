@@ -5,16 +5,23 @@
 ```
 tools/
 ├── scaffold.py          目录脚手架（铺/清素材目录）
-├── factory/             素材生产：把游戏画面变成可用的 png
-│   ├── asset_factory_gui.py
+├── factory/             素材与数据生产
+│   ├── asset_factory_gui.py   录像裁图
 │   ├── factory_config.json
-│   ├── wiki_spider.py
-│   └── db/characters/   爬下来的角色数据（半成品，基本都是空壳）
+│   ├── wiki_spider.py         角色资料（武器只有详情页有）
+│   ├── icon_fetcher.py        技能图标（nanoka）
+│   ├── avatar_fetcher.py      角色头像（库街区 wiki，67/67 全覆盖）
+│   ├── bili_playbook.py       攻略视频批量转文字（B 站 → playbook/）
+│   ├── playbook_fetcher.py    早期英文 wiki 轮换步骤（已不用于新角色）
+│   └── db/characters/         爬下来的角色数据（半成品，基本都是空壳）
 ├── checks/              检查与观测：找出问题、量化性能
-│   ├── routine_lint.py
-│   ├── mem_probe.py
-│   ├── mem_bench.py
-│   └── check_input_ids.py
+│   ├── routine_lint.py        剧本体检
+│   ├── axis_ledger.py         轴伤害账本
+│   ├── playbook_audit.py      攻略档体检（覆盖 / 内容 / 缺口）
+│   ├── coverage.py            代码覆盖率
+│   ├── mem_probe.py           外部进程内存采样
+│   ├── mem_bench.py           内部压测
+│   └── check_input_ids.py     按键图标 id 校验
 └── build/               打包辅助（由根目录 build.bat 调用）
     ├── make_version.py
     ├── make_zip.py
@@ -105,6 +112,52 @@ python tools/factory/icon_fetcher.py --overwrite    # 覆盖已有文件（默�
 
 具体哪个角色有哪些后缀不固定（忌炎 10 张、爱弥斯 17 张），工具会逐个探测。
 
+### `bili_playbook.py` — 攻略视频批量转文字（**替代手工听写**）
+
+把某个 UP 主的鸣潮攻略视频抓成带时间戳的文字稿，落到 `data/combat/playbook/`。
+默认 UP 是叫我棉被（mid `6014992`，3061 个投稿里 109 部是鸣潮）。
+
+```bash
+# 1) 先看清单（不下载任何东西，结果写 _index.json 供后续复用）
+python tools/factory/bili_playbook.py --mid 6014992 --mode list
+
+# 2) 抓最近 10 部（默认只取官方字幕，没有就跳过 —— 很快）
+python tools/factory/bili_playbook.py --mid 6014992 --limit 10
+
+# 3) 没字幕的也抓：下音频 + 本地转写（贪心解码约 0.2 倍实时，15 分钟片子 3 分钟）
+python tools/factory/bili_playbook.py --mid 6014992 --limit 3 --asr --db
+
+# 4) 只抓某段时间的
+python tools/factory/bili_playbook.py --mid 6014992 --since 2026-08-01 --until 2026-11-30 --asr
+
+# 5) 全量角色攻略（64 部 / 17.4 小时音频）。**可随时 Ctrl-C，再跑同一条会续**
+python tools/factory/bili_playbook.py --mid 6014992 --limit 0 --asr --db --char-only
+```
+
+**结果落在哪**
+
+| 产物 | 位置 | 说明 |
+|---|---|---|
+| 原文 | `playbook/_raw/<bvid>.<标题>.<caption\|asr>.txt` | 带 `[mm:ss.ss]` 时间戳，**不改**，有错也留着 |
+| 元信息 | `playbook/_meta.json` | 按角色名索引；含 `published_at`（**视频发布日**，不是抓取日） |
+| 清单 | `playbook/_index.json` | 全部命中视频 + 日期，用来决定抓哪些 |
+| 索引表 | `combat.db` 的 `playbook` 表 | 只在 `--db` 时写；正文仍在文件里 |
+
+**四条注意**
+
+1. 必须先跑一次 `python tools/_private/bili_captions.py --login` 扫码（独立 profile，不碰你自己的浏览器）
+2. 棉被的视频**基本都没有官方字幕**，所以要出稿就得带 `--asr`
+3. **续跑靠 `_meta.json` + `_raw/` 双判**：两份都在才算抓过。所以中断不会重跑已出稿的，
+   也不会漏掉"跑到一半被杀"的那一部。`--force` 才是重抓
+4. 转写出来的术语一定错（声骸→深海、解形煞→解型杀），按 `data/combat/playbook/README.md`
+   的校正规则过一遍再用；**没校正的稿子只能当参考，不能直接进上下文**
+
+**耗时参考**：贪心（`--beam 1`，默认）约 0.2 倍实时，`beam 5` 要 0.45 倍 ——
+实测 15 分钟片子前者 3 分钟、后者 7 分钟，而术语照样要靠校正表，所以默认贪心。
+
+**抓完看什么**：`python tools/checks/playbook_audit.py --write` —— 谁有稿、讲全了没有、
+哪些标题里的角色库里根本没有（见下一节）。
+
 ### `build_db.py` — 拆角色档案
 
 把 `characters.json` 拆成每个角色一份 `db/characters/db_<中文名>.json`：
@@ -154,6 +207,25 @@ python tools/checks/routine_lint.py --assets-only        # 素材覆盖率
 
 退出码 0 = 无 error，1 = 有 error，可以直接接 git hook 或打包脚本。
 主程序加载剧本前也会自动跑一遍（`main._preflight`），只拦 error。
+
+### `playbook_audit.py` — 攻略档体检（**抓完必看**）
+
+```bash
+python tools/checks/playbook_audit.py            # 控制台摘要
+python tools/checks/playbook_audit.py --write    # 另存 calc/out/playbook_audit.md
+```
+
+抓 60 部视频不难，难的是判断"这堆稿子里谁能用"。不体检就会按**文件数**自欺：
+60 个 txt 看着丰收，能用的可能只有 20 个。它查四件事：
+
+1. **覆盖**：库里 61 个角色，谁有成品 md、谁只有原稿、谁完全没有
+2. **内容**：每份稿命中了多少个机制组（形态/资源/循环/切人/取消/生存/配装/数值），
+   同一角色多份稿的差集（"老稿讲了、最新没讲"的是哪些）
+3. **新旧**：排序键是 `published_at`（视频发布日），不是 `fetched_at`
+4. **缺口**：标题像角色攻略、但库内对不上任何人 —— 版本领先于数据
+
+**为什么不数"招式名命中"**：实测两份稿都是 0/N。口播不说全名（"先放个技能"
+而不是"坠于幻梦摇篮"），转写还会写错；这个数只反映文体，不反映质量。
 
 ### `mem_probe.py` — 外部进程内存采样
 

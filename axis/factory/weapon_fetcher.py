@@ -61,13 +61,8 @@ import argparse
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 import time
-import urllib.error
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,8 +77,8 @@ sys.path.insert(0, _root)
 sys.path.insert(0, HERE)
 # 网络层、版本探测、文本清洗都复用角色抓取器，不重复实现
 from combat_fetcher import WEAPON_MAP, clean_text                           # noqa: E402
-from netfetch import detect_version                                          # noqa: E402
-from netfetch import CDN, NotFound, fetch_batch, fetch_json                # noqa: E402
+from .netfetch import detect_version                                          # noqa: E402
+from netfetch import CDN, fetch_batch, fetch_json                # noqa: E402
 from storage import data_dir as db_data_dir, render_template as render_effect  # noqa: E402
 
 OUT_DIR = os.path.join(str(db_data_dir()), "combat")

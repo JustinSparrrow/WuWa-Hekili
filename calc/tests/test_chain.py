@@ -62,8 +62,16 @@ class TestIntervalNotMisread(unittest.TestCase):
     """
 
     def test_per_layer_is_mult_boost(self):
+        """
+        「每层」不能当频率词，120% 必须留下。
+
+        伤害类型的期望值后来改过一次：原文是
+        「使**共鸣解放**苍躣八荒·后动的伤害倍率提升{2}」，本来就限定在共鸣解放上。
+        早期解析取不到类型（判成 None = 对所有伤害生效），等于给这个角色
+        所有伤害都加 120% —— 放宽「技能名到伤害」的匹配距离后才判得出来。
+        """
         buffs = _buffs("忌炎", 6)
-        self.assertIn(("multBoost", 120.0, None), buffs)
+        self.assertIn(("multBoost", 120.0, "共鸣解放伤害"), buffs)
         self.assertNotIn("interval", [z for z, _, _ in buffs])
 
 

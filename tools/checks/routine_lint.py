@@ -208,7 +208,7 @@ def _check_action(action, where, team, current_char, report, asset_mgr, strict,
     if custom_icon:
         char_name = team.get(display_char)
         if not char_name:
-            report.add("warning", where, f"custom_icon 已设置，但该步角色未知，无法定位文件")
+            report.add("warning", where, "custom_icon 已设置，但该步角色未知，无法定位文件")
         elif asset_mgr is not None:
             hit = _custom_icon_exists(asset_mgr, char_name, atype, custom_icon)
             if not hit:

@@ -44,7 +44,7 @@ ROOT = str(project_root())
 DOCS_UI = os.path.join(str(repo_root()), "docs", "ui")
 
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer
-from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
+from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget
 
 import ui.theme as theme
@@ -126,7 +126,6 @@ def build_state(flat, index, mgr, phase="opener", total=None):
     cur = pick(index)
     nxt = pick(index + 1)
     fut = pick(index + 2)
-    par = pick(index + 2)
 
     # 当前步是长按、后面又有 parallel 步时，才给"下一个"打可并行标记
     parallel_hint = bool(cur and _press_mode(cur[0]) == "hold"

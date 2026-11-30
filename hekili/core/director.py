@@ -159,6 +159,25 @@ DEFAULT_DURATIONS_MS = {
 }
 
 
+def read_durations() -> dict:
+    """
+    动作占位时长表：config 里写的覆盖代码里的兜底值，坏值忽略、负数夹到 0。
+
+    **公开出来是给 `tools/preview_axis.py` / 排轴编辑器用的**。时间轴横轴和闸门
+    必须是同一张表：各读一份的话，一旦有人只在一边改了数值或没做类型转换，
+    就会出现"预览里能接上、实战里接不上"——这种鬼问题要查一整天。
+    """
+    table = dict(DEFAULT_DURATIONS_MS)
+    custom = config.get("timing.durations_ms", {}) or {}
+    if isinstance(custom, dict):
+        for key, value in custom.items():
+            try:
+                table[str(key)] = max(0.0, float(value))
+            except (TypeError, ValueError):
+                continue
+    return table
+
+
 # ============================================================ 内部数据结构
 
 # 缓冲里的一条输入
@@ -309,16 +328,8 @@ class Director:
 
     @staticmethod
     def _read_durations():
-        """动作占位时长表：config 里写的覆盖代码里的兜底值。"""
-        table = dict(DEFAULT_DURATIONS_MS)
-        custom = config.get("timing.durations_ms", {}) or {}
-        if isinstance(custom, dict):
-            for key, value in custom.items():
-                try:
-                    table[str(key)] = max(0.0, float(value))
-                except (TypeError, ValueError):
-                    continue
-        return table
+        """动作占位时长表。口径在模块级 `read_durations()`，这里只是旧名字。"""
+        return read_durations()
 
     @staticmethod
     def _read_character_durations():

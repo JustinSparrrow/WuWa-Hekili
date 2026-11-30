@@ -1,12 +1,10 @@
 import os
 import json
-import sys
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                                QLineEdit, QTextEdit, QPushButton, QComboBox,
                                QStackedWidget, QFormLayout, QGroupBox, QMessageBox, QProgressBar, QInputDialog,
                                QScrollArea)
 from PySide6.QtCore import Qt, Signal, QTimer
-from PySide6.QtGui import QPixmap
 
 import ui.theme as theme
 from hekili.core.script_parser import ScriptParser
@@ -154,12 +152,8 @@ class RoutineUploaderWindow(GlassWindow):
         self.stacked_widget.addWidget(self.preview_page)
 
     def _scan_characters(self):
-        if getattr(sys, 'frozen', False):
-            root_dir = os.path.dirname(sys.executable)
-        else:
-            # 资源根（v3.0 后是 hekili/ 目录）。别再用 dirname 数层数——
-            # 包结构一改就静默算错，而且错得很远。
-            root_dir = str(project_root())
+        # 资源根一律走 icons_dir()（它内部用 paths.package_root()）。这里曾经自己
+        # 判 frozen 再数 dirname，算出来的 root_dir 根本没人用 —— 死代码，删。
         from storage.connection import icons_dir
         assets_path = str(icons_dir())
         if not os.path.exists(assets_path): return ["Unknown"]

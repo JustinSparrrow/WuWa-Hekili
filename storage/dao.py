@@ -21,7 +21,6 @@ import json
 import re
 import sqlite3
 from dataclasses import dataclass, field
-from typing import Iterable
 
 from .connection import connect
 
@@ -924,6 +923,308 @@ def inventory(conn: sqlite3.Connection | None = None) -> dict[str, int]:
         "ORDER BY name")]
     try:
         return {n: conn.execute(f"SELECT COUNT(*) FROM {n}").fetchone()[0] for n in names}
+    finally:
+        if close:
+            conn.close()
+# ---------------------------------------------------------------- 攻略档
+
+@dataclass(frozen=True)
+class Playbook:
+    """
+    一条攻略档的索引。**正文不在库里** —— 它是给人读、给人改的 Markdown，
+    路径指向 `data/combat/playbook/` 下的文件。
+
+    `published_at` 是视频发布时间，不是抓取时间：取"最新理解"要按它排序。
+    """
+    title: str
+    path: str
+    bvid: str | None = None
+    author: str | None = None
+    published_at: str | None = None
+    duration_s: int = 0
+    character_key: str | None = None
+    kind: str = "video"
+    source_url: str | None = None
+    char_count: int = 0
+    text_kind: str | None = None          # caption / asr / manual
+    asr_model: str | None = None
+    fetched_at: str | None = None
+    note: str | None = None
+
+
+def upsert_playbook(title: str, path: str, *, bvid: str | None = None,
+                    author: str | None = None, published_at: str | None = None,
+                    duration_s: int = 0, character_key: str | None = None,
+                    kind: str = "video", source_url: str | None = None,
+                    char_count: int = 0, text_kind: str | None = None,
+                    asr_model: str | None = None, note: str | None = None,
+                    conn: sqlite3.Connection | None = None) -> None:
+    """写入/更新一条攻略档索引。按 `bvid` 判重；没有 bvid 的手工稿每次都插新的。"""
+    close = conn is None
+    conn = conn or connect()
+    from datetime import datetime
+    try:
+        now = datetime.now().isoformat(timespec="seconds")
+        if bvid:
+            conn.execute(
+                """INSERT INTO playbook
+                     (bvid, title, author, published_at, duration_s, character_key,
+                      kind, source_url, path, char_count, text_kind, asr_model,
+                      fetched_at, note)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(bvid) DO UPDATE SET
+                     title=excluded.title, author=excluded.author,
+                     published_at=excluded.published_at,
+                     duration_s=excluded.duration_s,
+                     character_key=excluded.character_key,
+                     source_url=excluded.source_url, path=excluded.path,
+                     char_count=excluded.char_count, text_kind=excluded.text_kind,
+                     asr_model=excluded.asr_model, fetched_at=excluded.fetched_at,
+                     note=excluded.note""",
+                (bvid, title, author, published_at, duration_s, character_key,
+                 kind, source_url, path, char_count, text_kind, asr_model, now, note))
+        else:
+            conn.execute(
+                """INSERT INTO playbook
+                     (title, author, published_at, duration_s, character_key, kind,
+                      source_url, path, char_count, text_kind, asr_model,
+                      fetched_at, note)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (title, author, published_at, duration_s, character_key, kind,
+                 source_url, path, char_count, text_kind, asr_model, now, note))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+def _to_playbook(row) -> Playbook:
+    return Playbook(
+        title=row["title"] or "",
+        path=row["path"],
+        bvid=row["bvid"],
+        author=row["author"],
+        published_at=row["published_at"],
+        duration_s=row["duration_s"] or 0,
+        character_key=row["character_key"],
+        kind=row["kind"] or "video",
+        source_url=row["source_url"],
+        char_count=row["char_count"] or 0,
+        text_kind=row["text_kind"],
+        asr_model=row["asr_model"],
+        fetched_at=row["fetched_at"],
+        note=row["note"],
+    )
+
+
+def list_playbooks(character: str | None = None, kind: str | None = None,
+                   limit: int | None = None,
+                   conn: sqlite3.Connection | None = None) -> list[Playbook]:
+    """
+    攻略档列表，**按视频发布时间倒序**（最新理解在最前）。
+
+    没有 `published_at` 的手工稿排在最后：它们没有时间信息，
+    混在按日期排的序列里会让"最新"失真。
+    """
+    where, args = [], []
+    if character:
+        where.append("character_key = ?")
+        args.append(character)
+    if kind:
+        where.append("kind = ?")
+        args.append(kind)
+    sql = "SELECT * FROM playbook"
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY published_at IS NULL, published_at DESC, id DESC"
+    if limit:
+        sql += f" LIMIT {int(limit)}"
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        return [_to_playbook(r) for r in conn.execute(sql, args)]
+    finally:
+        if close:
+            conn.close()
+# ---------------------------------------------------------------- 玩家账号数据（data/user.db）
+
+#: 这些都读写 `data/user.db`，不是 combat.db。
+#: 判据很简单：**这条数据只对"某一个人的号"成立**，就该去 user 库。
+
+@dataclass(frozen=True)
+class UserCharacter:
+    character_key: str
+    level: int = 0
+    chain_level: int = 0
+    weapon_key: str | None = None
+    weapon_refine: int = 0
+    weapon_level: int = 0
+
+
+@dataclass(frozen=True)
+class UserEcho:
+    character_key: str
+    slot: int
+    name_cn: str | None = None
+    echo_game_id: str | None = None
+    cost: int = 0
+    rarity: int = 0
+    level: int = 0
+    main_stat: str | None = None
+    main_value: float = 0.0
+    sub_stats: tuple[dict, ...] = ()
+    set_name: str | None = None
+    set_pieces: int = 0
+
+
+def save_account(uid: str, nickname: str = "", role_id: str = "",
+                 server_id: str = "", role_num: int = 0, game_level: str = "",
+                 conn: sqlite3.Connection | None = None) -> None:
+    """账号信息单行，重登覆盖。"""
+    from .connection import connect_user
+    from datetime import datetime
+    close = conn is None
+    conn = conn or connect_user()
+    try:
+        conn.execute(
+            """INSERT INTO account
+                 (uid, nickname, role_id, server_id, role_num, game_level, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(uid) DO UPDATE SET
+                 nickname=excluded.nickname, role_id=excluded.role_id,
+                 server_id=excluded.server_id, role_num=excluded.role_num,
+                 game_level=excluded.game_level, updated_at=excluded.updated_at""",
+            (uid, nickname, role_id, server_id, role_num, game_level,
+             datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+def get_account(conn: sqlite3.Connection | None = None) -> dict | None:
+    from .connection import connect_user
+    close = conn is None
+    conn = conn or connect_user(readonly=True)
+    try:
+        row = conn.execute("SELECT * FROM account ORDER BY updated_at DESC LIMIT 1").fetchone()
+        return dict(row) if row else None
+    finally:
+        if close:
+            conn.close()
+
+
+def upsert_user_character(character_key: str, *, level: int = 0,
+                          chain_level: int = 0, weapon_key: str | None = None,
+                          weapon_refine: int = 0, weapon_level: int = 0,
+                          raw: str | None = None,
+                          conn: sqlite3.Connection | None = None) -> None:
+    from .connection import connect_user
+    from datetime import datetime
+    close = conn is None
+    conn = conn or connect_user()
+    try:
+        conn.execute(
+            """INSERT INTO user_character
+                 (character_key, level, chain_level, weapon_key, weapon_refine,
+                  weapon_level, raw_json, captured_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(character_key) DO UPDATE SET
+                 level=excluded.level, chain_level=excluded.chain_level,
+                 weapon_key=excluded.weapon_key, weapon_refine=excluded.weapon_refine,
+                 weapon_level=excluded.weapon_level, raw_json=excluded.raw_json,
+                 captured_at=excluded.captured_at""",
+            (character_key, level, chain_level, weapon_key, weapon_refine,
+             weapon_level, raw, datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+def upsert_user_echo(character_key: str, slot: int, *, name_cn: str | None = None,
+                     echo_game_id: str | None = None, cost: int = 0, rarity: int = 0,
+                     level: int = 0, main_stat: str | None = None,
+                     main_value: float = 0.0, sub_stats: list | None = None,
+                     set_name: str | None = None, set_pieces: int = 0,
+                     raw: str | None = None,
+                     conn: sqlite3.Connection | None = None) -> None:
+    from .connection import connect_user
+    from datetime import datetime
+    close = conn is None
+    conn = conn or connect_user()
+    try:
+        conn.execute(
+            """INSERT INTO user_echo
+                 (character_key, slot, echo_game_id, name_cn, cost, rarity, level,
+                  main_stat, main_value, sub_stats_json, set_name, set_pieces,
+                  raw_json, captured_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(character_key, slot) DO UPDATE SET
+                 echo_game_id=excluded.echo_game_id, name_cn=excluded.name_cn,
+                 cost=excluded.cost, rarity=excluded.rarity, level=excluded.level,
+                 main_stat=excluded.main_stat, main_value=excluded.main_value,
+                 sub_stats_json=excluded.sub_stats_json, set_name=excluded.set_name,
+                 set_pieces=excluded.set_pieces, raw_json=excluded.raw_json,
+                 captured_at=excluded.captured_at""",
+            (character_key, slot, echo_game_id, name_cn, cost, rarity, level,
+             main_stat, main_value,
+             json.dumps(sub_stats or [], ensure_ascii=False), set_name, set_pieces,
+             raw, datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+def list_user_characters(conn: sqlite3.Connection | None = None) -> list[UserCharacter]:
+    from .connection import connect_user
+    close = conn is None
+    conn = conn or connect_user(readonly=True)
+    try:
+        return [UserCharacter(character_key=r["character_key"], level=r["level"] or 0,
+                              chain_level=r["chain_level"] or 0,
+                              weapon_key=r["weapon_key"],
+                              weapon_refine=r["weapon_refine"] or 0,
+                              weapon_level=r["weapon_level"] or 0)
+                for r in conn.execute("SELECT * FROM user_character ORDER BY character_key")]
+    finally:
+        if close:
+            conn.close()
+
+
+def list_user_echoes(character_key: str,
+                     conn: sqlite3.Connection | None = None) -> list[UserEcho]:
+    from .connection import connect_user
+    close = conn is None
+    conn = conn or connect_user(readonly=True)
+    try:
+        return [UserEcho(character_key=r["character_key"], slot=r["slot"] or 0,
+                         name_cn=r["name_cn"], echo_game_id=r["echo_game_id"],
+                         cost=r["cost"] or 0, rarity=r["rarity"] or 0,
+                         level=r["level"] or 0, main_stat=r["main_stat"],
+                         main_value=r["main_value"] or 0.0,
+                         sub_stats=tuple(json.loads(r["sub_stats_json"] or "[]")),
+                         set_name=r["set_name"], set_pieces=r["set_pieces"] or 0)
+                for r in conn.execute(
+                    "SELECT * FROM user_echo WHERE character_key = ? ORDER BY slot",
+                    (character_key,))]
+    finally:
+        if close:
+            conn.close()
+
+
+def user_data_counts(conn: sqlite3.Connection | None = None) -> dict:
+    """概览：几个角色、几件声骸、最后一次同步。界面顶栏用。"""
+    from .connection import connect_user
+    close = conn is None
+    conn = conn or connect_user(readonly=True)
+    try:
+        chars = conn.execute("SELECT COUNT(*) FROM user_character").fetchone()[0]
+        echoes = conn.execute("SELECT COUNT(*) FROM user_echo").fetchone()[0]
+        last = conn.execute(
+            "SELECT MAX(captured_at) FROM user_character").fetchone()[0]
+        return {"characters": chars, "echoes": echoes, "last_sync": last}
     finally:
         if close:
             conn.close()

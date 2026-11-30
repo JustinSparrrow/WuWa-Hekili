@@ -127,6 +127,30 @@ class TestDamageType(unittest.TestCase):
         if b is not None:
             self.assertNotIn("该", b.damage_type or "")
 
+    def test_type_across_form_qualifier(self):
+        """
+        「**重击**·机兵造成的伤害加深200%」——类型和「伤害」之间隔着形态限定。
+
+        爱弥斯固有踩过：旧正则只允许隔 2 个字，判不出类型 → 落到"无类型"，
+        等于给**所有**伤害加 200% 加深，账凭空 ×3 且看不出异常
+        （用轴账本对账时才发现：他每一段伤害都乘了 3）。
+
+        注意「机兵」这个形态维度我们还没有，所以这里只能收到「重击」——
+        偏保守地接受了"本体重击也吃到"的误差。
+        """
+        b = _one("重击·机兵造成的伤害加深200%")
+        self.assertEqual(b.damage_type, "重击伤害")
+
+    def test_type_across_skill_name(self):
+        """
+        「**共鸣解放**星辉破界而来·终结伤害加深25%」——类型后跟的是技能名。
+
+        旧写法把兜底正则截出来的「界而来·终结」当类型（`{2,6}` 长度上限切了一半），
+        这种类型库里永远不存在 → 这条加成**从来不生效**，而且看着有数据。
+        """
+        b = _one("共鸣解放星辉破界而来·终结伤害加深25%")
+        self.assertEqual(b.damage_type, "共鸣解放伤害")
+
 
 class TestTiming(unittest.TestCase):
     """时效（持续/冷却/层数）必须挂到效果上，不能是独立 buff。"""

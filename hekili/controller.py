@@ -272,6 +272,18 @@ class HekiliController(QObject):
 
     def on_action_detected(self, action_name, is_down, duration=-1.0):
         """
+        槽函数。**任何异常都不能漏出去**：PySide6 在槽里遇到未捕获异常会打一份
+        traceback 然后 abort 整个进程 —— 悬浮窗会在战斗中直接消失，玩家看到的是
+        "按了没反应"，日志里什么都没有（因为 windowed 打包没有 stderr）。
+        一次输入处理失败最多是"这一下没提示"，不该赔上整个程序。
+        """
+        try:
+            self._handle_action(action_name, is_down, duration)
+        except Exception:
+            log.exception("[输入] 处理动作 %s 时出错，已跳过（悬浮窗继续运行）", action_name)
+
+    def _handle_action(self, action_name, is_down, duration=-1.0):
+        """
         输入线程发来的动作事件。
 
         未激活状态下只认启动键；激活后所有非回退动作都交给 Director 判定。

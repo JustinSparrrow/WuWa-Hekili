@@ -16,7 +16,7 @@ import os
 from PySide6.QtCore import (Property, QEasingCurve, QPointF, QRectF, Qt,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QWidget
 
 import ui.theme as theme
 
