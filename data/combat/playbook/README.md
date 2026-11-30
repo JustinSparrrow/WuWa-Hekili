@@ -25,6 +25,13 @@ playbook/
   _meta.json           来源、抓取日期、原始链接
 ```
 
+**`_raw/` 不进版本库**（见根 `.gitignore`）：它是别人视频的逐字稿，21 份 546K，
+全量会到 1.5M+，而且每份几百行、错一个字就整段 diff。成品 md 和 `_meta.json` 照常入库。
+
+代价要记住：**换台机器 clone 下来是没有正文的**，得重跑
+`tools/factory/bili_playbook.py` 才会长出来；在那之前 `playbook_audit` 里这些档
+会显示 0 字（`_meta.json` 和 `combat.db` 的 `playbook` 行还在，只是文件不在）。
+
 ## 取文字的优先级
 
 1. **官方 AI 字幕**（`tools/_private/bili_captions.py`）—— 最省事，但不是每个视频都有

@@ -125,6 +125,10 @@ python main.py
 
 - UI 参考：[World of Warcraft - Hekili Addon](https://www.curseforge.com/wow/addons/hekili)
 - 轴逻辑参考：Bilibili UP 主 [Hagoromogizune](https://www.bilibili.com/video/BV14erDB4E14/)
+- 时间轴布局参考：**DreamForge**（社区排轴工具，"每个角色一行、横轴是时间"的那种图，
+  `axis/timeline.py` 的可视化思路来自它）
+- 攻略档内容：Bilibili UP 主 [叫我棉被](https://space.bilibili.com/6014992) ——
+  `data/combat/playbook/` 里的角色打法整理自他的攻略视频（原文与时间戳都留着）
 - 按键素材：[Xelu Controller Prompts](https://thoseawesomeguys.com/prompts/)
 - 技能图标：社区解包镜像 `static.nanoka.cc`
 - 角色资料：[鸣潮 WIKI](https://wiki.kurobbs.com/mc/home)
