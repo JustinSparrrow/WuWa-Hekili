@@ -114,8 +114,8 @@ PANEL_ZONES = frozenset({
 # **名字和社群引擎（代号 CC）的 action id 一模一样** —— 不是巧合：对拍时两边要
 # 能直接对上，改名就等于给自己造一层翻译。
 DAMAGE_ZONES = frozenset({
-    "bonusDmg", "deepenDmg", "defPen", "resDown",
-    "dmgTakenInc", "finalDmg", "specialFinal1",
+    "bonusDmg", "deepenDmg", "defPen", "resDown", "multBoost",
+    "dmgTakenInc", "finalDmg", "specialFinal1", "extraRatio",
     "tuneBreakBoost", "tuneStrainLayer", "unisonBoonLayer",
 })
 
@@ -304,7 +304,12 @@ def zone_sums(effects: list[Effect], *, damage_type=None,
             up[e.zone] = max(up.get(e.zone, 0.0), e.value)
         else:
             out[e.zone] = out.get(e.zone, 0.0) + e.value
+    # 「提升至 X%」是**覆盖**，不是叠加；而且**默认取基础值**。
+    # 参考实现把 `200%（提升至 400%）` 存成 value=200 并在名字里注明升级值 ——
+    # 它的默认口径是"没触发升级"。我们以前取 max(200, 400)=400，
+    # 等于默认处在升级态，凡是带"提升至"的加成都系统性偏高。
     for k, v in up.items():
-        out[k] = max(out.get(k, 0.0), v)
+        if not out.get(k):
+            out[k] = v
     return out
 

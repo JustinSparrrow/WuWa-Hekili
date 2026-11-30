@@ -78,6 +78,7 @@ class DamageResult:
     tune_break_boost: float = 0.0
     tune_strain_layers: float = 0.0
     unison_layers: float = 0.0
+    extra_ratio: float = 0.0     # 「额外倍率」：加到倍率上，不是乘区
     crit_rate: float = 0.0
     crit_dmg: float = 0.0
     energy_regen: float = 100.0  # 不参与伤害，但对比时要看
@@ -122,7 +123,7 @@ def compute(build: Build, *, motion: float = 100.0,
             defense_ignored: bool = False,
             extra_effects: list | None = None,
             action: str | None = None,
-            enemy_kind: str = "精英怪") -> DamageResult | None:
+            enemy_kind: str = "精英怪", hits: int = 1) -> DamageResult | None:
     """
     一套配装、一个技能的期望伤害。
 
@@ -175,7 +176,7 @@ def compute(build: Build, *, motion: float = 100.0,
     if any(AT.is_pixie(x) for x in tags):
         return _compute_pixie(
             build, panel, zones, motion=motion, element=el, damage_type=dt,
-            enemy=enemy, enemy_kind=enemy_kind)
+            enemy=enemy, enemy_kind=enemy_kind, hits=hits)
 
     bonus = zones.get("bonusDmg", 0.0)
     deepen = zones.get("deepenDmg", 0.0)
@@ -184,7 +185,10 @@ def compute(build: Build, *, motion: float = 100.0,
     # 3.x 的六个区。没解析到值时都是 0，乘区因子为 1 —— 和老口径完全一致。
     dmg_taken_inc = zones.get("dmgTakenInc", 0.0)
     final = zones.get("finalDmg", 0.0)
-    special1 = zones.get("specialFinal1", 0.0)
+    # 「伤害倍率提升 X%」在参考实现里是 specialFinal1（特殊乘区 1+X%）。
+    # 以前我们把它单独记成 `multBoost` 却**没有任何乘区消费它** —— 全库 114 条
+    # 共鸣链加成因此被静默丢掉（琳奈一链「幻光折跃倍率提升120%」就是其中之一）。
+    special1 = zones.get("specialFinal1", 0.0) + zones.get("multBoost", 0.0)
     tune_boost = zones.get("tuneBreakBoost", 0.0)
     tune_layers = zones.get("tuneStrainLayer", 0.0)
     unison_layers = zones.get("unisonBoonLayer", 0.0)
@@ -237,7 +241,7 @@ def compute(build: Build, *, motion: float = 100.0,
         bonus=bonus, deepen=deepen, def_pen=def_pen, res_down=res_down,
         dmg_taken_inc=dmg_taken_inc, final=final, special1=special1,
         tune_break_boost=tune_boost, tune_strain_layers=tune_layers,
-        unison_layers=unison_layers,
+        unison_layers=unison_layers, extra_ratio=zones.get("extraRatio", 0.0),
         crit_rate=panel.crit_rate, crit_dmg=panel.crit_dmg,
         energy_regen=panel.energy_regen,
         def_mult=round(dm, 4), res_mult=round(rm, 4),
@@ -247,7 +251,7 @@ def compute(build: Build, *, motion: float = 100.0,
 
 def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
                    element: str | None, damage_type, enemy: "Enemy | None",
-                   enemy_kind: str) -> DamageResult:
+                   enemy_kind: str, hits: int = 1) -> DamageResult:
     """偏谐分支。单独一个函数，免得和直伤那串乘区混在一起看花眼。"""
     from calc.core import zones as Z
 
@@ -255,7 +259,7 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
     level = enemy.level if enemy else 90
     res = enemy.res if enemy else 10.0
     d = Z.pixie_damage(
-        coeff, motion,
+        coeff, motion, extra_ratio=zones.get("extraRatio", 0.0), hits=max(hits, 1),
         deepen=zones.get("deepenDmg", 0.0),
         dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
         enemy_level=level, enemy_res=res,
@@ -264,7 +268,7 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
         tune_strain_layers=zones.get("tuneStrainLayer", 0.0),
         unison_layers=zones.get("unisonBoonLayer", 0.0),
         final=zones.get("finalDmg", 0.0),
-        special1=zones.get("specialFinal1", 0.0),
+        special1=(zones.get("specialFinal1", 0.0) + zones.get("multBoost", 0.0)),
     )
     return DamageResult(
         total=round(d, 1), raw=d, atk=panel.atk, base_atk=panel.base_atk, motion=motion,
@@ -274,10 +278,11 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
         def_pen=zones.get("defPen", 0.0), res_down=zones.get("resDown", 0.0),
         dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
         final=zones.get("finalDmg", 0.0),
-        special1=zones.get("specialFinal1", 0.0),
+        special1=(zones.get("specialFinal1", 0.0) + zones.get("multBoost", 0.0)),
         tune_break_boost=zones.get("tuneBreakBoost", 0.0),
         tune_strain_layers=zones.get("tuneStrainLayer", 0.0),
         unison_layers=zones.get("unisonBoonLayer", 0.0),
+        extra_ratio=zones.get("extraRatio", 0.0),
         crit_rate=0.0, crit_dmg=100.0,   # 系数基类：必不暴
         def_mult=1.0, res_mult=1.0,
         damage_type=damage_type, element=element,

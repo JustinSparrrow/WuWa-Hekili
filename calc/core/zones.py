@@ -123,7 +123,9 @@ PIXIE_COEFF = {
 PIXIE_COEFF_DEFAULT = "精英怪"
 
 
-def pixie_damage(coefficient: float, motion: float, *, deepen: float = 0.0,
+def pixie_damage(coefficient: float, motion: float, *, extra_ratio: float = 0.0,
+                 hits: int = 1,
+                 deepen: float = 0.0,
                  dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
                  enemy_reduction: float = 0.0,
                  enemy_level: int = 90, char_level: int = 90, enemy_res: float = 10.0,
@@ -146,7 +148,75 @@ def pixie_damage(coefficient: float, motion: float, *, deepen: float = 0.0,
 
     所以它不能套 `per100`（面板 × 倍率）—— 那会既多算面板，又漏掉谐度。
     """
-    d = coefficient * motion
+    d = coefficient * (motion + extra_ratio * max(hits, 1))
+    d *= deepen_multiplier(deepen)
+    d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
+    d *= resist_multiplier(enemy_res, res_pen, res_down)
+    d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
+    d *= tune_strain_multiplier(tune_break_boost, tune_strain_layers)
+    d *= tune_break_multiplier(tune_break_boost)
+    d *= unison_multiplier(unison_layers)
+    d *= 1 + final / 100
+    d *= (1 + special1 / 100 if special1 else 1) * special2
+    return d
+
+
+#: 效应结算的基准值（90 级）。效应伤害的基值 = 它 × 层数倍率。
+EFFECT_BASE = 3674.0
+
+#: 各效应「每层倍率」。数组下标 = 层数-1；`[常规, 爆发]` 的二元组取第一项算常规。
+#: 数据来自参考实现（`effect-data.ts`），和它的表逐值一致。
+EFFECT_TABLE = {
+    "光噪效应": [0.3, 0.5439, 0.7878, 1.0317, 1.2756, 1.5195, 1.7634, 2.0073, 2.2512,
+                2.4951, 3.3268, 4.1585, 4.9902, 5.8219, 6.6536, 7.4853, 8.317, 9.1487, 9.9804],
+    "霜渐效应": [0.245, 0.4442, 0.6434, 0.8426, 1.0417, 1.2409, 1.4401, 1.6393, 1.8385,
+                2.0377, 2.7169, 3.3961, 4.0753, 4.7545, 5.4337, 6.1129, 6.7921, 7.4713, 8.1505],
+    "聚爆效应": [0.84, 1.5229, 2.2058, 2.8888, 3.5717, 4.2546, 4.9375, 5.6204, 6.3034,
+                6.9863, 9.315, 11.6438, 13.9726, 16.3014, 18.6302, 20.959, 23.2878, 25.6166, 27.9454],
+    "电磁效应": [[0.5, 0.5], [0.9065, 0.9065], [1.313, 1.313], [1.7195, 1.7195],
+                [2.126, 2.126], [2.5325, 2.5325], [2.939, 2.939], [3.3455, 3.3455],
+                [3.752, 3.752], [4.1585, 4.1585], [5.5447, 5.5447], [6.9308, 6.9308],
+                [8.317, 8.317], [9.7032, 9.7032], [11.0894, 11.0894], [12.4756, 12.4756],
+                [13.8618, 13.8618], [15.248, 15.248], [16.6342, 16.6342]],
+    "风蚀效应": [0.45, 1.125, 2.25, 3.375, 4.5, 5.625, 6.75, 7.875, 9.0, 10.125,
+                11.25, 12.375],
+}
+
+
+def effect_value(kind: str, layers: int, *, burst: bool = False) -> float:
+    """效应在 N 层时的倍率（0 概率：类型不认识、层数越界）。"""
+    data = EFFECT_TABLE.get(kind)
+    if not data or layers < 1 or layers > len(data):
+        return 0.0
+    entry = data[layers - 1]
+    if isinstance(entry, list):
+        return float(entry[1] if burst else entry[0])
+    return 0.0 if burst else float(entry)
+
+
+def effect_damage(value: float, *, extra_ratio: float = 0.0, hits: int = 1,
+                  round_base: bool = True, deepen: float = 0.0,
+                  dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
+                  enemy_reduction: float = 0.0,
+                  enemy_level: int = 90, char_level: int = 90, enemy_res: float = 10.0,
+                  def_down: float = 0.0, def_pen: float = 0.0,
+                  res_pen: float = 0.0, res_down: float = 0.0,
+                  tune_break_boost: float = 0.0, tune_strain_layers: float = 0.0,
+                  unison_layers: float = 0.0,
+                  final: float = 0.0, special1: float = 0.0, special2: float = 1.0) -> float:
+    """
+    效应结算 / 效应系数直伤。
+
+        base = round(3674 × 层数倍率)        （`effectHit` 不取整）
+        × 加深 × 易伤 × 抗性 × 防御 × 集谐 × 谐度 × 同奏 × 最终 × 特殊
+
+    和偏谐一样：**不吃增伤、不吃暴击**，基值不是面板攻击。
+    区别是基值来自「90 级效应系数 × 层数表」，不是敌人系数。
+    """
+    base = EFFECT_BASE * (value + extra_ratio * max(hits, 1))
+    if round_base:
+        base = float(round(base))
+    d = base
     d *= deepen_multiplier(deepen)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
     d *= resist_multiplier(enemy_res, res_pen, res_down)
@@ -180,7 +250,8 @@ def deepen_multiplier(*values: float) -> float:
     return 1 + sum(values) / 100
 
 
-def damage(bases: float, motion: float, *, bonus: float = 0.0, deepen: float = 0.0,
+def damage(bases: float, motion: float, *, extra_ratio: float = 0.0, hits: int = 1,
+           bonus: float = 0.0, deepen: float = 0.0,
            crit_rate: float = BASE_CRIT_RATE, crit_dmg: float = BASE_CRIT_DMG,
            enemy_level: int | None = None, char_level: int = 90,
            enemy_res: float = 10.0,
@@ -199,7 +270,8 @@ def damage(bases: float, motion: float, *, bonus: float = 0.0, deepen: float = 0
     乘区顺序不影响乘积（全是乘法），但 `special` 内部是
     `(special1 ? 1+s1% : 1) × special2`，别摊平成加法。
     """
-    d = bases * (motion / 100)
+    # 「额外倍率」是**加到倍率上**，不是乘区：`motion + 额外倍率 × 段数`。
+    d = bases * ((motion + extra_ratio * max(hits, 1)) / 100)
     d *= deepen_multiplier(deepen)
     d *= bonus_multiplier(bonus)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)

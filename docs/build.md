@@ -6,7 +6,7 @@ build.bat --no-zip        # 只出目录
 build.bat --keep-temp     # 保留 build/ 与 .spec 方便排查
 ```
 
-打包前会自动跑一遍 304 项测试（hekili 89 + calc 203 + storage 12），不过就不出包。
+打包前会自动跑一遍 309 项测试（hekili 89 + calc 208 + storage 12），不过就不出包。
 版本号只在 `build.bat` 顶部改一处（`set VERSION=`）。
 
 如果系统里有多个 Python，先 `set PYTHON_EXE=<python.exe 的完整路径>` 再运行。

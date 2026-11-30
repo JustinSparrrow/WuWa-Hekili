@@ -92,14 +92,15 @@ class TestRanking(unittest.TestCase):
 
     def test_variant_not_double_counted(self):
         """
-        达妮娅「全伤害加深15%…提升至40%」按 40 算，不是 55。
+        达妮娅「全伤害加深15%…提升至40%」按 **15** 算，不是 55、也不是 40。
 
-        从 `deepen_total` 和 `team_gain_for` 两条路都得是 40 ——
-        它们各自调 `zone_sums`，漏一处就有一处显示 55。
+        取 55 是把两条相加；取 40 是把"升级态"当默认。参考实现存的是基础值 15。
+        从 `deepen_total` 和 `team_gain_for` 两条路都得一致 ——
+        它们各自调 `zone_sums`，漏一处就有一处显示 55/40。
         """
-        self.assertEqual(S.profile("达妮娅").deepen_total(), 40.0)
+        self.assertEqual(S.profile("达妮娅").deepen_total(), 15.0)
         got = dict((n, t) for n, t, _ in S.team_gain_for("冷凝"))
-        self.assertEqual(got.get("达妮娅"), 40.0)
+        self.assertEqual(got.get("达妮娅"), 15.0)
 
 
 class TestTeamGainFor(unittest.TestCase):

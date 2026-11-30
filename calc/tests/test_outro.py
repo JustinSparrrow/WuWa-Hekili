@@ -113,16 +113,20 @@ class TestRewriteToOtherType(unittest.TestCase):
 class TestVariants(unittest.TestCase):
     """「提升至」是**覆盖**不是叠加。"""
 
-    def test_upgraded_overrides_base(self):
+    def test_upgraded_defaults_to_base(self):
         """
         达妮娅：「全伤害加深15%…该效果提升至40%」。
 
-        两条相加会得到 55%，实际最多 40%。`variant=upgraded` 让 `zone_sums`
-        取 max 而不是求和。
+        两条不能相加（会得到 55），也不能默认取 40 —— **默认是 15**。
+        参考实现把这条存成 `value=15`、名字里注明「提升至 40%」：
+        升级是"条件触发后"的状态，不是默认状态。
+
+        我们以前取 max(15, 40)=40，等于默认处在升级态，凡是带"提升至"的
+        加成都系统性偏高（爱弥斯的延奏加深从 20 回到 10 就是这个原因）。
         """
         gains = list(_outro("达妮娅").gains)
         self.assertIn("upgraded", [b.variant for b in gains])
-        self.assertEqual(E.zone_sums(gains)["deepenDmg"], 40.0)
+        self.assertEqual(E.zone_sums(gains)["deepenDmg"], 15.0)
 
 
 class TestNoiseFiltering(unittest.TestCase):

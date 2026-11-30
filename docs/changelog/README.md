@@ -57,6 +57,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.20](v3.20-十个乘区与轴逐步对拍.md) | 十个乘区全齐 + 点名加成按动作名匹配 + 轴逐步对拍 | "修复修复统统修复，必须和人家计算出来的一模一样" | `calc/core/zones.py`、`calc/analysis/damage.py`、`calc/sources/{effects,buff_parse}.py`、`tools/checks/axis_ledger.py` |
 | [v3.21](v3.21-偏谐与同时视为.md) | 偏谐伤害走独立公式 + 「同时视为」双类型 | "偏谐和同时视为那两条也一起修了" | `calc/core/zones.py`、`calc/analysis/damage.py`、`calc/sources/action_type.py`、`tools/checks/axis_ledger.py` |
 | [v3.22](v3.22-倍率与白值全量核对.md) | 61 角色白值+1117 条倍率全量对拍 + 补谐度破坏增幅 | "calc 真的万无一失了吗？" | `data/combat/tune_break.json`（新）、`calc/core/tune_break.py`（新）、`calc/analysis/damage.py`、`tools/_private/compare_db_with_ref.py`（新，不入库） |
+| [v3.23](v3.23-加成归属与链精炼.md) | 加成归属四类系统性错误 + 升级口径 + 满链精5 对拍 + 效应结算 | "1、2、3、5马上解决" | `calc/sources/{buff_parse,effects}.py`、`calc/analysis/damage.py`、`calc/core/zones.py`、`tools/checks/axis_ledger.py`、`tools/_private/compare_buffs.py`（新，不入库） |
 
 ## 每份记录必含的六段
 

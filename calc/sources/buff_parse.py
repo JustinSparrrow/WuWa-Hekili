@@ -328,9 +328,17 @@ def _zone_of(text: str) -> str | None:
     if re.search(r"每\s*(?:\d+(?:\.\d+)?\s*)?(?:秒|次)", text) \
             or re.search(r"触发\s*\d*\s*次", text):
         return "interval"
+    # 「受到伤害降低 X%」是**减伤**，不是我们的增益。
+    # 早期把它解析成攻击/增伤，露西的「受到攻击时使该次伤害降低100%」
+    # 于是变成 +100% 攻击 —— 一个防御被动被当成了输出被动。
+    # 抗性/防御的「降低」是另一回事（减抗、减防），前面已经处理过。
+    if "伤害降低" in text and "抗性" not in text and "防御" not in text:
+        return None
     if "加深" in text:
         return "deepenDmg"
-    if "无视" in text and "防御" in text:
+    # 「无视/忽视目标 X% 防御」都是穿防。长离六链写的是「额外忽视目标40%防御」，
+    # 只认「无视」会整条丢掉。
+    if ("无视" in text or "忽视" in text) and "防御" in text:
         return "defPen"
     if "抗性" in text:
         return "resDown"
@@ -341,6 +349,10 @@ def _zone_of(text: str) -> str | None:
     # 「伤害倍率增加50%」是**抬高技能倍率**，不是增伤乘区 ——
     # 今汐「变奏技能蟠龙清辉伤害倍率增加50%」等于那一段直接 ×1.5。
     # 必须排在「伤害加成/提升」之前，否则会被归进增伤区，算成 +50%。
+    # 「额外倍率」是**加到倍率上**（`motion + 额外倍率×段数`），
+    # 和「倍率提升 X%」（特殊乘区 1+X%）不是一回事。珂莱塔三链的 1032% 属于前者。
+    if "倍率" in text and "额外" in text:
+        return "extraRatio"
     if "倍率" in text:
         return "multBoost"
     # **暴击必须在「伤害提升」之前判**：
@@ -365,7 +377,9 @@ def _zone_of(text: str) -> str | None:
     # 换算句会被误判成固定增幅，数值完全不同量级。
     if "谐度破坏增幅" in text and ("提升" in text or "增加" in text):
         return "tuneBreakBoost"
-    if "伤害加成" in text or "伤害提升" in text or "额外提升" in text:
+    # **不能只写「额外提升」**：「攻击额外提升30%」的主语是攻击，
+    # 那条规则会把它判成增伤（炽霞五链就是这么错的：+30% 攻击变成 +30% 增伤）。
+    if "伤害" in text and ("加成" in text or "提升" in text or "增加" in text):
         return "bonusDmg"
     if "共鸣效率" in text:
         return "energyRegen"
@@ -541,7 +555,7 @@ def text_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
 # 变化动词：只有它们出现，句里的百分比才是「加成」。
 # 反例：「造成仇远自身100%攻击的气动伤害」—— 100% 是倍率，不是 buff。
 CHANGE_VERBS = ("提升", "加成", "加深", "增加", "提高", "上升",
-                "降低", "减少", "无视", "回复", "治疗")
+                "降低", "减少", "无视", "忽视", "回复", "治疗")
 
 # 「每3秒」「持续30秒」「3次」里的数字不是百分比，但会把乘区判定带偏
 # （`_zone_of` 见到「每」就判 interval，那是给占位符用的规则）
@@ -657,7 +671,9 @@ def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
                                    clause.strip(), sent_scope, cond, True))
                 continue
 
-            if not any(v in clause for v in CHANGE_VERBS):
+            # 「200%额外倍率」这种写法没有"提升/增加"动词，但它就是个加成 ——
+            # 只放过这一种，别把"造成200%攻击的伤害"（纯倍率描述）也放进来。
+            if not any(v in clause for v in CHANGE_VERBS) and "额外倍率" not in clause:
                 continue
             # 换算公式不是固定加成：「每超过1%的共鸣效率计算为0.2%的伤害提升」
             # 这里的 1 和 0.2 都是**比率**，真实数值取决于共鸣效率有多少。

@@ -244,6 +244,7 @@ def ledger(raw: dict) -> list[dict]:
                         row["types"] = list(types)
                         row["type"] = types[0] if types else None
                         row["motion"] = act.effective or 0.0
+                        row["hits"] = act.hits or 1
                         if any(AT.is_pixie(x) for x in types):
                             # 偏谐走另一条公式（敌人系数为基值，不吃增伤/双暴），
                             # 由 compute 内部路由。这里只标出来，方便汇总时分开看。
@@ -273,9 +274,13 @@ def _unit_damage(r: dict) -> float | None:
     if r.get("dtype"):
         tags.add(r["dtype"])
     label = (r.get("label") or "").rstrip("?")
-    key = (r["char"], tuple(sorted(tags)) or None, label or None)
+    # 「额外倍率」是 `motion + 额外×段数`，**不是线性的**，
+    # 所以不能像以前那样"算每 100% 再乘倍率" —— 必须拿真实倍率和段数算。
+    motion = float(r.get("motion") or 0.0)
+    hits = int(r.get("hits") or 1)
+    key = (r["char"], tuple(sorted(tags)) or None, label or None, motion, hits)
     if key not in _UNIT:
-        res = D.compute(Build(character=r["char"]), motion=100.0,
+        res = D.compute(Build(character=r["char"]), motion=motion, hits=hits,
                         damage_type=(tags or None), action=label or None)
         _UNIT[key] = res.raw if res is not None else None
     return _UNIT[key]
@@ -291,10 +296,7 @@ def summarize(rows: list[dict], per100: dict | None = None) -> dict:
     out: dict = {"scripts": {}, "by_char": {}}
     for r in rows:
         if r["motion"] is not None:
-            unit = _unit_damage(r)
-            if unit is None:                     # 库里没有这个角色
-                unit = (per100 or {}).get((r["char"], r.get("dtype")), 0.0)
-            r["damage"] = unit * r["motion"] / 100.0
+            r["damage"] = _unit_damage(r)
         s = out["scripts"].setdefault(r["script"], {"damage": 0.0, "steps": 0, "mapped": 0})
         s["steps"] += 1
         if r["damage"] is not None:

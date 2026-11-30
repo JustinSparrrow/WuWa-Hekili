@@ -129,6 +129,33 @@ class TestMultipliers(unittest.TestCase):
                                   1 + 1.0, places=2)
 
 
+class TestEffect(unittest.TestCase):
+    """
+    效应结算：基值是「3674 × 层数倍率」，不是面板攻击，也不吃增伤/暴击。
+
+    期望值来自参考引擎（同一组输入：effectCoeff=3674、90 级 10% 抗性）。
+    """
+
+    def test_table(self):
+        self.assertAlmostEqual(Z.effect_value("光噪效应", 1), 0.3)
+        self.assertAlmostEqual(Z.effect_value("风蚀效应", 12), 12.375)
+        self.assertAlmostEqual(Z.effect_value("电磁效应", 3), 1.313)
+        self.assertEqual(Z.effect_value("光噪效应", 0), 0.0, "层数从 1 开始")
+        self.assertEqual(Z.effect_value("光噪效应", 99), 0.0)
+        self.assertEqual(Z.effect_value("不存在的效应", 1), 0.0)
+
+    def test_damage(self):
+        self.assertAlmostEqual(Z.effect_damage(Z.effect_value("光噪效应", 1)),
+                               497.2084432717678, places=4)
+        self.assertAlmostEqual(Z.effect_damage(Z.effect_value("光噪效应", 2)),
+                               901.4722955145119, places=4)
+
+    def test_effect_hit(self):
+        """效应系数直伤：基值不取整。"""
+        self.assertAlmostEqual(
+            Z.effect_damage(3.5, round_base=False), 5801.817941952506, places=4)
+
+
 class TestReferenceParity(unittest.TestCase):
     """
     和社群计算引擎（代号 CC）**逐项对拍**的固定值。
@@ -203,6 +230,19 @@ class TestReferenceParity(unittest.TestCase):
 
     def test_special(self):
         self._check(1537.5, special1=50)
+
+    def test_extra_ratio(self):
+        """
+        「额外倍率」是**加到倍率上**，不是乘区：`motion + 额外 × 段数`。
+
+        珂莱塔三链的 1032% 就属于这种；按乘区算会差一个数量级。
+        """
+        self.assertAlmostEqual(Z.damage(1000, 100, extra_ratio=200, hits=3), 7175.0,
+                               places=6)
+
+    def test_extra_ratio_one_hit(self):
+        self.assertAlmostEqual(Z.damage(1000, 100, extra_ratio=200, hits=1), 3075.0,
+                               places=6)
 
 
 class TestPixie(unittest.TestCase):
