@@ -127,9 +127,6 @@ def declared_for(character: str) -> dict[str, str]:
     return _DECLARED[character]
 
 
-def damage_type_of(label: str, slot: str, character: str | None = None) -> str | None:
-    """按**声明**判，没声明才退回名字/槽位。"""
-    return AT.type_for(label, slot, declared_for(character) if character else None)
 
 
 def per100_table(characters: list[str]) -> dict[tuple[str, str | None], float]:
@@ -238,9 +235,18 @@ def ledger(raw: dict) -> list[dict]:
                         row["label"] = label + "（库里找不到）"
                     else:
                         row["conf"] = "guess" if label.endswith("?") else conf
-                        row["motion"] = act.effective or 0.0
                         row["slot"] = act.slot
-                        row["dtype"] = damage_type_of(clean, act.slot, owner_cn)
+                        decl = declared_for(owner_cn)
+                        row["dtype"] = AT.category_of(clean, act.slot, decl)
+                        row["type"] = AT.type_of(clean, decl)
+                        if AT.is_pixie(row["type"]):
+                            # 偏谐（震谐/集谐）不吃攻击/增伤/加深/双暴，
+                            # 公式是「固定值 × 倍率 × 抗性 × 防御 × (1+谐度破坏增幅)」。
+                            # 套 per100 会同时多算面板和多算增伤，宁可不算、明确标出来。
+                            row["conf"] = "special"
+                            row["label"] = f"{label}（{row['type']}伤害·不吃常规乘区）"
+                        else:
+                            row["motion"] = act.effective or 0.0
 
             if nxt is not None:
                 cur_en, cur = in_en, in_cn

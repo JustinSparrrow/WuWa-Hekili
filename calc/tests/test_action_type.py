@@ -67,19 +67,34 @@ class TestDeclared(unittest.TestCase):
         self.assertEqual(AT.declared_types("琳奈").get("震谐响应·光谱解析伤害"), "震谐")
 
 
-class TestTypeFor(unittest.TestCase):
-    def test_declared_wins(self):
+class TestTwoAxes(unittest.TestCase):
+    """类别和类型是**两条轴**，一次伤害可以同时属于两边（震谐响应＝共鸣技能＋震谐）。"""
+
+    def test_declared_category_wins(self):
         decl = {"重击·某招伤害": "共鸣解放"}
-        self.assertEqual(AT.type_for("重击·某招伤害", "basic", decl), "共鸣解放")
+        self.assertEqual(AT.category_of("重击·某招伤害", "basic", decl), "共鸣解放")
+        self.assertIsNone(AT.type_of("重击·某招伤害", decl), "类别不该同时算成类型")
 
     def test_fallback_by_name(self):
-        self.assertEqual(AT.type_for("重击·某招伤害", "basic", {}), "重击")
+        self.assertEqual(AT.category_of("重击·某招伤害", "basic", {}), "重击")
 
     def test_forte_without_declaration(self):
-        self.assertIsNone(AT.type_for("某某伤害", "forte", {}))
+        self.assertIsNone(AT.category_of("某某伤害", "forte", {}))
 
     def test_intro(self):
-        self.assertEqual(AT.type_for("来点儿颜色瞧瞧！伤害", "intro", {}), "变奏技能")
+        self.assertEqual(AT.category_of("来点儿颜色瞧瞧！伤害", "intro", {}), "变奏技能")
+
+    def test_pixie_type_is_type_not_category(self):
+        decl = {"震谐响应·光谱解析伤害": "震谐"}
+        self.assertIsNone(AT.category_of("震谐响应·光谱解析伤害", "forte", decl))
+        self.assertEqual(AT.type_of("震谐响应·光谱解析伤害", decl), "震谐")
+        self.assertTrue(AT.is_pixie("震谐"))
+        self.assertFalse(AT.is_pixie("普攻"))
+
+    def test_effect_type(self):
+        decl = {"某某伤害": "风蚀效应"}
+        self.assertEqual(AT.type_of("某某伤害", decl), "风蚀效应")
+        self.assertFalse(AT.is_pixie("风蚀效应"), "效应不是偏谐，照常吃增伤")
 
 
 if __name__ == "__main__":

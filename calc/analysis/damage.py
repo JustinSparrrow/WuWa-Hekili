@@ -104,12 +104,15 @@ def _merge_panel(*dicts: dict | None) -> dict[str, float]:
 
 
 def compute(build: Build, *, motion: float = 100.0,
-            damage_type: str | None = None, element: str | None = None,
+            damage_type=None, element: str | None = None,
             enemy: Enemy | None = None, include_outro: bool = False,
             defense_ignored: bool = False,
             extra_effects: list | None = None) -> DamageResult | None:
     """
     一套配装、一个技能的期望伤害。
+
+    `damage_type` 可以是字符串，也可以是**标签集合**：一次伤害同时属于
+    类别（共鸣技能）和类型（震谐）时，两类限定加成都要能命中（见 effects.matches）。
 
     `motion` 是倍率（百分数，300 表示 300%）。默认 100% —— 这样返回值的
     大小就等于"每 100% 倍率打多少"，方便把不同技能横向比。

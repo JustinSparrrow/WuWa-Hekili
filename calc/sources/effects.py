@@ -181,8 +181,36 @@ def collect(build: Build, *, include_outro: bool = False) -> list[Effect]:
     return out
 
 
-def matches(e: Effect, damage_type: str | None = None,
-            element: str | None = None) -> bool:
+def _norm_tag(tag: str | None) -> str | None:
+    """
+    统一"X"和"X伤害"两种写法。
+
+    两边来源不同，习惯也不同：**加成文本**里写「共鸣技能伤害加成提升20%」，
+    解析出来是 `共鸣技能伤害`；而按槽位推出来的类别是 `共鸣技能`。
+    直接比较永远不相等 —— 结果是**所有按类别限定的加成从来没生效过**，
+    而且数字只是"略低"，看不出来。爱弥斯的「共鸣解放」类加成差 25%。
+    """
+    if isinstance(tag, str) and tag.endswith("伤害") and len(tag) > 2:
+        return tag[:-2]
+    return tag
+
+
+def _as_tags(damage_type) -> frozenset[str]:
+    """
+    把"这一下算什么"统一成集合。
+
+    **一次伤害可以同时属于多个标签**：震谐响应·光谱解析既是「共鸣技能」（类别），
+    又是「震谐」（类型）。以前一个字符串装不下，只能二选一 ——
+    选哪个都会让另一半限定加成失效，而且数字看起来只是"略低"，查不出来。
+    """
+    if damage_type is None:
+        return frozenset()
+    if isinstance(damage_type, str):
+        return frozenset({_norm_tag(damage_type)})
+    return frozenset(_norm_tag(x) for x in damage_type)
+
+
+def matches(e: Effect, damage_type=None, element: str | None = None) -> bool:
     """
     条件匹配。规则是**限定条件必须被满足，未限定则通吃**：
 
@@ -193,8 +221,10 @@ def matches(e: Effect, damage_type: str | None = None,
     第三行是关键：通用增伤（延奏「全伤害加深」）对所有类型都生效。
     但**不指定类型时（damage_type=None），限定类的效果一律不算** ——
     因为"没说算什么技能的伤害"就没法声称某种限定加成能吃到。
+
+    `damage_type` 可以是字符串，也可以是**集合/元组**（类别 + 类型同时命中）。
     """
-    if e.damage_type and e.damage_type != damage_type:
+    if e.damage_type and _norm_tag(e.damage_type) not in _as_tags(damage_type):
         return False
     if e.element and e.element != element:
         return False
@@ -213,7 +243,7 @@ def panel_bonus(effects: list[Effect], *, include_conditional: bool = False) -> 
     return out
 
 
-def damage_zones(effects: list[Effect], *, damage_type: str | None = None,
+def damage_zones(effects: list[Effect], *, damage_type=None,
                  element: str | None = None) -> dict[str, float]:
     """
     伤害乘区汇总。同名合并且**只合条件完全一致的** ——
@@ -234,7 +264,7 @@ def damage_zones(effects: list[Effect], *, damage_type: str | None = None,
     return base
 
 
-def zone_sums(effects: list[Effect], *, damage_type: str | None = None,
+def zone_sums(effects: list[Effect], *, damage_type=None,
               element: str | None = None,
               include_conditional: bool = False) -> dict[str, float]:
     """

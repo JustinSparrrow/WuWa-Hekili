@@ -1,5 +1,13 @@
 """
-动作的伤害类型：**以技能描述里的声明为准**，不看招式名。
+动作的伤害归属：**以技能描述里的声明为准**，不看招式名。
+
+一次伤害同时挂在三条轴上（见 docs/damage-formula.md）：**属性 / 类别 / 类型**。
+本模块管后两条：
+    - 类别：普攻 / 重击 / 共鸣技能 / 共鸣解放 / 变奏 / 延奏 / 声骸
+    - 类型：效应（风蚀 / 虚湮 / 光噪 / 霜渐 / 聚爆…）和偏谐（震谐 / 集谐）
+
+一个动作可以**同时**有类别和类型（震谐响应＝共鸣技能＋震谐），所以别指望
+一个字段装下两件事 —— 以前就是这么错的。
 
 为什么不能看名字
 ----------------
@@ -33,11 +41,28 @@ import re
 _DECL_RE = re.compile(
     r"(?:该技能|此次|本次|该次|此)?伤害(?:为|视为|算作|作为)\s*([\u4e00-\u9fa5]{2,6}?伤害)")
 
-#: 剧本 type → 默认伤害类型（没有声明时的兜底）
+#: 剧本 type → 默认**类别**（没有声明时的兜底）
 SLOT_TYPE = {
     "basic": "普攻", "skill": "共鸣技能", "ult": "共鸣解放",
     "intro": "变奏技能", "echo": "声骸技能",
 }
+
+#: 三类伤害里的第 2 类：**类别**（"这招是按哪个键打出来的"）。
+CATEGORIES = ("普攻", "重击", "共鸣技能", "共鸣解放",
+              "变奏技能", "延奏技能", "声骸技能")
+
+#: 第 3 类：**类型**。两组，性质完全不同：
+#:
+#: - **效应**（风蚀/虚湮/光噪/霜渐/聚爆…）：敌人身上的持续状态，吃对应加成，照常算
+#: - **偏谐**（震谐 / 集谐）：3.x 的「失谐体系」，走共鸣模态切换。
+#:   这类伤害**不吃攻击/增伤/加深/双暴**，公式是
+#:   `固定值(同处决) × 倍率 × 抗性 × 防御 × (1 + 谐度破坏增幅%)`，
+#:   只吃【最终伤害提升】。所以它不能套 `per100` 那套"面板 × 倍率 × 乘区"——
+#:   拿常规模型算会错得很离谱（既多算了面板，也多算了增伤）。
+PIXIE_TYPES = ("震谐", "集谐")
+
+#: 宣告里出现这些词说明它指的是**类型**而不是类别
+_TYPE_WORDS = PIXIE_TYPES + ("效应",)
 
 
 def parse(desc: str) -> list[tuple[str, str]]:
@@ -112,20 +137,36 @@ def declared_types(character: str) -> dict[str, str]:
     return out
 
 
-def type_for(label: str, slot: str | None,
-             declared: dict[str, str] | None = None) -> str | None:
+def category_of(label: str, slot: str | None,
+                declared: dict[str, str] | None = None) -> str | None:
     """
-    一个动作的伤害类型。**声明优先**，其次看名字/槽位。
+    第 2 类：**类别**（普攻/重击/…）。声明里写的是类别就用它，否则按名字/槽位。
 
-    `declared` 由 `declared_types()` 得到；不传就退回旧规则。
+    例：爱弥斯「重击·二段蓄力」声明「共鸣解放」→ 类别是共鸣解放，不是重击。
     """
-    if declared and label:
-        hit = declared.get(label)
-        if hit:
-            return hit
+    hit = declared.get(label) if (declared and label) else None
+    if hit in CATEGORIES:
+        return hit
     if label and label.startswith("重击"):
         return "重击"
     if slot == "forte":
-        # 共鸣回路：calc 的词表里没有这一类，判了也没人吃
-        return None
+        return None          # 共鸣回路：calc 的类别词表里没有这一栏
     return SLOT_TYPE.get(slot or "")
+
+
+def type_of(label: str, declared: dict[str, str] | None = None) -> str | None:
+    """
+    第 3 类：**类型**（效应 / 偏谐）。声明写的是类别就返回 None。
+
+    它和类别**同时存在**：一次震谐响应既是「震谐」类型，也挂在某个槽位下。
+    以前一个 `damage_type` 字段装不下两件事，于是只能二选一 —— 两边必错一边。
+    """
+    hit = declared.get(label) if (declared and label) else None
+    if not hit or hit in CATEGORIES:
+        return None
+    return hit
+
+
+def is_pixie(dtype: str | None) -> bool:
+    """偏谐类（震谐/集谐）不吃常规乘区，不能套 per100。"""
+    return bool(dtype) and dtype in PIXIE_TYPES
