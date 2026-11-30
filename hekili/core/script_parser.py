@@ -248,8 +248,19 @@ class Lexer:
                     matched_char = key
                     break
             if matched_char:
-                tokens.append(Token(T_CHAR, matched_char, line, col, len(matched_char), matched_char))
+                tok = Token(T_CHAR, matched_char, line, col, len(matched_char), matched_char)
                 advance(len(matched_char))
+                # 切人那一步也能标动作名：这步的伤害算**接替者**的变奏，
+                # 写 `莫[技能伤害]` 比在映射表里猜稳。写不了的话账本永远只能标 `?`。
+                if i < n and text[i] == "[":
+                    end = text.find("]", i + 1)
+                    if end > 0:
+                        body = text[i + 1:end].strip()
+                        if body:
+                            tok.action_name = body
+                            tok.length = len(matched_char) + (end + 1 - i)
+                        advance(end + 1 - i)
+                tokens.append(tok)
                 continue
 
             # ---- 并行记号 ----
@@ -430,6 +441,7 @@ class Parser:
                         "desc": "",                    # Resolver 填
                         "_prefix": pending_prefix or "切",
                         "_char_key": tok.value,
+                        "_action": tok.action_name,
                     },
                     line=tok.line, col=tok.col, raw=tok.raw,
                     modifiers=("prefix",) if pending_prefix else (),
@@ -613,13 +625,16 @@ class Resolver:
 
         prefix = a.get("_prefix") or "切"
         self.current_char_id = cid
-        return {
+        out = {
             "type": "intro",
             "next_char": cid,
             "desc": f"{prefix}-{full_zh}",
             "_line": st.line,
             "_col": st.col,
         }
+        if a.get("_action"):
+            out["action"] = a["_action"]      # 切人那一下打的是接替者的变奏
+        return out
 
 
 # ====================================================================== 反向
@@ -652,7 +667,8 @@ class ScriptWriter:
                 if not name:
                     continue
                 prefix = "(变奏)" if str(act.get("desc", "")).startswith("变奏") else ""
-                parts.append(f"{prefix}{name}")
+                tag = f"[{act['action']}]" if act.get("action") else ""
+                parts.append(f"{prefix}{name}{tag}")
                 continue
 
             letter = cls.LETTERS.get(act.get("type"))

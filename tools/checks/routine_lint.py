@@ -184,13 +184,17 @@ def _check_action_name(name: str, atype: str, char_name: str | None,
         return
     try:
         from storage import dao
-        hits = dao.find_actions(char_name, label_like=name, kind="dmg")
+        # 剧本里存的是**英文名**（team_config），dao 认中文名 —— 这层转换不做，
+        # 查出来永远是"库里没有"，所有 action 都报错。
+        ch = dao.get_character_by_en(char_name)
+        cn = ch.name_cn if ch else char_name
+        hits = dao.find_actions(cn, label_like=name, kind="dmg")
     except Exception as e:                                    # 库不在 / 库坏了
         report.add("info", where, f"action={name!r} 无法核对（库不可用：{e}）")
         return
     if not hits:
         report.add("error", where,
-                   f"action={name!r} 在库里查不到（{char_name}）。"
+                   f"action={name!r} 在库里查不到（{cn}）。"
                    f"拼错会让账本标成 unmapped，倍率算 0")
         return
     exact = [h for h in hits if h.label == name]
@@ -284,9 +288,6 @@ def _check_action(action, where, team, current_char, report, asset_mgr, strict,
     if explicit is not None:
         if not isinstance(explicit, str) or not explicit.strip():
             report.add("error", where, "action 要写成库里的动作名字符串，不能为空")
-        elif atype == "intro":
-            report.add("warning", where,
-                       "intro 那一步的伤害算接替者的变奏，写 action 不会生效")
         else:
             _check_action_name(explicit.strip(), atype, team.get(display_char),
                                where, report)

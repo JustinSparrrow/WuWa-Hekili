@@ -10,8 +10,8 @@
         "2": "琳",
         "3": "莫"
     },
-    "original_opener": "爱aaaa莫aaazr2a2a2a2e2z2q琳e爱aaaa琳rzq跳跳跳a2爱aafqre3aaaae4z2r2aaaa",
-    "original_loop": "莫r2a2a2a2e2z2q琳e爱aaaa琳rzq跳跳跳a2爱aafqre3aaaae4z2r2aaaa",
+    "original_opener": "爱aaaa莫[技能伤害]aaaz[重击伤害]r2a2a2a2e2[分布式阵列伤害]z2q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·机兵·一段蓄力伤害]r2aaaa",
+    "original_loop": "莫[技能伤害]r2a2a2a2e2[分布式阵列伤害]z2q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·机兵·一段蓄力伤害]r2aaaa",
     "opener_script": [
         {
             "type": "basic",
@@ -37,7 +37,8 @@
             "type": "intro",
             "next_char": 3,
             "desc": "切-Mornye",
-            "custom_icon": "avatar.png"
+            "custom_icon": "avatar.png",
+            "action": "技能伤害"
         },
         {
             "type": "basic",
@@ -58,7 +59,8 @@
             "type": "heavy",
             "desc": "重击",
             "variant": "heavy",
-            "custom_icon": "normal_2.png"
+            "custom_icon": "normal_2.png",
+            "action": "重击伤害"
         },
         {
             "type": "ult",
@@ -88,7 +90,8 @@
             "type": "skill",
             "desc": "技能2",
             "variant": "2",
-            "custom_icon": "skill_2.png"
+            "custom_icon": "skill_2.png",
+            "action": "分布式阵列伤害"
         },
         {
             "type": "heavy",
@@ -105,12 +108,14 @@
             "type": "intro",
             "next_char": 2,
             "desc": "切-Lynae",
-            "custom_icon": "avatar.png"
+            "custom_icon": "avatar.png",
+            "action": "来点儿颜色瞧瞧！伤害"
         },
         {
             "type": "skill",
             "desc": "技能",
-            "custom_icon": "skill.png"
+            "custom_icon": "skill.png",
+            "action": "琳奈式创想伤害"
         },
         {
             "type": "intro",
@@ -142,7 +147,8 @@
             "type": "intro",
             "next_char": 2,
             "desc": "切-Lynae",
-            "custom_icon": "avatar.png"
+            "custom_icon": "avatar.png",
+            "action": "来点儿颜色瞧瞧！伤害"
         },
         {
             "type": "ult",
@@ -153,7 +159,8 @@
             "type": "heavy",
             "desc": "重击",
             "variant": "heavy",
-            "custom_icon": "normal_2.png"
+            "custom_icon": "normal_2.png",
+            "action": "绮彩巡游·地面重击伤害"
         },
         {
             "type": "echo",
@@ -202,7 +209,8 @@
             "type": "execution",
             "desc": "处决",
             "variant": "forte",
-            "custom_icon": "skill.png"
+            "custom_icon": "skill.png",
+            "action": "光翼共奏·登台伤害"
         },
         {
             "type": "echo",
@@ -218,7 +226,8 @@
             "type": "skill",
             "desc": "技能3",
             "variant": "3",
-            "custom_icon": "skill_3.png"
+            "custom_icon": "skill_3.png",
+            "action": "合击·突刺·启明之音伤害"
         },
         {
             "type": "basic",
@@ -244,13 +253,15 @@
             "type": "skill",
             "desc": "技能4",
             "variant": "4",
-            "custom_icon": "skill_4.png"
+            "custom_icon": "skill_4.png",
+            "action": "合击·突刺·兵装融合伤害"
         },
         {
             "type": "heavy",
             "desc": "重击2",
             "variant": "heavy",
-            "custom_icon": "normal_2.png"
+            "custom_icon": "normal_2.png",
+            "action": "重击·机兵·一段蓄力伤害"
         },
         {
             "type": "ult",
@@ -284,7 +295,8 @@
             "type": "intro",
             "next_char": 3,
             "desc": "切-Mornye",
-            "custom_icon": "avatar.png"
+            "custom_icon": "avatar.png",
+            "action": "技能伤害"
         },
         {
             "type": "ult",
@@ -314,7 +326,8 @@
             "type": "skill",
             "desc": "技能2",
             "variant": "2",
-            "custom_icon": "skill_2.png"
+            "custom_icon": "skill_2.png",
+            "action": "分布式阵列伤害"
         },
         {
             "type": "heavy",
@@ -331,12 +344,14 @@
             "type": "intro",
             "next_char": 2,
             "desc": "切-Lynae",
-            "custom_icon": "avatar.png"
+            "custom_icon": "avatar.png",
+            "action": "来点儿颜色瞧瞧！伤害"
         },
         {
             "type": "skill",
             "desc": "技能",
-            "custom_icon": "skill.png"
+            "custom_icon": "skill.png",
+            "action": "琳奈式创想伤害"
         },
         {
             "type": "intro",
@@ -368,7 +383,8 @@
             "type": "intro",
             "next_char": 2,
             "desc": "切-Lynae",
-            "custom_icon": "avatar.png"
+            "custom_icon": "avatar.png",
+            "action": "来点儿颜色瞧瞧！伤害"
         },
         {
             "type": "ult",
@@ -379,7 +395,8 @@
             "type": "heavy",
             "desc": "重击",
             "variant": "heavy",
-            "custom_icon": "normal_2.png"
+            "custom_icon": "normal_2.png",
+            "action": "绮彩巡游·地面重击伤害"
         },
         {
             "type": "echo",
@@ -428,7 +445,8 @@
             "type": "execution",
             "desc": "处决",
             "variant": "forte",
-            "custom_icon": "skill.png"
+            "custom_icon": "skill.png",
+            "action": "光翼共奏·登台伤害"
         },
         {
             "type": "echo",
@@ -444,7 +462,8 @@
             "type": "skill",
             "desc": "技能3",
             "variant": "3",
-            "custom_icon": "skill_3.png"
+            "custom_icon": "skill_3.png",
+            "action": "合击·突刺·启明之音伤害"
         },
         {
             "type": "basic",
@@ -470,13 +489,15 @@
             "type": "skill",
             "desc": "技能4",
             "variant": "4",
-            "custom_icon": "skill_4.png"
+            "custom_icon": "skill_4.png",
+            "action": "合击·突刺·兵装融合伤害"
         },
         {
             "type": "heavy",
             "desc": "重击2",
             "variant": "heavy",
-            "custom_icon": "normal_2.png"
+            "custom_icon": "normal_2.png",
+            "action": "重击·机兵·一段蓄力伤害"
         },
         {
             "type": "ult",

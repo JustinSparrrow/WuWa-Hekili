@@ -40,6 +40,11 @@ TEAM = {
 }
 NAMES = {1: "爱弥斯", 2: "琳奈", 3: "莫宁"}
 
+#: 回写字符串时必须用**词法器认得的名字**。剧本团队表里存的是英文名 + 短代称，
+#: 中文全名不在 char_lookup 里 —— 传全名渲染出来的是「莫宁」，解析时会先命中
+#: 「莫」、再把「宁」当成无法识别的字符，action 这种跟在后面的字段就丢了。
+LOOKUP_NAMES = {1: "爱", 2: "琳", 3: "莫"}
+
 
 def strip_meta(actions):
     """去掉仅供 UI 定位的 _line/_col，方便断言。"""
@@ -185,6 +190,12 @@ class TestNewSyntax(unittest.TestCase):
         self.assertEqual((a["variant"], a["hold"], a["duration_ms"], a["action"]),
                          ("3", True, 700, "某招式伤害"))
 
+    def test_action_name_on_intro(self):
+        """切人那一步也能标动作：这步的伤害算接替者的变奏。"""
+        acts = self.p.parse("爱a莫[技能伤害]e")
+        intro = next(a for a in acts if a["type"] == "intro")
+        self.assertEqual(intro["action"], "技能伤害")
+
     def test_empty_action_name_is_error(self):
         acts, diags = self.p.parse_with_diagnostics("爱a[]")
         self.assertTrue(any(d.is_error and d.code == "E007" for d in diags))
@@ -244,7 +255,7 @@ class TestRoundTrip(unittest.TestCase):
 
     def _roundtrip(self, text):
         acts1, _ = self.p.parse_with_diagnostics(text)
-        rendered = self.p.render(acts1, NAMES)
+        rendered = self.p.render(acts1, LOOKUP_NAMES)
         acts2, _ = self.p.parse_with_diagnostics(rendered)
         self.assertEqual(strip_meta(acts1), strip_meta(acts2),
                          f"往返不一致\n原文: {text}\n还原: {rendered}")
@@ -266,6 +277,10 @@ class TestRoundTrip(unittest.TestCase):
     def test_roundtrip_action_name(self):
         rendered = self._roundtrip("爱a2[夏弥尔之星第一段伤害]莫e")
         self.assertIn("[夏弥尔之星第一段伤害]", rendered)
+
+    def test_roundtrip_action_on_intro(self):
+        rendered = self._roundtrip("爱a莫[技能伤害]e")
+        self.assertIn("莫[技能伤害]", rendered)
 
 
 class TestRealRoutine(unittest.TestCase):
@@ -299,7 +314,7 @@ class TestRealRoutine(unittest.TestCase):
             if not text:
                 continue
             a1, _ = self.p.parse_with_diagnostics(text, self.data.get("initial_char_index", 1))
-            rendered = self.p.render(a1, NAMES)
+            rendered = self.p.render(a1, LOOKUP_NAMES)
             a2, _ = self.p.parse_with_diagnostics(rendered, self.data.get("initial_char_index", 1))
             self.assertEqual(strip_meta(a1), strip_meta(a2), f"{key} 往返不一致")
 

@@ -196,7 +196,11 @@ def ledger(raw: dict) -> list[dict]:
             else:
                 if t == "intro":
                     # 切人这一步打的是接替者的变奏，角色归属也要跟着换
-                    label, conf = INTRO_MAP.get(in_en), "guess"
+                    explicit = (step.get("action") or "").strip()
+                    if explicit:
+                        label, conf = explicit, "ok"
+                    else:
+                        label, conf = INTRO_MAP.get(in_en), "guess"
                     owner_cn = in_cn
                 else:
                     # 剧本里写了 [动作名] 就直接用，不再靠映射表猜；
