@@ -5,6 +5,7 @@
 | 文件 | 什么时候看 |
 |---|---|
 | [project-structure.md](project-structure.md) | 想知道目录怎么分层、依赖方向、四条硬约定、素材取舍 |
+| [diagrams/](diagrams/README.md) | **想一眼看懂**：产品流程 / 模块分层 / 表关系 / 类图 / 伤害公式 |
 | [routine-syntax.md](routine-syntax.md) | 要写轴，或者要改判定逻辑（闸门 / 缓冲 / 并行） |
 | [config.md](config.md) | 要调手感参数，或者疑惑"提示总是慢半拍" |
 | [build.md](build.md) | 要打包，或者打包出来的东西跑不起来 |

@@ -1,0 +1,88 @@
+erDiagram
+  dataset ||--o{ character : "版本"
+  element ||--o{ character : "元素"
+  character ||--o{ skill : "技能"
+  character ||--o{ chain : "共鸣链"
+  character ||--o{ character_trait : "固有"
+  skill ||--o{ skill_param : "参数"
+  weapon_type ||--o{ weapon : "类型"
+  weapon ||--o{ weapon_refine : "精炼"
+  echo_set ||--o{ echo_set_effect : "套装效果"
+  echo_set ||--o{ echo_set_member : "成员"
+  echo ||--o{ echo_set_member : "属于"
+
+  character {
+    int id PK
+    text name_cn
+    real atk_90
+    real hp_90
+    real def_90
+  }
+  skill {
+    int id PK
+    int character_id FK
+    text slot
+    text desc
+  }
+  skill_param {
+    int id PK
+    int skill_id FK
+    text label
+    text kind
+    real total
+    int hits
+  }
+  chain {
+    int id PK
+    int character_id FK
+    int level
+    text desc
+  }
+  character_trait {
+    int id PK
+    int character_id FK
+    text name
+  }
+  weapon {
+    int id PK
+    text name_cn
+    real max_atk
+    text sub_stat
+  }
+  weapon_refine {
+    int id PK
+    int weapon_id FK
+    int rank
+  }
+  echo {
+    int id PK
+    text name_cn
+    int cost
+    int intensity
+  }
+  echo_set {
+    int id PK
+    text name_cn
+  }
+  echo_set_effect {
+    int id PK
+    int set_id FK
+    int pieces
+    text desc
+  }
+  echo_set_member {
+    int set_id FK
+    int echo_id FK
+  }
+  dataset {
+    int id PK
+    text version
+  }
+  element {
+    int id PK
+    text name_cn
+  }
+  weapon_type {
+    int id PK
+    text name_cn
+  }
