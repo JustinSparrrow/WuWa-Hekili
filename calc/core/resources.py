@@ -56,7 +56,16 @@ class Affects:
     #: [(层数上限, 每层值)]，按顺序累加。清宵「前 7 层每层 7%、8~15 层每层 2%」
     ladder: list[tuple[int, float]] = field(default_factory=list)
     damage_type: str | None = None
+    #: 多标签（`["重击", "声骸技能"]`）。嘉贝莉娜的「强化攻击」不是独立类型，
+    #: 是 5 个技能各自吃原本的标签 —— 一个字符串装不下。
+    damage_types: tuple[str, ...] = ()
     element: str | None = None
+
+    @property
+    def tags(self) -> tuple[str, ...]:
+        if self.damage_types:
+            return self.damage_types
+        return (self.damage_type,) if self.damage_type else ()
 
     def value_at(self, stacks: float) -> float:
         """
@@ -85,7 +94,8 @@ class ResourceDef:
     init: float = 0.0
     scope: str = "self"          # self | team
     gain: dict[str, float] = field(default_factory=dict)
-    spend: dict[str, float] = field(default_factory=dict)
+    #: `None` 表示"消耗全部"
+    spend: dict[str, float | None] = field(default_factory=dict)
     affects: list[Affects] = field(default_factory=list)
     decay_per_step: float = 0.0
     notes: list[str] = field(default_factory=list)
@@ -116,6 +126,7 @@ def _parse_affects(raw: list) -> list[Affects]:
             per_stack=float(item.get("per_stack") or 0.0),
             ladder=ladder,
             damage_type=item.get("damage_type"),
+            damage_types=tuple(item.get("damage_types") or ()),
             element=item.get("element"),
         ))
     return out
@@ -142,8 +153,13 @@ def load(path: str | None = None) -> tuple[ResourceDef, ...]:
                 continue
             gain = {g["action"]: float(g.get("amount", 1))
                     for g in (spec.get("gain") or []) if g.get("action")}
-            spend = {s["action"]: float(s.get("amount", 1))
-                     for s in (spec.get("spend") or []) if s.get("action")}
+            # `amount: "all"` = 消耗当前全部（达妮娅的黯核）
+            spend: dict[str, float | None] = {}
+            for s in spec.get("spend") or []:
+                if not s.get("action"):
+                    continue
+                amt = s.get("amount", 1)
+                spend[s["action"]] = None if amt == "all" else float(amt)
             notes = list(spec.get("_note") or [])
             out.append(ResourceDef(
                 character=character,
@@ -160,21 +176,30 @@ def load(path: str | None = None) -> tuple[ResourceDef, ...]:
     return tuple(out)
 
 
-def _match(table: dict[str, float], action: str) -> float | None:
+def _lookup(table: dict, action: str) -> tuple[bool, object]:
     """
-    动作名 → 增量。先精确、再前缀。
+    动作名 → (是否命中, 增量)。先精确、再前缀。
 
     前缀是必要的：规则里写「重击·爱弥斯·二段蓄力」，而库里的动作名是
     「重击·爱弥斯·二段蓄力伤害」—— 差一个「伤害」后缀就匹配不上了。
     但**只做前缀、不做包含**：`变奏` 能前缀命中 `变奏技能伤害`，
     而 `爱弥斯` 不该命中 `普攻·爱弥斯第一段伤害`（那是别人的事）。
+
+    **必须返回"是否命中"**：`spend` 的值可以是 `None`（消耗全部），
+    如果只返回值，`None` 就同时表示"没匹配"和"消耗全部"——两者的后果差得很远。
     """
     if action in table:
-        return table[action]
+        return True, table[action]
     for key, amount in table.items():
         if action.startswith(key):
-            return amount
-    return None
+            return True, amount
+    return False, None
+
+
+def _match(table: dict[str, float], action: str) -> float | None:
+    """只要值的版本（`gain` 用，不存在 None 值的歧义）。"""
+    hit, value = _lookup(table, action)
+    return float(value) if hit and value is not None else None
 
 
 def simulate(steps: list[tuple[str, str]],
@@ -210,23 +235,28 @@ def simulate(steps: list[tuple[str, str]],
                 continue
 
             gain = _match(d.gain, action) or 0.0
-            spend = _match(d.spend, action) or 0.0
             balance = state[d.key]
 
-            if spend:
-                if balance < spend:
+            spent, raw_spend = _lookup(d.spend, action)
+            if spent:
+                # `None` = 消耗全部（达妮娅的黯核），此时花的就是当前余额
+                amount = balance if raw_spend is None else float(raw_spend)
+                if raw_spend is not None and balance < amount:
                     # **不夹到 0**：夹了会让轴看起来能打
                     row.warnings.append(
-                        f"{d.key} 需要 {spend:g}，当前 {balance:g}（{action}）")
-                balance -= spend
+                        f"{d.key} 需要 {amount:g}，当前 {balance:g}（{action}）")
+                balance -= amount
+            else:
+                amount = 0.0
+            # 溢出**不报警**：攒满是正常行为（同步率 30 + 200 就是该截到 200）。
+            # 报成警告会让真正的"放不出来"淹没在噪音里。只记实际增量。
+            actual_gain = gain
             if gain:
                 before = balance
                 balance = min(d.max, balance + gain) if d.max else balance + gain
-                if d.max and before + gain > d.max:
-                    row.warnings.append(
-                        f"{d.key} 溢出：{before:g}+{gain:g} 超过上限 {d.max:g}（{action}）")
-            if spend or gain:
-                row.deltas[d.key] = gain - spend
+                actual_gain = balance - before
+            if spent or gain:
+                row.deltas[d.key] = actual_gain - amount
 
             if d.decay_per_step:
                 before = balance
@@ -260,7 +290,7 @@ def effects_at(row: StepBalance, defs: tuple[ResourceDef, ...] | None = None):
         for a in d.affects:
             value = a.value_at(stacks)
             if value:
-                out.append((a.zone, value, a.damage_type, a.element,
+                out.append((a.zone, value, a.tags, a.element,
                             f"资源·{d.name} {stacks:g}"))
     return out
 

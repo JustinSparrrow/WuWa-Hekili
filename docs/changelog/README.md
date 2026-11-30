@@ -69,6 +69,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.32](v3.32-第二个参照实现与偏谐100倍.md) | 引入第二个参照实现，挖出偏谐高 100 倍（对拍抓不到） | "我拿问题去问问知道的人" | `calc/core/zones.py`、`calc/tests/test_zones.py`、`docs/{damage-formula,open-questions}.md` |
 | [v3.33](v3.33-缩放属性落地.md) | 9 角色缩放落地 + per-skill 覆盖 + audit 阈值改比值 | "把角色资源这条设计一下"的后续 | `data/combat/scaling.json`、`calc/core/scaling.py`、`calc/analysis/{damage,audit}.py` |
 | [v3.34](v3.34-资源余额流.md) | 资源余额流（只记账）：4 个资源能记，椿/绯雪不适合模型 | "哪里遇到问题整理出来告诉我" | `calc/core/resources.py`（新）、`data/combat/resources.json`（新）、`calc/tests/test_resources.py`（新）、`tools/checks/axis_ledger.py` |
+| [v3.35](v3.35-抗性定论与资源填数.md) | A8 抗性定论（我们对了）+ A9 光噪 13 层封顶 + A10 资源填数 | "瓶颈问题核查与结论补充" | `calc/core/{zones,resources}.py`、`data/combat/resources.json`、`docs/damage-formula.md` |
 
 ## 每份记录必含的六段
 

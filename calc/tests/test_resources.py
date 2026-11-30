@@ -87,11 +87,20 @@ class TestSimulate(unittest.TestCase):
         self.assertEqual(rows[1].balances["甲·能量"], 8)
         self.assertEqual(rows[2].balances["甲·能量"], 2, "8 - 6")
 
-    def test_overflow_is_reported_not_silent(self):
+    def test_overflow_clamps_silently(self):
+        """
+        攒满**不报警**，只截断。
+
+        溢出是正常行为（同步率 30+200 就该截到 200）。报成警告会让
+        真正的"放不出来"淹没在噪音里。
+        """
         rows = self.R.simulate([("甲", "技能A")] * 4, self.defs)
         # 4 次 ×4 = 16，上限 10
         self.assertEqual(rows[3].balances["甲·能量"], 10)
-        self.assertTrue(any("溢出" in w for w in rows[3].warnings), rows[3].warnings)
+        self.assertFalse(any("溢出" in w for w in rows[3].warnings), rows[3].warnings)
+        # 第 3 次实际只涨了 2（8→10），不是名义的 4；第 4 次已经满了，涨 0
+        self.assertEqual(rows[2].deltas["甲·能量"], 2)
+        self.assertEqual(rows[3].deltas["甲·能量"], 0)
 
     def test_shortfall_warns_and_goes_negative(self):
         """

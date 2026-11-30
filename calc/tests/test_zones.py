@@ -141,7 +141,8 @@ class TestEffect(unittest.TestCase):
         self.assertAlmostEqual(Z.effect_value("风蚀效应", 12), 12.375)
         self.assertAlmostEqual(Z.effect_value("电磁效应", 3), 1.313)
         self.assertEqual(Z.effect_value("光噪效应", 0), 0.0, "层数从 1 开始")
-        self.assertEqual(Z.effect_value("光噪效应", 99), 0.0)
+        self.assertAlmostEqual(Z.effect_value("光噪效应", 99), 4.9902, places=6,
+                               msg="超过实机上限按满层算，不返回 0")
         self.assertEqual(Z.effect_value("不存在的效应", 1), 0.0)
 
     def test_damage(self):
@@ -279,20 +280,23 @@ class TestThirdPartyAnchors(unittest.TestCase):
             self.assertAlmostEqual(Z.effect_value(kind, stacks), expect, places=6,
                                    msg=f"{kind} {stacks} 层")
 
-    def test_effect_table_diverges_above_13(self):
+    def test_effect_caps_at_13(self):
         """
-        光噪 14 层以上**两家不一致**，这里钉住差异而不是假装一致。
+        **13 层是实机上限**：基础 10 层 + 穗穗大招「山河水境」+3。
 
-        - 我们（跟 CoconutCore）：11 层起每层 +0.8317 一路外推到 19 层（9.9804）
-        - 第三方：13 层后封顶在 4.9902，14~22 层同值
-
-        游戏里光噪满 10 层就引爆，11 层以上本来就少见，先不动 ——
-        但如果哪天要算高层光噪，这里会差一倍。
+        超过按满层算（4.9902），不返回 0 也不外推：
+        - 返回 0 会让"层数堆过头"看起来没伤害
+        - 外推（以前到 19 层 9.9804）是凭空造数据，没依据
         """
         self.assertAlmostEqual(Z.effect_value("光噪效应", 13), 4.9902, places=6)
-        self.assertAlmostEqual(Z.effect_value("光噪效应", 14), 5.8219, places=6)
-        self.assertGreater(Z.effect_value("光噪效应", 19), 4.9902 * 1.5,
-                           "我们外推到 9.9804，第三方封顶 4.9902")
+        for n in (14, 19, 30):
+            self.assertAlmostEqual(Z.effect_value("光噪效应", n), 4.9902, places=6,
+                                   msg=f"{n} 层应按 13 层算")
+
+    def test_electro_caps_at_10(self):
+        """电磁不在穗穗的 +3 列表里，基础上限 10。"""
+        self.assertAlmostEqual(Z.effect_value("电磁效应", 10), 4.1585, places=6)
+        self.assertAlmostEqual(Z.effect_value("电磁效应", 15), 4.1585, places=6)
 
     def test_tune_break_coefficients(self):
         """`716.22 × (1/3/14)` = 716.22 / 2148.66 / 10027.08。"""
@@ -316,18 +320,13 @@ class TestThirdPartyAnchors(unittest.TestCase):
         self.assertAlmostEqual(got, 1520 / 3032, places=10)
 
 
-class TestResistDivergence(unittest.TestCase):
+class TestResist(unittest.TestCase):
     """
-    抗性区：**两个参照实现互相矛盾**，这里把差异钉住，别让它悄悄漂。
+    抗性区三段：`res<0` 减半 / `0~80%` 线性 / `>=80%` 反比 `1/(1+5r)`。
 
-    | 情形 | 我们（跟 CoconutCore） | 第三方 |
-    |---|---|---|
-    | 90% 抗性 | 1/((0.9+0.2)×5) = 0.1818 | 1 − 0.9 = 0.1 |
-
-    分歧只在**基础抗性本身 > 80%** 时出现（40% 以内两家都是 1−r）。
-    负抗那一支两家其实等价：`|base−red|/2` 和 `(red−base)/2` 在 red>base 时相同。
-
-    谁对没定，需要实测定夺 —— 已列进 `docs/open-questions.md`。
+    曾经和另一个参照实现（`@wutheringtools/formulas` 0.1.1）对不上：
+    它在 90% 抗性下给 0.1（纯线性）。**已定论是它漏了高抗分支**，
+    我们的三段式和社区说法一致。
     """
 
     def test_normal_range_agrees(self):
@@ -335,12 +334,24 @@ class TestResistDivergence(unittest.TestCase):
             self.assertAlmostEqual(Z.resist_multiplier(res), 1 - res / 100, places=10)
 
     def test_high_resist_softened(self):
-        """我们的口径：80% 以上走反比，比线性高（也就是"没那么疼"）。"""
+        """80% 以上走反比：90% 抗性 → 1/5.5 ≈ 0.1818（线性会算成 0.1）。"""
         self.assertAlmostEqual(Z.resist_multiplier(90), 1 / 5.5, places=10)
-        self.assertGreater(Z.resist_multiplier(90), 0.1, "第三方给的就是 0.1（线性）")
+        self.assertAlmostEqual(Z.resist_multiplier(100), 1 / 6, places=10)
+
+    def test_high_resist_form_equivalence(self):
+        """
+        `1/((r+0.2)×5)` 和 `1/(1+5r)` 是同一个式子。
+
+        写这个测试是因为：老写法看不出它和社区说法（`1/(1+5*res)`）等价，
+        容易被当成两套公式又"修"一遍。
+        """
+        for r_pct in (80, 85, 90, 95, 100, 120):
+            r = r_pct / 100
+            old_form = 1 / ((r + 0.2) * 5)
+            self.assertAlmostEqual(Z.resist_multiplier(r_pct), old_form, places=12)
 
     def test_negative_resist_halved(self):
-        """负抗收益减半：-20% 只等于 +10%（两家在"减抗把抗性打到负"时一致）。"""
+        """负抗收益减半：-20% 只等于 +10%。"""
         self.assertAlmostEqual(Z.resist_multiplier(10, res_down=30), 1.1, places=10)
 
 
