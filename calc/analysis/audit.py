@@ -27,10 +27,13 @@ from calc.core import scaling as SC
 from calc.core.build import Build
 from storage import dao
 
-# 同一角色裸装 100% 倍率伤害的合理量级（90 级、不计防御抗性）
-# 低于这个数说明可能按错了缩放属性或倍率没解析出来
-LOW_WARN = 100.0
-HIGH_WARN = 20000.0
+# 判据是**比值**不是绝对值：裸装 100% 倍率的伤害 ÷ 缩放基数。
+#
+# 为什么不用绝对值：生命缩放的角色基数是 1.5~1.9 万，裸伤自然两万多，
+# 拿「> 20000 就算异常」去判，健康数据会被误报成"重复计算"。
+# 比值则和缩放属性无关 —— 实测 20 个角色（含生命/防御系）全落在 1.03~1.49。
+LOW_RATIO = 0.3      # 正常 ≈1.0（只吃暴击期望 1.025）；0.3 以下说明倍率没解析出来
+HIGH_RATIO = 15.0    # 正常 1~1.5；15 以上基本是同一段伤害被算了两遍
 
 
 @dataclass
@@ -39,6 +42,8 @@ class Row:
     element: str
     weapon_type: str
     scaling: str
+    #: **缩放基数**（攻击/生命上限/防御，取决于 scaling）。字段名沿用 `atk` 是为了
+    #: 不破坏报告和 CLI 的列名，但别假设它一定是攻击力。
     atk: float
     hp: float
     bare: float                        # 裸装 100% 倍率伤害
@@ -121,10 +126,16 @@ def audit_one(character: str) -> Row:
         row.warnings.append("攻击基数 <= 0")
     if row.bare <= 0:
         row.warnings.append("裸装伤害 <= 0 —— 倍率或面板有问题")
-    elif row.bare < LOW_WARN:
-        row.warnings.append(f"裸装伤害异常低（{row.bare:.0f}），检查缩放属性/倍率")
-    elif row.bare > HIGH_WARN:
-        row.warnings.append(f"裸装伤害异常高（{row.bare:.0f}），检查是否重复计算")
+    else:
+        ratio = row.bare / row.atk
+        if ratio < LOW_RATIO:
+            row.warnings.append(
+                f"裸装伤害只有基数的 {ratio:.2f} 倍（{row.bare:.0f} / {row.atk:.0f}），"
+                f"检查倍率是否解析成小数")
+        elif ratio > HIGH_RATIO:
+            row.warnings.append(
+                f"裸装伤害是基数的 {ratio:.2f} 倍（{row.bare:.0f} / {row.atk:.0f}），"
+                f"检查是否重复计算")
 
     sus = SC.unknown_but_suspicious(character, _first_hit_pct(character))
     if sus:

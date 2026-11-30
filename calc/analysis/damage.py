@@ -198,7 +198,8 @@ def compute(build: Build, *, motion: float = 100.0,
     # 缩放属性：绝大多数角色乘攻击，但生命/防御缩放的角色乘错了会差 20~60 倍。
     # 见 calc/scaling.py —— 那个配置是人工维护的，默认 attack。
     from calc.core import scaling as SC
-    sc = SC.of(build.character)
+    # 按**伤害类型**查，因为缩放可能是 per-skill 的（莫宁：只有共鸣解放按防御）
+    sc = SC.of(build.character, dt)
     base = SC.base_value(panel, sc)
 
     d = base * (motion / 100)

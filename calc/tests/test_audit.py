@@ -100,21 +100,51 @@ class TestSuspiciousScaling(unittest.TestCase):
     攻击缩放最低的散华首段也有 48%，掉到个位数只可能是在按生命/防御算。
     """
 
-    def test_kateixiya_flagged(self):
+    def test_configured_scaling_not_flagged(self):
+        """
+        卡提希娅配了 hp 之后，**不该**再被标"疑似非攻击缩放"。
+
+        这条以前是反的（断言她被标记）—— 当时她还没配，默认按攻击，
+        首段 2.2% 触发启发式。现在配了 hp，再报就是重复告警。
+        """
         row = audit.audit_one("卡提希娅")
-        self.assertFalse(row.ok)
-        self.assertTrue(any("缩放" in w for w in row.warnings), row.warnings)
+        self.assertEqual(row.scaling, "hp")
+        self.assertFalse(any("缩放" in w for w in row.warnings), row.warnings)
 
     def test_scaling_default_is_attack(self):
-        self.assertEqual(audit.SC.of("卡提希娅"), "attack")
+        """没配置的一律按攻击（安全默认）。"""
+        self.assertEqual(audit.SC.of("散华"), "attack")
+        self.assertEqual(audit.SC.of("库里没有这个人"), "attack")
+
+    def test_detector_itself(self):
+        """启发式本身：首段 < 8% **且**未配置才报。"""
+        self.assertTrue(audit.SC.unknown_but_suspicious("散华", 2.2))
+        self.assertEqual(audit.SC.unknown_but_suspicious("散华", 48.0), "")
+        self.assertEqual(audit.SC.unknown_but_suspicious("卡提希娅", 2.2), "",
+                         "已配置的不该再报")
+
+    def test_life_scaling_ratio_is_normal(self):
+        """
+        生命缩放角色的"裸伤/基数"比值和攻击系一致（≈1.0~1.5）。
+
+        这条钉的是阈值口径：以前用绝对值（> 20000 算异常），
+        卡提希娅基数 1.6 万、裸伤 2.4 万，健康数据被误报成"重复计算"。
+        """
+        for name in ("卡提希娅", "莫宁", "桃祈", "爱弥斯"):
+            row = audit.audit_one(name)
+            self.assertGreater(row.bare / row.atk, audit.LOW_RATIO, name)
+            self.assertLess(row.bare / row.atk, audit.HIGH_RATIO, name)
 
 
 class TestThresholds(unittest.TestCase):
     """阈值常量本身也是约定，被人随手改掉会让检查失效。"""
 
     def test_thresholds_sane(self):
-        self.assertLess(audit.LOW_WARN, audit.HIGH_WARN)
-        self.assertGreater(audit.LOW_WARN, 0)
+        """阈值是**比值**，正常值 ≈1.0（只吃暴击期望 1.025）。"""
+        self.assertLess(audit.LOW_RATIO, audit.HIGH_RATIO)
+        self.assertGreater(audit.LOW_RATIO, 0)
+        self.assertLess(audit.LOW_RATIO, 1.0, "下限必须低于正常值")
+        self.assertGreater(audit.HIGH_RATIO, 2.0, "上限要给加成留余量")
 
     def test_sample_covers_all(self):
         """样本里每个角色都能跑完，且名字一个不少。"""

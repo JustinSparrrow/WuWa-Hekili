@@ -75,8 +75,52 @@ def _config(path: str | None = None) -> dict[str, str]:
     return out
 
 
-def of(character: str) -> str:
-    """该角色的伤害缩放属性。没配置的按攻击。"""
+@lru_cache(maxsize=2)
+def _overrides(path: str | None = None) -> dict[str, dict[str, str]]:
+    """
+    按技能类型覆盖的缩放属性。形如：
+
+        {"莫宁": {"scaling": "attack", "overrides": {"共鸣解放": "def"}}}
+
+    为什么需要它：**缩放属性可能是 per-skill 的**。
+    莫宁只有「治疗与共鸣解放」按防御，普攻/重击/变奏/技能仍按攻击 ——
+    全角色一刀切会让她的普攻虚高 5 倍（def 1563 vs atk 287.5）。
+    """
+    p = path or CONFIG
+    if not os.path.exists(p):
+        return {}
+    try:
+        with open(p, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {}
+    out: dict[str, dict[str, str]] = {}
+    for k, v in raw.items():
+        if isinstance(v, dict):
+            ov = {kk: vv for kk, vv in (v.get("overrides") or {}).items()
+                  if vv in SCALING_FIELD}
+            if ov:
+                out[k] = ov
+    return out
+
+
+def _as_tags(tags) -> list[str]:
+    if not tags:
+        return []
+    return [tags] if isinstance(tags, str) else [str(x) for x in tags]
+
+
+def of(character: str, damage_type=None) -> str:
+    """
+    该角色的伤害缩放属性。没配置的按攻击。
+
+    `damage_type` 可以给单个字符串或集合（`共鸣解放` / {"重击", "光噪效应"}）。
+    给了就**先查按类型的覆盖**，命中即用；否则退回角色级配置。
+    """
+    for tag in _as_tags(damage_type):
+        hit = _overrides().get(character, {}).get(tag)
+        if hit:
+            return hit
     v = _config().get(character, "attack")
     return v if v in SCALING_FIELD else "attack"
 
@@ -91,9 +135,9 @@ def base_value(panel, scaling: str) -> float:
     return float(getattr(panel, field, 0.0) or 0.0)
 
 
-def describe(character: str) -> str:
+def describe(character: str, damage_type=None) -> str:
     """`攻击` / `生命上限` / `防御`，给输出用。"""
-    return SCALING_CN.get(of(character), "攻击")
+    return SCALING_CN.get(of(character, damage_type), "攻击")
 
 
 def unknown_but_suspicious(character: str, first_hit_pct: float | None = None) -> str:
