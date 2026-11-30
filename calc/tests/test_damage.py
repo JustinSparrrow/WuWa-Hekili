@@ -169,6 +169,26 @@ class TestEffectUptime(unittest.TestCase):
         self.assertAlmostEqual(e.full_value, 18)
 
 
+class TestPixieRouting(unittest.TestCase):
+    """偏谐类型要**自动换公式**，不能还走"面板 × 倍率"。"""
+
+    def test_routes_to_pixie(self):
+        from calc.analysis import damage as D
+        from calc.core.build import Build
+        from calc.core import zones as Z
+        r = D.compute(Build(character="琳奈"), motion=100.0, damage_type={"震谐"})
+        self.assertEqual(r.scaling, "pixie")
+        self.assertAlmostEqual(r.raw, Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 100.0),
+                               places=4)
+        self.assertEqual(r.bonus, 0.0, "偏谐不吃增伤")
+
+    def test_direct_unchanged(self):
+        from calc.analysis import damage as D
+        from calc.core.build import Build
+        r = D.compute(Build(character="琳奈"), motion=100.0, damage_type={"共鸣技能"})
+        self.assertNotEqual(r.scaling, "pixie")
+
+
 class TestActionScopedBuff(unittest.TestCase):
     """
     「重击·爱弥斯造成的伤害加深200%」这类**点名到招式**的加成。

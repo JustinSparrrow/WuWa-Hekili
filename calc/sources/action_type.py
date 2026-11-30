@@ -41,6 +41,12 @@ import re
 _DECL_RE = re.compile(
     r"(?:该技能|此次|本次|该次|此)?伤害(?:为|视为|算作|作为)\s*([\u4e00-\u9fa5]{2,6}?伤害)")
 
+#: 「…，同时视为【光噪效应】伤害」。**双类型**：主类型之外再挂一个。
+#:
+#: 只认【】里带「效应」的，别把「同时视为施放声骸技能」也算进来 ——
+#: 那句讲的是"当作放了一次声骸技能"（触发类机制），不是伤害归属。
+_SIMUL_RE = re.compile(r"同时视为\s*[【\[]([\u4e00-\u9fa5]{2,6}?)[】\]]\s*伤害")
+
 #: 剧本 type → 默认**类别**（没有声明时的兜底）
 SLOT_TYPE = {
     "basic": "普攻", "skill": "共鸣技能", "ult": "共鸣解放",
@@ -77,20 +83,65 @@ def parse(desc: str) -> list[tuple[str, str]]:
         para = para.strip()
         if not para:
             continue
-        found = _DECL_RE.search(para)
-        if not found:
-            continue
         heading = para.splitlines()[0].strip()
-        dtype = found.group(1)
-        # 「共鸣解放伤害」→「共鸣解放」：calc 的词表（含 per100 桶）用的是不带后缀的名字
-        if dtype.endswith("伤害"):
-            dtype = dtype[:-2]
-        if heading:
-            out.append((heading, dtype))
+        if not heading:
+            continue
+        found = _DECL_RE.search(para)
+        if found:
+            out.append((heading, _trim(found.group(1))))
+        # 「同时视为」是**追加**类型，不是替换 —— 赞妮的破袭反击既是重击，
+        # 也算光噪效应，两边的加成都该吃。
+        for m in _SIMUL_RE.finditer(para):
+            out.append((heading, _trim(m.group(1))))
     return out
 
 
-def declared_types(character: str) -> dict[str, str]:
+def _trim(dtype: str) -> str:
+    """「共鸣解放伤害」→「共鸣解放」：calc 的词表（含 per100 桶）用不带后缀的名字。"""
+    return dtype[:-2] if dtype.endswith("伤害") else dtype
+
+
+#: 判断"这段描述讲的是哪一招"时要忽略的词。它们太泛，一出现就全段命中。
+_GENERIC_CORE = {"普攻", "重击", "空中", "闪避", "共鸣技能", "共鸣解放",
+                 "变奏", "延奏", "声骸", "回路", "常态"}
+
+
+def _core_of(label: str) -> str:
+    """
+    动作名的"核心词"：`重击·寒簇·常世身第2段伤害` → `常世身`。
+
+    用来在没有段首标题时，判断这段描述讲的是不是这一招
+    （`施放集中压制造成衍射伤害…` 里就有「集中压制」）。
+    """
+    s = label[:-2] if label.endswith("伤害") else label
+    s = re.sub(r"第[一二三四五六七八九十\d]+段", "", s)
+    parts = [p for p in re.split(r"[·・]", s) if p]
+    core = parts[-1] if parts else s
+    return core if len(core) >= 3 and core not in _GENERIC_CORE else ""
+
+
+def _paragraphs(desc: str) -> list[tuple[str, str, tuple[str, ...]]]:
+    """[(段首, 段落正文, 该段声明的类型)]。一段可以声明多个（同时视为）。"""
+    out = []
+    for para in (desc or "").split("\n\n"):
+        para = para.strip()
+        if not para:
+            continue
+        heading = para.splitlines()[0].strip()
+        types: list[str] = []
+        found = _DECL_RE.search(para)
+        if found:
+            types.append(_trim(found.group(1)))
+        for m in _SIMUL_RE.finditer(para):
+            one = _trim(m.group(1))
+            if one not in types:
+                types.append(one)
+        if heading and types:
+            out.append((heading, para, tuple(types)))
+    return out
+
+
+def declared_types(character: str) -> dict[str, tuple[str, ...]]:
     """
     {库内动作名: 声明的伤害类型}。两条路，按可信度排序：
 
@@ -107,46 +158,87 @@ def declared_types(character: str) -> dict[str, str]:
     if not by_skill:
         return {}
 
-    declared: list[tuple[str, str]] = []
+    paras: dict[str, list[tuple[str, str, tuple[str, ...]]]] = {}
     skill_types: dict[str, set[str]] = {}
     for sk in dao.list_skills(character):
-        pairs = parse(sk.desc or "")
-        declared.extend(pairs)
-        if pairs:
-            skill_types[sk.name or ""] = {t for _, t in pairs}
+        items = _paragraphs(sk.desc or "")
+        if items:
+            paras[sk.name or ""] = items
+            skill_types[sk.name or ""] = {x for _, _, ts in items for x in ts}
 
-    out: dict[str, str] = {}
+    out: dict[str, tuple[str, ...]] = {}
     for skill_name, labels in by_skill.items():
         matched = 0
         for label in labels:
-            best: tuple[int, str] | None = None
-            for heading, dtype in declared:
-                if label.startswith(heading) and (best is None or len(heading) > best[0]):
-                    best = (len(heading), dtype)
-            if best:
-                out[label] = best[1]
+            # 两路匹配，**段首优先**：
+            #   ① 标签以段首开头（`重击·寒簇·常世身伤害` ← 「重击·寒簇·常世身」）
+            #   ② 否则看核心词有没有出现在这段正文里
+            #      （`施放集中压制造成衍射伤害…` 里就有「集中压制」）
+            best_score, best_types = -1, []
+            core = _core_of(label)
+            # 核心词只在**这条技能里只出现一次**时才敢用。
+            # 「普攻·爱弥斯第一段」的核心词是「爱弥斯」—— 它既是角色名，
+            # 又是这段描述里唯一出现的词，用它匹配会让普攻吃上「重击·爱弥斯」的
+            # 共鸣解放声明。所以角色名一律不作核心词。
+            if core == character:
+                core = ""
+            elif core:
+                hits = [1 for _, para, _ts in paras.get(skill_name, []) if core in para]
+                if len(hits) != 1:
+                    core = ""
+            for heading, para, types in paras.get(skill_name, []):
+                if label.startswith(heading):
+                    score = 10000 + len(heading)
+                elif core and core in para:
+                    score = len(core)
+                else:
+                    continue
+                if score > best_score:
+                    best_score, best_types = score, list(types)
+                elif score == best_score:
+                    for x in types:
+                        if x not in best_types:
+                            best_types.append(x)
+            if best_types:
+                out[label] = tuple(best_types)
                 matched += 1
-        # 整条技能兜底：只在**一条都没匹配上**时才敢用。
-        # 爱弥斯「校准无垠」里「重击·爱弥斯」匹配上了（共鸣解放），
-        # 但它的普攻仍是普攻 —— 这时候整条覆盖就错了。
-        types = skill_types.get(skill_name) or set()
-        if matched == 0 and len(types) == 1:
-            only = next(iter(types))
+        # 整条技能兜底：只在**一条都没匹配上**、且只声明了一个**类别**时才用。
+        #
+        # 只看类别，不看类型：「普攻 + 风蚀效应」这种双声明里，类别只有一个（普攻），
+        # 兜底该照常生效 —— 卡提希娅的「第一段伤害」就是靠这条拿到普攻的。
+        # 效应/偏谐本身不参与兜底：「这个技能提到过光噪」不代表每一招都是光噪。
+        cats = {x for x in (skill_types.get(skill_name) or set()) if x in CATEGORIES}
+        if len(cats) == 1:
+            only = next(iter(cats))
             for label in labels:
-                out[label] = only
+                if label in out:
+                    continue
+                # 标签自己就带类别名的（`普攻·爱弥斯第一段`）不能套兜底 ——
+                # 那正是爱弥斯「重击声明共鸣解放」那类情况，套了就把普攻改错。
+                if any(label.startswith(c) for c in CATEGORIES if c != only):
+                    continue
+                out[label] = (only,)
     return out
 
 
+def _as_tuple(hit) -> tuple[str, ...]:
+    """容许调用方传单个字符串（老代码/手工写死的小表），不要按字符拆开。"""
+    if not hit:
+        return ()
+    return (hit,) if isinstance(hit, str) else tuple(hit)
+
+
 def category_of(label: str, slot: str | None,
-                declared: dict[str, str] | None = None) -> str | None:
+                declared: dict[str, tuple[str, ...]] | None = None) -> str | None:
     """
     第 2 类：**类别**（普攻/重击/…）。声明里写的是类别就用它，否则按名字/槽位。
 
     例：爱弥斯「重击·二段蓄力」声明「共鸣解放」→ 类别是共鸣解放，不是重击。
     """
-    hit = declared.get(label) if (declared and label) else None
-    if hit in CATEGORIES:
-        return hit
+    hit = _as_tuple(declared.get(label) if (declared and label) else None)
+    for one in hit:
+        if one in CATEGORIES:
+            return one
     if label and label.startswith("重击"):
         return "重击"
     if slot == "forte":
@@ -154,17 +246,23 @@ def category_of(label: str, slot: str | None,
     return SLOT_TYPE.get(slot or "")
 
 
-def type_of(label: str, declared: dict[str, str] | None = None) -> str | None:
+def types_of(label: str, declared: dict[str, tuple[str, ...]] | None = None
+             ) -> tuple[str, ...]:
     """
-    第 3 类：**类型**（效应 / 偏谐）。声明写的是类别就返回 None。
+    第 3 类：**类型**（效应 / 偏谐），可以有多个（「同时视为」）。
 
     它和类别**同时存在**：一次震谐响应既是「震谐」类型，也挂在某个槽位下。
     以前一个 `damage_type` 字段装不下两件事，于是只能二选一 —— 两边必错一边。
     """
-    hit = declared.get(label) if (declared and label) else None
-    if not hit or hit in CATEGORIES:
-        return None
-    return hit
+    hit = _as_tuple(declared.get(label) if (declared and label) else None)
+    return tuple(one for one in hit if one not in CATEGORIES)
+
+
+def type_of(label: str, declared: dict[str, tuple[str, ...]] | None = None
+            ) -> str | None:
+    """主类型（第一个非类别声明）。多个类型用 `types_of`。"""
+    types = types_of(label, declared)
+    return types[0] if types else None
 
 
 def is_pixie(dtype: str | None) -> bool:

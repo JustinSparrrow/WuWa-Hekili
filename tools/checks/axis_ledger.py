@@ -240,15 +240,14 @@ def ledger(raw: dict) -> list[dict]:
                         row["slot"] = act.slot
                         decl = declared_for(owner_cn)
                         row["dtype"] = AT.category_of(clean, act.slot, decl)
-                        row["type"] = AT.type_of(clean, decl)
-                        if AT.is_pixie(row["type"]):
-                            # 偏谐（震谐/集谐）不吃攻击/增伤/加深/双暴，
-                            # 公式是「固定值 × 倍率 × 抗性 × 防御 × (1+谐度破坏增幅)」。
-                            # 套 per100 会同时多算面板和多算增伤，宁可不算、明确标出来。
-                            row["conf"] = "special"
-                            row["label"] = f"{label}（{row['type']}伤害·不吃常规乘区）"
-                        else:
-                            row["motion"] = act.effective or 0.0
+                        types = AT.types_of(clean, decl)
+                        row["types"] = list(types)
+                        row["type"] = types[0] if types else None
+                        row["motion"] = act.effective or 0.0
+                        if any(AT.is_pixie(x) for x in types):
+                            # 偏谐走另一条公式（敌人系数为基值，不吃增伤/双暴），
+                            # 由 compute 内部路由。这里只标出来，方便汇总时分开看。
+                            row["conf"] = "pixie"
 
             if nxt is not None:
                 cur_en, cur = in_en, in_cn
@@ -270,7 +269,9 @@ def _unit_damage(r: dict) -> float | None:
     from calc.analysis import damage as D
     from calc.core.build import Build
 
-    tags = {x for x in (r.get("dtype"), r.get("type")) if x}
+    tags = set(r.get("types") or ())
+    if r.get("dtype"):
+        tags.add(r["dtype"])
     label = (r.get("label") or "").rstrip("?")
     key = (r["char"], tuple(sorted(tags)) or None, label or None)
     if key not in _UNIT:

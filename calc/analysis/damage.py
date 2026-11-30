@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from calc.sources import effects as E
 from calc.core.build import Build, resolve
 from calc.core.panel import compute_panel
+from calc.sources import action_type as AT
 from calc.core.zones import (bonus_multiplier, deepen_multiplier, crit_expectation,
                         defense_multiplier, enemy_defense, resist_multiplier,
                         tune_strain_multiplier, unison_multiplier,
@@ -120,7 +121,8 @@ def compute(build: Build, *, motion: float = 100.0,
             enemy: Enemy | None = None, include_outro: bool = False,
             defense_ignored: bool = False,
             extra_effects: list | None = None,
-            action: str | None = None) -> DamageResult | None:
+            action: str | None = None,
+            enemy_kind: str = "精英怪") -> DamageResult | None:
     """
     一套配装、一个技能的期望伤害。
 
@@ -161,6 +163,14 @@ def compute(build: Build, *, motion: float = 100.0,
     dt = damage_type
     el = element if element is not None else ch.element
     zones = E.zone_sums(effs, damage_type=dt, element=el, action=action)
+
+    # 偏谐（震谐 / 集谐）**走另一条公式**：基值是敌人系数，不吃增伤和双暴，
+    # 但吃谐度区 —— 和直伤恰好相反。混着算会同时多算面板、少算谐度。
+    tags = {dt} if isinstance(dt, str) else set(dt or ())
+    if any(AT.is_pixie(x) for x in tags):
+        return _compute_pixie(
+            build, panel, zones, motion=motion, element=el, damage_type=dt,
+            enemy=enemy, enemy_kind=enemy_kind)
 
     bonus = zones.get("bonusDmg", 0.0)
     deepen = zones.get("deepenDmg", 0.0)
@@ -227,6 +237,51 @@ def compute(build: Build, *, motion: float = 100.0,
         energy_regen=panel.energy_regen,
         def_mult=round(dm, 4), res_mult=round(rm, 4),
         damage_type=dt, element=el, steps=steps,
+    )
+
+
+def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
+                   element: str | None, damage_type, enemy: "Enemy | None",
+                   enemy_kind: str) -> DamageResult:
+    """偏谐分支。单独一个函数，免得和直伤那串乘区混在一起看花眼。"""
+    from calc.core import zones as Z
+
+    coeff = Z.PIXIE_COEFF.get(enemy_kind, Z.PIXIE_COEFF[Z.PIXIE_COEFF_DEFAULT])
+    level = enemy.level if enemy else 90
+    res = enemy.res if enemy else 10.0
+    d = Z.pixie_damage(
+        coeff, motion,
+        deepen=zones.get("deepenDmg", 0.0),
+        dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
+        enemy_level=level, enemy_res=res,
+        def_pen=zones.get("defPen", 0.0), res_down=zones.get("resDown", 0.0),
+        tune_break_boost=zones.get("tuneBreakBoost", 0.0),
+        tune_strain_layers=zones.get("tuneStrainLayer", 0.0),
+        unison_layers=zones.get("unisonBoonLayer", 0.0),
+        final=zones.get("finalDmg", 0.0),
+        special1=zones.get("specialFinal1", 0.0),
+    )
+    return DamageResult(
+        total=round(d, 1), raw=d, atk=panel.atk, base_atk=panel.base_atk, motion=motion,
+        scaling="pixie", st_base=coeff,
+        bonus=0.0,                       # 偏谐不吃增伤
+        deepen=zones.get("deepenDmg", 0.0),
+        def_pen=zones.get("defPen", 0.0), res_down=zones.get("resDown", 0.0),
+        dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
+        final=zones.get("finalDmg", 0.0),
+        special1=zones.get("specialFinal1", 0.0),
+        tune_break_boost=zones.get("tuneBreakBoost", 0.0),
+        tune_strain_layers=zones.get("tuneStrainLayer", 0.0),
+        unison_layers=zones.get("unisonBoonLayer", 0.0),
+        crit_rate=0.0, crit_dmg=100.0,   # 系数基类：必不暴
+        def_mult=1.0, res_mult=1.0,
+        damage_type=damage_type, element=element,
+        steps=[("敌人系数", f"{coeff:g}（{enemy_kind}）"),
+               ("倍率", f"{motion:g}%"),
+               ("增伤", "不计（偏谐不吃增伤）"),
+               ("暴击", "必不暴（系数基类）"),
+               ("谐度", f"+{zones.get('tuneBreakBoost', 0.0):g}%"),
+               ("集谐", f"{zones.get('tuneStrainLayer', 0.0):g} 层")],
     )
 
 

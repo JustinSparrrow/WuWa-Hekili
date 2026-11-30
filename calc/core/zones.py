@@ -109,6 +109,56 @@ def unison_multiplier(layers: float) -> float:
     return 1 + 0.03 * layers
 
 
+#: 偏谐（震谐 / 集谐）伤害的基值系数，按敌人类型分档。
+#:
+#: 它不是"面板攻击"，是敌人侧的固定值 —— 所以偏谐伤害不吃攻击力、增伤和双暴，
+#: 面板再高也一动不动。数值与参考实现同源（BOSS 10027.001 / 精英 2148.675 / 小怪 716.186）。
+PIXIE_COEFF = {
+    "BOSS": 10027.001,
+    "精英怪": 2148.675,
+    "小怪": 716.186,
+}
+
+#: 没指定敌人时的档位。和参考实现的默认敌人配置一致。
+PIXIE_COEFF_DEFAULT = "精英怪"
+
+
+def pixie_damage(coefficient: float, motion: float, *, deepen: float = 0.0,
+                 dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
+                 enemy_reduction: float = 0.0,
+                 enemy_level: int = 90, char_level: int = 90, enemy_res: float = 10.0,
+                 def_down: float = 0.0, def_pen: float = 0.0,
+                 res_pen: float = 0.0, res_down: float = 0.0,
+                 tune_break_boost: float = 0.0, tune_strain_layers: float = 0.0,
+                 unison_layers: float = 0.0,
+                 final: float = 0.0, special1: float = 0.0, special2: float = 1.0) -> float:
+    """
+    偏谐伤害（震谐响应 / 谐度破坏）。**和直伤不是一套公式**：
+
+        敌人偏谐系数 × 倍率 × 加深 × 易伤 × 抗性 × 防御
+                     × 集谐 × 谐度 × 同奏 × 最终 × 特殊
+
+    三处和直伤不同，每一处都容易照抄错：
+
+    1. **基值是敌人系数，不是面板攻击** —— 倍率直接乘系数（`1880.75%` 就是 ×1880.75）
+    2. **没有增伤区**（`bonusDmg`），也没有暴击（系数基类下暴击率 0、暴伤 100）
+    3. **谐度区在这里才生效**（直伤链里没有它）
+
+    所以它不能套 `per100`（面板 × 倍率）—— 那会既多算面板，又漏掉谐度。
+    """
+    d = coefficient * motion
+    d *= deepen_multiplier(deepen)
+    d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
+    d *= resist_multiplier(enemy_res, res_pen, res_down)
+    d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
+    d *= tune_strain_multiplier(tune_break_boost, tune_strain_layers)
+    d *= tune_break_multiplier(tune_break_boost)
+    d *= unison_multiplier(unison_layers)
+    d *= 1 + final / 100
+    d *= (1 + special1 / 100 if special1 else 1) * special2
+    return d
+
+
 def crit_expectation(crit_rate: float, crit_dmg: float) -> float:
     """
     暴击期望倍率 = 1 + 等效暴击率 × (暴伤 - 1)。

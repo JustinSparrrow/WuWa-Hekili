@@ -205,5 +205,34 @@ class TestReferenceParity(unittest.TestCase):
         self._check(1537.5, special1=50)
 
 
+class TestPixie(unittest.TestCase):
+    """
+    偏谐伤害（震谐响应 / 谐度破坏）**不是直伤那套公式**。
+
+    期望值来自参考引擎跑同一组输入（系数 + 倍率 + 乘区），
+    所以这里是"和外部真值对齐"，不是自说自话。
+    """
+
+    def test_small_enemy(self):
+        self.assertAlmostEqual(Z.pixie_damage(Z.PIXIE_COEFF["小怪"], 1880.75),
+                               607734.3697480211, places=4)
+
+    def test_elite(self):
+        self.assertAlmostEqual(Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75),
+                               1823302.392001979, places=4)
+
+    def test_deepen_applies(self):
+        self.assertAlmostEqual(
+            Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75, deepen=25),
+            2279127.990002474, places=4)
+
+    def test_boost_and_layer(self):
+        """谐度区在偏谐公式里是**生效**的（直伤链里没有它）。"""
+        self.assertAlmostEqual(
+            Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75,
+                           tune_break_boost=100, tune_strain_layers=3),
+            4959382.506245382, places=3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

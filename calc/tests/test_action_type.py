@@ -43,35 +43,61 @@ class TestParse(unittest.TestCase):
         self.assertEqual(AT.parse("普攻\n进行最多4段连续攻击。"), [])
 
 
+class TestSimultaneous(unittest.TestCase):
+    """「同时视为」是**追加**类型，不是替换。"""
+
+    def test_simultaneous_effect(self):
+        desc = "空中攻击\n造成气动伤害，同时视为【风蚀效应】伤害。"
+        self.assertEqual(AT.parse(desc), [("空中攻击", "风蚀效应")])
+
+    def test_primary_plus_simultaneous(self):
+        desc = "破袭反击\n造成衍射伤害，此次伤害为重击伤害，同时视为【光噪效应】伤害。"
+        self.assertEqual(AT.parse(desc), [("破袭反击", "重击"), ("破袭反击", "光噪效应")])
+
+    def test_cast_echo_is_not_damage_type(self):
+        """「同时视为施放声骸技能」讲的是触发机制，不是伤害归属。"""
+        desc = "海面之下\n施放此技能时，同时视为施放声骸技能。"
+        self.assertEqual(AT.parse(desc), [])
+
+    def test_declared_keeps_both(self):
+        table = AT.declared_types("卡提希娅")
+        self.assertEqual(table.get("空中攻击"), ("普攻", "风蚀效应"))
+
+    def test_types_of_returns_all(self):
+        decl = {"某招伤害": ("重击", "光噪效应")}
+        self.assertEqual(AT.types_of("某招伤害", decl), ("光噪效应",))
+        self.assertEqual(AT.category_of("某招伤害", "basic", decl), "重击")
+
+
 class TestDeclared(unittest.TestCase):
     def test_heavy_that_is_ult_damage(self):
         """爱弥斯的重击写着"该技能伤害为共鸣解放伤害"——按名字判必错。"""
         table = AT.declared_types("爱弥斯")
-        self.assertEqual(table.get("重击·爱弥斯·二段蓄力伤害"), "共鸣解放")
+        self.assertEqual(table.get("重击·爱弥斯·二段蓄力伤害"), ("共鸣解放",))
         self.assertNotIn("普攻·爱弥斯第一段伤害", table, "同一技能里的普攻不该被一起改")
 
     def test_entry_level_in_skill(self):
         """莫宁：同一个「质能等价」里三个招式三种类型。"""
         table = AT.declared_types("莫宁")
-        self.assertEqual(table.get("重击·位势转换伤害"), "重击")
-        self.assertEqual(table.get("谐振场伤害"), "共鸣解放")
-        self.assertEqual(table.get("震谐响应·粒子射流伤害"), "震谐")
+        self.assertEqual(table.get("重击·位势转换伤害"), ("重击",))
+        self.assertEqual(table.get("谐振场伤害"), ("共鸣解放",))
+        self.assertEqual(table.get("震谐响应·粒子射流伤害"), ("震谐",))
 
     def test_whole_skill_fallback(self):
         """卡提希娅的标签没有招式名前缀（「第一段伤害」），只能整条技能兜底。"""
         table = AT.declared_types("卡提希娅")
-        self.assertEqual(table.get("第一段伤害"), "普攻")
+        self.assertEqual(table.get("第一段伤害"), ("普攻",))
 
     def test_unknown_type_kept(self):
         """词表外的类型（震谐/骇破）照实返回 —— 上层要能看出"没法算"，不能当普攻。"""
-        self.assertEqual(AT.declared_types("琳奈").get("震谐响应·光谱解析伤害"), "震谐")
+        self.assertEqual(AT.declared_types("琳奈").get("震谐响应·光谱解析伤害"), ("震谐",))
 
 
 class TestTwoAxes(unittest.TestCase):
     """类别和类型是**两条轴**，一次伤害可以同时属于两边（震谐响应＝共鸣技能＋震谐）。"""
 
     def test_declared_category_wins(self):
-        decl = {"重击·某招伤害": "共鸣解放"}
+        decl = {"重击·某招伤害": ("共鸣解放",)}
         self.assertEqual(AT.category_of("重击·某招伤害", "basic", decl), "共鸣解放")
         self.assertIsNone(AT.type_of("重击·某招伤害", decl), "类别不该同时算成类型")
 

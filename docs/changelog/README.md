@@ -55,6 +55,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.18](v3.18-三类伤害.md) | 伤害分三条轴（属性/类别/类型）+ 偏谐独立 + 修「X vs X伤害」 | "震谐都是有buff的啊……这部分错了我们上层建筑就全错了" | `calc/sources/{action_type,effects}.py`、`calc/analysis/damage.py`、`tools/checks/axis_ledger.py`、`docs/damage-formula.md` |
 | [v3.19](v3.19-和椰果引擎对拍.md) | 和椰果引擎逐数对拍（49 组全一致）+ 白值取整 | "和椰果的拉表工具对比一下，我们是否正确" | `calc/core/panel.py`、`calc/core/zones.py`、`calc/analysis/verify.py`、`calc/tests/{test_zones,test_damage}.py`、`docs/damage-formula.md` |
 | [v3.20](v3.20-十个乘区与轴逐步对拍.md) | 十个乘区全齐 + 点名加成按动作名匹配 + 轴逐步对拍 | "修复修复统统修复，必须和人家计算出来的一模一样" | `calc/core/zones.py`、`calc/analysis/damage.py`、`calc/sources/{effects,buff_parse}.py`、`tools/checks/axis_ledger.py` |
+| [v3.21](v3.21-偏谐与同时视为.md) | 偏谐伤害走独立公式 + 「同时视为」双类型 | "偏谐和同时视为那两条也一起修了" | `calc/core/zones.py`、`calc/analysis/damage.py`、`calc/sources/action_type.py`、`tools/checks/axis_ledger.py` |
 
 ## 每份记录必含的六段
 
