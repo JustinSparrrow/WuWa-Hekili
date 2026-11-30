@@ -79,6 +79,7 @@ class DamageResult:
     tune_strain_layers: float = 0.0
     unison_layers: float = 0.0
     extra_ratio: float = 0.0     # 「额外倍率」：加到倍率上，不是乘区
+    res_pen: float = 0.0         # 抗性穿透（和减抗 res_down 是两回事）
     crit_rate: float = 0.0
     crit_dmg: float = 0.0
     energy_regen: float = 100.0  # 不参与伤害，但对比时要看
@@ -182,6 +183,7 @@ def compute(build: Build, *, motion: float = 100.0,
     deepen = zones.get("deepenDmg", 0.0)
     def_pen = zones.get("defPen", 0.0)
     res_down = zones.get("resDown", 0.0)
+    res_pen = zones.get("resPen", 0.0)
     # 3.x 的六个区。没解析到值时都是 0，乘区因子为 1 —— 和老口径完全一致。
     dmg_taken_inc = zones.get("dmgTakenInc", 0.0)
     final = zones.get("finalDmg", 0.0)
@@ -214,7 +216,7 @@ def compute(build: Build, *, motion: float = 100.0,
 
     if enemy is not None and not defense_ignored:
         dm = defense_multiplier(enemy_defense(enemy.level), 90, 0.0, def_pen)
-        rm = resist_multiplier(enemy.res, 0.0, res_down)
+        rm = resist_multiplier(enemy.res, res_pen, res_down)
     else:
         dm = rm = 1.0
     d *= dm
@@ -242,6 +244,7 @@ def compute(build: Build, *, motion: float = 100.0,
         dmg_taken_inc=dmg_taken_inc, final=final, special1=special1,
         tune_break_boost=tune_boost, tune_strain_layers=tune_layers,
         unison_layers=unison_layers, extra_ratio=zones.get("extraRatio", 0.0),
+        res_pen=res_pen,
         crit_rate=panel.crit_rate, crit_dmg=panel.crit_dmg,
         energy_regen=panel.energy_regen,
         def_mult=round(dm, 4), res_mult=round(rm, 4),
@@ -264,6 +267,7 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
         dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
         enemy_level=level, enemy_res=res,
         def_pen=zones.get("defPen", 0.0), res_down=zones.get("resDown", 0.0),
+        res_pen=zones.get("resPen", 0.0),
         tune_break_boost=zones.get("tuneBreakBoost", 0.0),
         tune_strain_layers=zones.get("tuneStrainLayer", 0.0),
         unison_layers=zones.get("unisonBoonLayer", 0.0),

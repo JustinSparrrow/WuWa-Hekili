@@ -63,7 +63,7 @@ def load(character: str) -> tuple[ChainEffect, ...]:
             level=ch.level,
             name=ch.name or f"{ch.level}阶",
             text=text,
-            buffs=tuple(bp.inline_buffs(text)),
+            buffs=tuple(bp.inline_buffs(text, extra_moves=True)),
         ))
     return tuple(out)
 

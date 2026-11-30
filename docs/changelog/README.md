@@ -59,6 +59,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.22](v3.22-倍率与白值全量核对.md) | 61 角色白值+1117 条倍率全量对拍 + 补谐度破坏增幅 | "calc 真的万无一失了吗？" | `data/combat/tune_break.json`（新）、`calc/core/tune_break.py`（新）、`calc/analysis/damage.py`、`tools/_private/compare_db_with_ref.py`（新，不入库） |
 | [v3.23](v3.23-加成归属与链精炼.md) | 加成归属四类系统性错误 + 升级口径 + 满链精5 对拍 + 效应结算 | "1、2、3、5马上解决" | `calc/sources/{buff_parse,effects}.py`、`calc/analysis/damage.py`、`calc/core/zones.py`、`tools/checks/axis_ledger.py`、`tools/_private/compare_buffs.py`（新，不入库） |
 | [v3.24](v3.24-额外倍率规则.md) | 「倍率增加」与「额外造成」解析规则 + 剩余 extraRatio 是建模口径 | "可以，从第 1 类开始清" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
+| [v3.25](v3.25-易伤穿透与链额外招式.md) | 易伤泛化 + 抗性穿透 + 最终伤害归属 + 链白给一招 | "B 和 A 一起做，先清便宜的那几批" | `calc/sources/buff_parse.py`、`calc/sources/chain.py`、`calc/analysis/damage.py`、`calc/sources/effects.py` |
 
 ## 每份记录必含的六段
 

@@ -53,7 +53,7 @@ def normalize_text(text: str | None) -> str:
 
 # 真乘区：会进伤害计算
 #: 全局乘区：吃全队所有伤害，不挂伤害类型限制
-GLOBAL_ZONES = frozenset({"finalDmg", "dmgTakenInc", "tuneBreakBoost",
+GLOBAL_ZONES = frozenset({"finalDmg", "dmgTakenInc", "specialFinal1", "tuneBreakBoost",
                           "tuneStrainLayer", "unisonBoonLayer"})
 
 MULTIPLIER_ZONES = frozenset({
@@ -345,6 +345,10 @@ def _zone_of(text: str) -> str | None:
     # 只认「无视」会整条丢掉。
     if ("无视" in text or "忽视" in text) and "防御" in text:
         return "defPen"
+    # 抗性穿透和减抗是两回事：穿透直接削抗性区，减抗是给对方挂 debuff。
+    # 千咲「无视目标 10% 湮灭伤害抗性」、露帕「热熔穿抗 15%」都属于穿透。
+    if "穿抗" in text or ("抗性" in text and ("无视" in text or "穿透" in text)):
+        return "resPen"
     if "抗性" in text:
         return "resDown"
     if "治疗效果" in text:
@@ -375,15 +379,22 @@ def _zone_of(text: str) -> str | None:
         return "critRate"
     # 易伤：**只认「受到伤害提升 / 增加」**。「受到伤害降低」是减伤（另一套机制），
     # 两者只差一个字，判错会让全队伤害凭空高 20%，而且看不出来。
-    if "受到伤害提升" in text or "受到伤害增加" in text or "受到伤害提高" in text:
+    if "最终伤害" in text:
+        if "每层" in text or "每点" in text:
+            return None
+        # 参考实现里「最终伤害提升」全部落在 **specialFinal1**（特殊乘区），
+        # `finalDmg` 那个区它一次都没用过（全量 buff 里 0 次）。
+        # 跟着它走，否则同一句话在两边是两个乘区，数值会分叉。
+        return "specialFinal1"
+    # 易伤：**主语是敌人**。「使目标受到 X 的 Y 伤害提升 40%」也是易伤，
+    # 不是增伤 —— 以前只认「受到伤害提升」这一种紧挨着写法的，其余全判成 bonus。
+    # 「受到伤害降低」是减伤，前面已经返回 None；治疗相关要排除。
+    if "受到" in text and "伤害" in text and "治疗" not in text \
+            and any(k in text for k in ("提升", "增加", "提高")):
         return "dmgTakenInc"
     # 最终伤害：独立乘区，不能并进增伤。
     # 「每层/每点…最终伤害提升」是层数换算（集谐、同奏），这里不接 —— 没有层数，
     # 接成固定值等于把 3% 当成 3%×N 的常驻，宁可不算。
-    if "最终伤害" in text:
-        if "每层" in text or "每点" in text:
-            return None
-        return "finalDmg"
     # 谐度破坏增幅：必须带「提升/增加」，否则「每点谐度破坏增幅计入…」这种
     # 换算句会被误判成固定增幅，数值完全不同量级。
     if "谐度破坏增幅" in text and ("提升" in text or "增加" in text):
@@ -631,7 +642,8 @@ def _scope_of(sentence: str, default: str) -> str:
     return s if s != "self" else default
 
 
-def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
+def inline_buffs(desc: str | None, scope: str | None = None, *,
+                 extra_moves: bool = False) -> list[Buff]:
     """
     内联百分比的文本 → buff。wiki 的延奏/技能描述是这种形态。
 
@@ -691,7 +703,10 @@ def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
                          and re.search(r"\d+(?:\.\d+)?\s*%", clause) is not None)
             if not any(v in clause for v in CHANGE_VERBS) \
                     and "额外倍率" not in clause and "额外造成" not in clause \
-                    and "额外进行" not in clause and not extra_hit:
+                    and "额外进行" not in clause and "穿抗" not in clause \
+                    and not extra_hit \
+                    and not (extra_moves and "伤害" in clause
+                             and re.search(r"\d+(?:\.\d+)?\s*%", clause)):
                 continue
             # 换算公式不是固定加成：「每超过1%的共鸣效率计算为0.2%的伤害提升」
             # 这里的 1 和 0.2 都是**比率**，真实数值取决于共鸣效率有多少。
@@ -702,6 +717,15 @@ def inline_buffs(desc: str | None, scope: str | None = None) -> list[Buff]:
             # 「造成珂莱塔1032%攻击的冷凝伤害」单独看会被"攻击"判成 atkPct；
             # 有句子级「额外」且这句没有增益动词时，它就是一次额外伤害。
             if extra_hit and not any(v in clause for v in CHANGE_VERBS):
+                zone = "extraRatio"
+            # 链里「造成 X% 攻击的伤害」= 链白给的一招（鉴心 556.67%、秧秧 337.98%）。
+            # 只对共鸣链开（`extra_moves`）：技能描述里同样的话是技能自己的倍率。
+            if extra_moves and "伤害" in clause \
+                    and re.search(r"\d+(?:\.\d+)?\s*%", clause) \
+                    and not any(v in clause for v in CHANGE_VERBS) \
+                    and zone in (None, "atkPct", "hpPct", "defPct"):
+                # 「造成鉴心556.67%攻击的气动伤害」会被"攻击"判成 atkPct ——
+                # 没有增益动词时，它就是一段伤害，不是攻击加成。
                 zone = "extraRatio"
             if zone is None:
                 # 「…，额外进行一次攻击，造成 X% 攻击的伤害」——分句之后「额外」

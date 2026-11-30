@@ -32,6 +32,21 @@ def _one(text, zone=None):
     return bs[0] if bs else None
 
 
+class TestExtraMove(unittest.TestCase):
+    """「造成 X% 攻击的伤害」这类：链里是白给的一招，技能里是技能自己的倍率。"""
+
+    def test_chain_extra_move(self):
+        from calc.sources import chain as CH
+        buffs = [b for c in CH.load("鉴心") if c.level == 6 for b in c.buffs]
+        self.assertTrue(any(b.zone == "extraRatio" and abs(b.value - 556.67) < 0.01
+                            for b in buffs), buffs)
+
+    def test_skill_text_unchanged(self):
+        """技能描述里同样的话不能变成额外倍率（会把它自己的伤害再算一遍）。"""
+        got = bp.inline_buffs("造成100%攻击的冷凝伤害")
+        self.assertEqual(got, [])
+
+
 class TestZonePriority(unittest.TestCase):
     """判定顺序即优先级。这几条顺序写反都不会报错。"""
 

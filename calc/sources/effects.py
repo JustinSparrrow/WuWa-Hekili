@@ -115,7 +115,7 @@ PANEL_ZONES = frozenset({
 # 能直接对上，改名就等于给自己造一层翻译。
 DAMAGE_ZONES = frozenset({
     "bonusDmg", "deepenDmg", "defPen", "resDown", "multBoost",
-    "dmgTakenInc", "finalDmg", "specialFinal1", "extraRatio",
+    "dmgTakenInc", "finalDmg", "specialFinal1", "extraRatio", "resPen",
     "tuneBreakBoost", "tuneStrainLayer", "unisonBoonLayer",
 })
 
