@@ -130,6 +130,26 @@ _DECL_TYPE_RE = re.compile(
     r"(?:此次|该次|本次|该|此)?伤害(?:为|视为|算作|作为)\s*([\u4e00-\u9fa5]{2,6}?伤害)")
 
 
+#: 「额外一击」的触发次数。参考实现的 extraRatio 值是**总量**：
+#: 卡卡罗 2 个猎杀影 × 100% = 200、吟霖最多 4 次 × 419.59% = 1678.36、
+#: 布兰特 2 次爆炸 × 440% = 880、相里要 6 个模体 × 8% = 48。
+#:
+#: 只认「最多 N 次」和「N 个<名词>」这两种写法 —— "4 发共鸣解放加强音"（莫特斐）
+#: 在参考实现里**不乘**，放宽会把 63.62 变成 254。
+_EXTRA_TIMES_RE = re.compile(r"最多[^，。；]{0,6}?(\d+)\s*次")
+_EXTRA_PIECES_RE = re.compile(r"(\d+)\s*个[\u4e00-\u9fa5]{1,6}")
+
+
+def _extra_count(sentence: str) -> int:
+    m = _EXTRA_TIMES_RE.search(sentence)
+    if m:
+        return max(1, int(m.group(1)))
+    m = _EXTRA_PIECES_RE.search(sentence)
+    if m:
+        return max(1, int(m.group(1)))
+    return 1
+
+
 def _damage_type_of(clause: str) -> str | None:
     """
     伤害类型。四层判定，从确定到兜底：
@@ -333,6 +353,10 @@ def _zone_of(text: str) -> str | None:
     if re.search(r"每\s*(?:\d+(?:\.\d+)?\s*)?(?:秒|次)", text) \
             or re.search(r"触发\s*\d*\s*次", text):
         return "interval"
+    # 「有 10% 概率免疫伤害」——概率不是加成，更不是一段伤害。
+    # 链上下文放开「造成 X% 伤害」之后，这句会被误判成额外倍率。
+    if "概率" in text or "几率" in text:
+        return None
     # 「受到伤害降低 X%」是**减伤**，不是我们的增益。
     # 早期把它解析成攻击/增伤，露西的「受到攻击时使该次伤害降低100%」
     # 于是变成 +100% 攻击 —— 一个防御被动被当成了输出被动。
@@ -362,7 +386,8 @@ def _zone_of(text: str) -> str | None:
     # 「倍率提升」是特殊乘区（1+X%）。参考实现就是按这个措辞分的：
     #   琳奈「幻光折跃的伤害倍率**提升**120%」→ specialFinal1
     #   忌炎「克己伤害倍率**增加**120%」      → extraRatio
-    if "额外倍率" in text or ("倍率" in text and "增加" in text):
+    # 「伤害倍率为 XX 的 8%」也是额外一击的倍率（相里要一链）。
+    if "额外倍率" in text or "倍率为" in text or ("倍率" in text and "增加" in text):
         return "extraRatio"
     if "倍率" in text:
         return "multBoost"
@@ -676,7 +701,8 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
     # ---------------------------------------------------------- 第一遍：分类
     # 每条：(句号, zone, value, dtype, elem, clause, scope, cond, is_timing)
     parsed: list[tuple] = []
-    for si, sentence in enumerate(re.split(r"[。\n]", desc)):
+    sentences = re.split(r"[。\n]", desc)
+    for si, sentence in enumerate(sentences):
         if not sentence.strip():
             continue
         cond = _is_conditional(sentence)
@@ -722,6 +748,7 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
             # 只对共鸣链开（`extra_moves`）：技能描述里同样的话是技能自己的倍率。
             if extra_moves and "伤害" in clause \
                     and re.search(r"\d+(?:\.\d+)?\s*%", clause) \
+                    and "概率" not in clause and "几率" not in clause \
                     and not any(v in clause for v in CHANGE_VERBS) \
                     and zone in (None, "atkPct", "hpPct", "defPct"):
                 # 「造成鉴心556.67%攻击的气动伤害」会被"攻击"判成 atkPct ——
@@ -746,10 +773,14 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
             else:
                 dtype = _damage_type_of(clause)
             elem = _element_of(clause)
+            # 次数可能写在下一句（布兰特：「…造成 440% 伤害。爆炸最多可触发 2 次」）
+            look = sentence + "。" + (sentences[si + 1] if si + 1 < len(sentences) else "")
+            count = _extra_count(look) if zone == "extraRatio" else 1
             for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%", clause):
                 value = _to_float(m.group(1))
                 if value is None:
                     continue
+                value *= count
                 parsed.append((si, zone, value, dtype, elem, clause.strip(),
                                sent_scope, cond, False))
 

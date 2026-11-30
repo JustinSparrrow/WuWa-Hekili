@@ -41,6 +41,26 @@ class TestExtraMove(unittest.TestCase):
         self.assertTrue(any(b.zone == "extraRatio" and abs(b.value - 556.67) < 0.01
                             for b in buffs), buffs)
 
+    def test_extra_move_times_count(self):
+        """
+        参考实现的额外倍率是**总量**：2 个猎杀影 ×100% = 200、最多 4 次 ×419.59 = 1678.36。
+        次数可能写在下一句（布兰特：`…造成 440% 伤害。爆炸最多可触发 2 次`）。
+        """
+        from calc.sources import chain as CH
+
+        def extra(name: str, level: int) -> float:
+            return next(b.value for c in CH.load(name) if c.level == level
+                        for b in c.buffs if b.zone == "extraRatio")
+
+        self.assertAlmostEqual(extra("卡卡罗", 6), 200.0)
+        self.assertAlmostEqual(extra("吟霖", 6), 1678.36)
+        self.assertAlmostEqual(extra("布兰特", 2), 880.0)
+        self.assertAlmostEqual(extra("相里要", 1), 48.0)
+
+    def test_probability_is_not_damage(self):
+        """「有 10% 概率免疫伤害」不是额外一击。"""
+        self.assertEqual(bp.inline_buffs("釉瑚有10%概率免疫伤害和受击"), [])
+
     def test_skill_text_unchanged(self):
         """技能描述里同样的话不能变成额外倍率（会把它自己的伤害再算一遍）。"""
         got = bp.inline_buffs("造成100%攻击的冷凝伤害")
