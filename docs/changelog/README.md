@@ -64,6 +64,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.27](v3.27-deepen对拍的重复枚举.md) | 对拍脚本去重：deepen 23 条里 19 条是逐层重复 | "继续，打 deepen 23 条" | `tools/_private/compare_buffs.py`（不入库） |
 | [v3.28](v3.28-提升至只记补差.md) | 「由A提升至B」只记补差 B-A（A 是重复计算）+ 治疗/额外倍率归位 | "打，把 specialFinal1 的 8 条都清掉" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
 | [v3.29](v3.29-公式图与特殊处理登记.md) | 公式图 + 特殊处理登记表 + 角色资源设计稿；发现 scaling.json 是空的 | "把计算公式这张图片加上…角色资源设计一下" | `calc/README.md`、`docs/diagrams/damage-formula.svg`（新）、`docs/axis-resources.md`（新） |
+| [v3.30](v3.30-缩放可疑角色排除.md) | 4 个"缩放可疑"逐个排除：效应/治疗/转模，不是缩放问题 | "查下这 4 个角色在攻略里是怎么缩放的" | `data/combat/scaling.json`、`calc/README.md` |
 
 ## 每份记录必含的六段
 
