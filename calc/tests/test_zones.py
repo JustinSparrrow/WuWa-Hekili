@@ -245,6 +245,105 @@ class TestReferenceParity(unittest.TestCase):
                                places=6)
 
 
+class TestThirdPartyAnchors(unittest.TestCase):
+    """
+    第三方实现（`@wutheringtools/formulas` 0.1.1）给出的**外部真值锚点**。
+
+    为什么要单独钉一组：我们原来的参照只有 CoconutCore 一家。
+    「两个实现一致」不等于「对」——偏谐那条就是两个一起错了 100 倍
+    （它直伤除 100、tune 不除），只有拿第二家比才暴露。
+
+    另一家的许可协议是 GPL-3.0，**不能抄代码**；这里只钉它跑出来的数字，
+    数字是游戏数据，不是代码。
+    """
+
+    def test_enemy_defense(self):
+        """`getEnemyDefense(90) = 1512`，和我们 792 + 8×等级 一致。"""
+        for level, expect in ((1, 800), (90, 1512)):
+            self.assertAlmostEqual(Z.enemy_defense(level), expect, places=6)
+
+    def test_negative_status_constant(self):
+        """`getNegativeStatusLevelConstant`：90 级 3674 / 80 级 2005 / 1 级 11。"""
+        self.assertAlmostEqual(Z.EFFECT_BASE, 3674.0, places=6)
+        # 我们只支持 90 级，其余等级的值钉在这里当"未支持"的证据
+        self.assertEqual(Z.EFFECT_BASE, 3674.0)
+
+    def test_effect_motion_values(self):
+        """
+        层数表逐值对齐（对方以 1/10000 为单位）：光噪 3000/5439/7878/24951…、风蚀 123750。
+        """
+        cases = [("光噪效应", 1, 0.3), ("光噪效应", 2, 0.5439), ("光噪效应", 3, 0.7878),
+                 ("光噪效应", 10, 2.4951), ("光噪效应", 11, 3.3268), ("光噪效应", 13, 4.9902),
+                 ("风蚀效应", 12, 12.375), ("聚爆效应", 1, 0.84), ("聚爆效应", 10, 6.9863)]
+        for kind, stacks, expect in cases:
+            self.assertAlmostEqual(Z.effect_value(kind, stacks), expect, places=6,
+                                   msg=f"{kind} {stacks} 层")
+
+    def test_effect_table_diverges_above_13(self):
+        """
+        光噪 14 层以上**两家不一致**，这里钉住差异而不是假装一致。
+
+        - 我们（跟 CoconutCore）：11 层起每层 +0.8317 一路外推到 19 层（9.9804）
+        - 第三方：13 层后封顶在 4.9902，14~22 层同值
+
+        游戏里光噪满 10 层就引爆，11 层以上本来就少见，先不动 ——
+        但如果哪天要算高层光噪，这里会差一倍。
+        """
+        self.assertAlmostEqual(Z.effect_value("光噪效应", 13), 4.9902, places=6)
+        self.assertAlmostEqual(Z.effect_value("光噪效应", 14), 5.8219, places=6)
+        self.assertGreater(Z.effect_value("光噪效应", 19), 4.9902 * 1.5,
+                           "我们外推到 9.9804，第三方封顶 4.9902")
+
+    def test_tune_break_coefficients(self):
+        """`716.22 × (1/3/14)` = 716.22 / 2148.66 / 10027.08。"""
+        self.assertAlmostEqual(Z.PIXIE_COEFF["小怪"], 716.22, places=6)
+        self.assertAlmostEqual(Z.PIXIE_COEFF["精英怪"], 2148.66, places=6)
+        self.assertAlmostEqual(Z.PIXIE_COEFF["BOSS"], 10027.08, places=6)
+
+    def test_tune_break_full_hit(self):
+        """
+        1880.75% 打 90 级精英、10% 抗性 = **18232.89663443272**。
+
+        这是三家交叉验证过的数：对方给 18232.89663443272，
+        我们给 18232.896634432716。以前我们给 1,823,302（高 100 倍）。
+        """
+        got = Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75)
+        self.assertAlmostEqual(got, 18232.89663443272, places=5)
+
+    def test_def_multiplier(self):
+        """90 级打 90 级：1520 / 3032 ≈ 0.50132。"""
+        got = Z.defense_multiplier(Z.enemy_defense(90), 90)
+        self.assertAlmostEqual(got, 1520 / 3032, places=10)
+
+
+class TestResistDivergence(unittest.TestCase):
+    """
+    抗性区：**两个参照实现互相矛盾**，这里把差异钉住，别让它悄悄漂。
+
+    | 情形 | 我们（跟 CoconutCore） | 第三方 |
+    |---|---|---|
+    | 90% 抗性 | 1/((0.9+0.2)×5) = 0.1818 | 1 − 0.9 = 0.1 |
+
+    分歧只在**基础抗性本身 > 80%** 时出现（40% 以内两家都是 1−r）。
+    负抗那一支两家其实等价：`|base−red|/2` 和 `(red−base)/2` 在 red>base 时相同。
+
+    谁对没定，需要实测定夺 —— 已列进 `docs/open-questions.md`。
+    """
+
+    def test_normal_range_agrees(self):
+        for res in (0, 10, 40, 60, 80):
+            self.assertAlmostEqual(Z.resist_multiplier(res), 1 - res / 100, places=10)
+
+    def test_high_resist_softened(self):
+        """我们的口径：80% 以上走反比，比线性高（也就是"没那么疼"）。"""
+        self.assertAlmostEqual(Z.resist_multiplier(90), 1 / 5.5, places=10)
+        self.assertGreater(Z.resist_multiplier(90), 0.1, "第三方给的就是 0.1（线性）")
+
+    def test_negative_resist_halved(self):
+        """负抗收益减半：-20% 只等于 +10%（两家在"减抗把抗性打到负"时一致）。"""
+        self.assertAlmostEqual(Z.resist_multiplier(10, res_down=30), 1.1, places=10)
+
+
 class TestPixie(unittest.TestCase):
     """
     偏谐伤害（震谐响应 / 谐度破坏）**不是直伤那套公式**。
@@ -255,23 +354,36 @@ class TestPixie(unittest.TestCase):
 
     def test_small_enemy(self):
         self.assertAlmostEqual(Z.pixie_damage(Z.PIXIE_COEFF["小怪"], 1880.75),
-                               607734.3697480211, places=4)
+                               6077.632211477573, places=4)
 
     def test_elite(self):
+        # 第三方实现（@wutheringtools/formulas）对同一输入给 18232.89663443272
         self.assertAlmostEqual(Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75),
-                               1823302.392001979, places=4)
+                               18232.896634432716, places=4)
 
     def test_deepen_applies(self):
         self.assertAlmostEqual(
             Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75, deepen=25),
-            2279127.990002474, places=4)
+            22791.120793040896, places=4)
 
     def test_boost_and_layer(self):
         """谐度区在偏谐公式里是**生效**的（直伤链里没有它）。"""
         self.assertAlmostEqual(
             Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 1880.75,
                            tune_break_boost=100, tune_strain_layers=3),
-            4959382.506245382, places=3)
+            49593.47884565698, places=3)
+
+    def test_coefficient_shape(self):
+        """
+        系数是「90 级基准 × 类型倍率」，不是三个独立的魔数。
+
+        基准 716.22、倍率 Common 1 / Elite 3 / Overlord 14。
+        绝对值和另一套硬编码（716.186 / 2148.675 / 10027.001）只差 1e-4，
+        但那个来源不可追溯 —— 换成可追溯的形式。
+        """
+        self.assertAlmostEqual(Z.PIXIE_BASE_90, 716.22, places=6)
+        self.assertEqual(Z.PIXIE_TYPE_MULT, {"BOSS": 14, "精英怪": 3, "小怪": 1})
+        self.assertAlmostEqual(Z.PIXIE_COEFF["BOSS"], 10027.08, places=6)
 
 
 if __name__ == "__main__":

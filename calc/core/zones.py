@@ -109,15 +109,27 @@ def unison_multiplier(layers: float) -> float:
     return 1 + 0.03 * layers
 
 
-#: 偏谐（震谐 / 集谐）伤害的基值系数，按敌人类型分档。
+#: 偏谐（震谐 / 集谐）的 90 级基准系数。乘上敌人类型倍率才是"每 100% 倍率"的伤害。
 #:
 #: 它不是"面板攻击"，是敌人侧的固定值 —— 所以偏谐伤害不吃攻击力、增伤和双暴，
-#: 面板再高也一动不动。数值与参考实现同源（BOSS 10027.001 / 精英 2148.675 / 小怪 716.186）。
-PIXIE_COEFF = {
-    "BOSS": 10027.001,
-    "精英怪": 2148.675,
-    "小怪": 716.186,
+#: 面板再高也一动不动。
+#:
+#: 数值来自 `@wutheringtools/formulas` 的 `getTuneBreakLevelModifier(90)`，
+#: 类型倍率来自 `getTuneBreakEnemyTypeMultiplier`（Common 1 / Elite 3 / Overlord 14 / Calamity 14）。
+#: 我们以前硬编码的是另一套（10027.001 / 2148.675 / 716.186），
+#: 差 0.03～0.08（相对 1e-4），结论一致但来源不干净。**只支持 90 级**——
+#: 等级系数是查表（1 级 2.215、60 级 130.868、80 级 437.085），非线性，没有公式。
+PIXIE_BASE_90 = 716.22
+
+#: 敌人类型倍率。BOSS（Overlord）/ 灾兽（Calamity）都是 14。
+PIXIE_TYPE_MULT = {
+    "BOSS": 14,
+    "精英怪": 3,
+    "小怪": 1,
 }
+
+#: 兼容旧调用：三元组形式的绝对系数。
+PIXIE_COEFF = {k: PIXIE_BASE_90 * v for k, v in PIXIE_TYPE_MULT.items()}
 
 #: 没指定敌人时的档位。和参考实现的默认敌人配置一致。
 PIXIE_COEFF_DEFAULT = "精英怪"
@@ -148,7 +160,13 @@ def pixie_damage(coefficient: float, motion: float, *, extra_ratio: float = 0.0,
 
     所以它不能套 `per100`（面板 × 倍率）—— 那会既多算面板，又漏掉谐度。
     """
-    d = coefficient * (motion + extra_ratio * max(hits, 1))
+    # **倍率要除以 100**：系数是「每 100% 倍率打多少」，motion 是百分数（1880.75）。
+    # 这里踩过一个 100 倍的坑：社群引擎 CoconutCore 的直伤用 parseRatio()（除 100），
+    # tune 分支却用 num()（不除），同一个字段两种解析。我们照着它抄，
+    # 于是「1880.75% 的震谐伤害」算出 182 万 —— 比角色一发大招高 100 倍。
+    # 对拍抓不到（两个错误互相抵消），是拿第二个实现（@wutheringtools/formulas）
+    # 交叉验证 + 量级常识才发现的。
+    d = coefficient * ((motion + extra_ratio * max(hits, 1)) / 100)
     d *= deepen_multiplier(deepen)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
     d *= resist_multiplier(enemy_res, res_pen, res_down)

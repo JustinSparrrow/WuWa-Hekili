@@ -66,6 +66,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.29](v3.29-公式图与特殊处理登记.md) | 公式图 + 特殊处理登记表 + 角色资源设计稿；发现 scaling.json 是空的 | "把计算公式这张图片加上…角色资源设计一下" | `calc/README.md`、`docs/diagrams/damage-formula.svg`（新）、`docs/axis-resources.md`（新） |
 | [v3.30](v3.30-缩放可疑角色排除.md) | 4 个"缩放可疑"逐个排除：效应/治疗/转模，不是缩放问题 | "查下这 4 个角色在攻略里是怎么缩放的" | `data/combat/scaling.json`、`calc/README.md` |
 | [v3.31](v3.31-对外提问清单.md) | 对外提问清单：A 机制 / B 数据 / C 实测 / D 工程，每条不读代码可回答 | "把问题具体总结一下，我拿去问知道的人" | `docs/open-questions.md`（新）、`docs/README.md` |
+| [v3.32](v3.32-第二个参照实现与偏谐100倍.md) | 引入第二个参照实现，挖出偏谐高 100 倍（对拍抓不到） | "我拿问题去问问知道的人" | `calc/core/zones.py`、`calc/tests/test_zones.py`、`docs/{damage-formula,open-questions}.md` |
 
 ## 每份记录必含的六段
 
