@@ -93,6 +93,7 @@ from collections import namedtuple
 
 from hekili.utils.config_manager import config
 from hekili.utils.logger import log
+from storage.contracts import Routine, to_runtime
 
 
 # ============================================================ 手势判定
@@ -229,6 +230,26 @@ class Director:
     # 所以并行一律靠剧本那一步显式写 "parallel": true 来声明；
     # 如果以后确认某类组合全局通用，再往 config 的 timing.auto_parallel 里加。
     DEFAULT_AUTO_PARALLEL = []
+
+    @classmethod
+    def from_routine(cls, routine: "Routine", asset_mgr, **kwargs):
+        """
+        从契约层直接建（`storage.contracts.Routine`）。
+
+        和传 dict 相比只多一次形状转换，好处是**上游只有一个事实源**：
+        编辑器、账本、运行时读的都是 Routine，不用各记一套字段名。
+
+        老调用方（直接传 `opener_script` / `loop_script`）不受影响。
+        """
+        payload = to_runtime(routine)
+        return cls(
+            team_config={int(k): v for k, v in payload["team_config"].items()},
+            opener_script=payload["opener_script"],
+            loop_script=payload["loop_script"],
+            start_char_index=payload["initial_char_index"],
+            asset_mgr=asset_mgr,
+            **kwargs,
+        )
 
     def __init__(self, team_config, opener_script, loop_script, start_char_index, asset_mgr,
                  hold_threshold=None, strict_tap=None, clock=None):

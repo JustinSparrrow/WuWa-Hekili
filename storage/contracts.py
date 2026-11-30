@@ -54,6 +54,17 @@ ICON_PREFIX = {
     "dodge": "dodge",
 }
 
+#: 剧本里的布尔标记。它们改变**行为**（不是展示）：
+#:
+#: - `parallel`：这一步可以和上一步同时进行（蓄力中放声骸）。
+#:   丢了它，运行时的第二条时间轴直接关掉 —— 而且**不会报错**，只是提示变慢。
+#: - `hold`：要长按。
+#: - `uncancellable`：不可打断，闸门要等到播完。
+#: - `force_general`：强制走通用动作表，不按角色特化。
+#:
+#: 用集合而不是四个 bool 字段：加新标记时不用改数据结构。
+KNOWN_FLAGS = ("parallel", "hold", "uncancellable", "force_general")
+
 #: `hekili/config.json` 里那张表。用于一致性检查，不参与转换。
 CONFIG_DEFAULT_FILENAME = {
     "basic": "normal",
@@ -68,15 +79,26 @@ CONFIG_DEFAULT_FILENAME = {
 }
 
 
-def icon_for(action_type: str, variant: int = 0) -> str:
+def icon_for(action_type: str, variant="") -> str:
     """
-    动作 → 图标文件名。
+    动作 → 图标文件名。**只在没有 `custom_icon` 时兜底**。
 
-    `variant` 是图标编号（不是"第几段"的语义，虽然通常一致）：
-    `basic` + 0 → `normal.png`；`basic` + 3 → `normal_3.png`。
+    `variant` 是字符串（`"2"` / `"heavy"` / `"forte"`），而且**和图标没有算术关系**：
+
+    ```
+    basic   + "2"     → normal_3.png     ← 不是 normal_2
+    heavy   + "heavy" → normal_2.png / normal_4.png
+    execution + "forte" → skill.png
+    ```
+
+    所以剧本里 `custom_icon` 是**独立存的**，不从 variant 推。
+    这个函数只在手写剧本漏了图标时给个合理默认。
     """
     prefix = ICON_PREFIX.get(action_type, "normal")
-    return f"{prefix}.png" if variant <= 0 else f"{prefix}_{variant}.png"
+    text = str(variant or "").strip()
+    if text.isdigit() and int(text) > 0:
+        return f"{prefix}_{text}.png"
+    return f"{prefix}.png"
 
 
 @dataclass(frozen=True)
@@ -92,7 +114,9 @@ class ActionRef:
     character: str
     action: str = ""
     type: str = "basic"
-    variant: int = 0
+    #: 原样保留剧本里的字符串（`"2"` / `"heavy"` / `"forte"`），不转 int ——
+    #: 它不是"第几段"，是"选哪套动作表"，而且和图标没有算术关系。
+    variant: str = ""
     motion: float = 0.0
 
     def __post_init__(self):
@@ -114,6 +138,8 @@ class RoutineStep:
     #: 非按键事件（`tune_break` / `aero_erosion_tick`）。剧本里不写按键，
     #: 由引擎按规则插入 —— 现在只占位，还没有消费方。
     expected_events: tuple[str, ...] = ()
+    #: 布尔标记子集，见 `KNOWN_FLAGS`。
+    flags: frozenset[str] = frozenset()
 
     @property
     def icon(self) -> str:
@@ -181,3 +207,150 @@ def infer_next_char(steps: list[RoutineStep], team_index: dict[str, int]) -> lis
         else:
             out.append(step)
     return out
+
+
+#: 类型的默认中文名。转换时给 `desc` 兜底，人写的不覆盖。
+TYPE_CN = {
+    "basic": "普攻",
+    "heavy": "重击",
+    "skill": "共鸣技能",
+    "ult": "共鸣解放",
+    "echo": "声骸技能",
+    "jump": "跳跃",
+    "dodge": "闪避",
+    "execution": "处决",
+    "intro": "变奏",
+}
+
+
+def _aliases_of(raw) -> tuple[str, ...]:
+    """
+    简称统一成"按槽位 1..3 排的元组"。
+
+    运行时剧本里是 `{"1": "爱", "2": "琳", "3": "莫"}`（dict），
+    编辑器里可能给列表。**当成 list 直接 `tuple()` 会得到 `("1","2","3")`** ——
+    静默错，界面上显示的会是槽位号（"1"）而不是简称（"爱"）。
+    """
+    if isinstance(raw, dict):
+        out = ["", "", ""]
+        for key, value in raw.items():
+            try:
+                idx = int(key) - 1
+            except (TypeError, ValueError):
+                continue
+            if 0 <= idx < 3:
+                out[idx] = str(value)
+        return tuple(out)
+    return tuple(str(x) for x in (raw or ()))
+
+
+def _aliases_to_dict(aliases: tuple[str, ...]) -> dict:
+    return {str(i): a for i, a in enumerate(aliases, start=1) if a}
+
+
+def to_runtime(routine: Routine) -> dict:
+    """
+    Routine → 运行时剧本（`hekili` 现在读的格式）。
+
+    放这里而不是 `axis/convert.py`：这是**纯数据形状转换**，没有业务判断。
+    放 axis 的话 `hekili` 要用它就得 import axis —— 违反"模块不互引"。
+
+    两段切分是这里产生的：`steps[:loop_from]` 是 opener，其余是 loop。
+    `loop_from=0` 时 opener 为空 —— 纯循环轴。
+    """
+    def step_dict(s: RoutineStep) -> dict:
+        out: dict = {
+            "type": s.ref.type,
+            "desc": s.desc or TYPE_CN.get(s.ref.type, s.ref.type),
+            "custom_icon": s.icon,
+        }
+        if s.ref.action:
+            out["action"] = s.ref.action
+        if s.ref.variant:
+            out["variant"] = s.ref.variant
+        if s.next_char is not None:
+            out["next_char"] = s.next_char
+        if s.duration_ms is not None:
+            out["duration_ms"] = s.duration_ms
+        for flag in KNOWN_FLAGS:
+            if flag in s.flags:
+                out[flag] = True
+        if s.expected_events:
+            out["expected_events"] = list(s.expected_events)
+        return out
+
+    return {
+        "name": routine.name,
+        "team_config": {str(i): n for i, n in enumerate(routine.team, start=1) if n},
+        "team_aliases": _aliases_to_dict(routine.aliases),
+        "initial_char_index": routine.initial_char,
+        "opener_script": [step_dict(s) for s in routine.opener],
+        "loop_script": [step_dict(s) for s in routine.loop],
+    }
+
+
+def from_runtime(payload: dict) -> Routine:
+    """
+    运行时剧本 → Routine。
+
+    现有剧本（`hekili/configs/routines/*.json`）走这条路进契约层 ——
+    迁移时不用手抄，也不会因为字段名不同而对不上。
+
+    运行时剧本**不带库内动作名**（只有 type + desc），所以 `ref.action` 是空的。
+    要补需要查库（按角色 + type + variant 反推），那是账本的事，不是转换的事。
+    """
+    raw_team = payload.get("team_config") or {}
+    team = ["", "", ""]
+    for key, name in raw_team.items():
+        try:
+            idx = int(key) - 1
+        except (TypeError, ValueError):
+            continue
+        if 0 <= idx < 3:
+            team[idx] = str(name)
+
+    team_index = {name: i for i, name in enumerate(team, start=1) if name}
+
+    def build(items: list[dict]) -> list[RoutineStep]:
+        out = []
+        for item in items or []:
+            atype = item.get("type") or "basic"
+            out.append(RoutineStep(
+                ref=ActionRef(character="", type=atype,
+                              action=str(item.get("action") or ""),
+                              variant=str(item.get("variant") or "")),
+                desc=str(item.get("desc") or TYPE_CN.get(atype, atype)),
+                next_char=item.get("next_char"),
+                custom_icon=str(item.get("custom_icon") or ""),
+                duration_ms=item.get("duration_ms"),
+                expected_events=tuple(item.get("expected_events") or ()),
+                flags=frozenset(f for f in KNOWN_FLAGS if item.get(f)),
+            ))
+        return out
+
+    steps = build(payload.get("opener_script") or []) + build(payload.get("loop_script") or [])
+    loop_from = len(payload.get("opener_script") or [])
+
+    # 回填角色：第 0 步是 initial_char，之后每步 = 上一步的 next_char（没有就沿用）
+    current = int(payload.get("initial_char_index") or 1)
+    filled: list[RoutineStep] = []
+    for s in steps:
+        name = next((n for n, slot in team_index.items() if slot == current), "")
+        filled.append(RoutineStep(
+            ref=ActionRef(character=name, action=s.ref.action,
+                          type=s.ref.type, variant=s.ref.variant, motion=s.ref.motion),
+            desc=s.desc, next_char=s.next_char, custom_icon=s.custom_icon,
+            duration_ms=s.duration_ms, expected_events=s.expected_events,
+            flags=s.flags,
+        ))
+        if s.next_char:
+            current = s.next_char
+
+    return Routine(
+        name=str(payload.get("name") or "未命名"),
+        team=tuple(team),
+        steps=tuple(filled),
+        loop_from=loop_from,
+        initial_char=int(payload.get("initial_char_index") or 1),
+        aliases=_aliases_of(payload.get("team_aliases")),
+    )

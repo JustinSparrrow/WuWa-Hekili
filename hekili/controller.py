@@ -21,6 +21,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QMessageBox
 
 from hekili.core.director import Director
+from storage.contracts import from_runtime
 from hekili.ui.overlay_window import HekiliOverlay
 from hekili.ui.routine_selector import RoutineSelector
 from hekili.ui.routine_uploader import RoutineUploaderWindow
@@ -242,13 +243,18 @@ class HekiliController(QObject):
             QMessageBox.critical(self._parent, "加载失败", f"无法读取剧本文件：\n{e}")
             return
 
-        self.director = Director(
-            team_config={int(k): v for k, v in data["team_config"].items()},
-            opener_script=data["opener_script"],
-            loop_script=data["loop_script"],
-            start_char_index=data["initial_char_index"],
-            asset_mgr=self.asset_mgr,
-        )
+        # 走契约层：剧本文件 → Routine → Director。
+        # 和"直接读 dict"比起来只多一步转换，换来的是**只有一个事实源**
+        # （编辑器、账本、运行时读同一套字段名）。
+        # 读不出来的老剧本直接报错，不猜。
+        try:
+            routine = from_runtime(data)
+        except (KeyError, ValueError, TypeError) as e:
+            QMessageBox.critical(self._parent, "剧本格式不对",
+                                 f"这个文件读不出轴结构：\n{e}")
+            log.error(f"剧本转契约失败: {e}")
+            return
+        self.director = Director.from_routine(routine, asset_mgr=self.asset_mgr)
 
         self.overlay = HekiliOverlay()
         self.overlay.open_settings_signal.connect(self.show_settings)

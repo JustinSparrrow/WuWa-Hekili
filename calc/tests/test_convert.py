@@ -124,14 +124,42 @@ class TestRuntimeRoundTrip(unittest.TestCase):
         """
         self.assertEqual(self.back["team_aliases"], self.raw["team_aliases"])
 
+    #: 剧本里可能出现的全部字段。少比一个，就可能丢一个 ——
+    #: 第一版只比了 4 个，`parallel` 丢了都不知道（并行轨会被静默关掉）。
+    FIELDS = ("type", "desc", "custom_icon", "next_char", "action", "variant",
+              "parallel", "hold", "uncancellable", "force_general")
+
     def test_no_field_drift(self):
-        """逐字段比：90 步 × 4 个字段，一个都不能差。"""
+        """逐字段比：90 步 × 10 个字段，一个都不能差。"""
         theirs = self.raw["opener_script"] + self.raw["loop_script"]
         ours = self.back["opener_script"] + self.back["loop_script"]
-        diffs = [f"{i}.{f}" for i, (a, b) in enumerate(zip(theirs, ours))
-                 for f in ("type", "desc", "custom_icon", "next_char")
-                 if a.get(f) != b.get(f)]
+        diffs = [f"{i}.{f}: {a.get(f)!r}->{b.get(f)!r}"
+                 for i, (a, b) in enumerate(zip(theirs, ours))
+                 for f in self.FIELDS if a.get(f) != b.get(f)]
         self.assertEqual(diffs, [])
+
+    def test_parallel_flag_survives(self):
+        """
+        `parallel` 丢了不会报错，只会让运行时的第二条时间轴关掉、提示变慢。
+
+        这条单独钉一次：它是"静默降级"的典型，混在 900 个值里容易被忽略。
+        """
+        theirs = [s for s in self.raw["opener_script"] + self.raw["loop_script"]
+                  if s.get("parallel")]
+        ours = [s for s in self.back["opener_script"] + self.back["loop_script"]
+                if s.get("parallel")]
+        self.assertEqual(len(ours), len(theirs))
+        self.assertTrue(theirs, "这条测试轴本身应该含并行动作")
+
+    def test_variant_is_string(self):
+        """`variant` 是字符串枚举（`"2"` / `"heavy"` / `"forte"`），不是数字。"""
+        variants = {s.get("variant") for s in self.raw["opener_script"] + self.raw["loop_script"]
+                    if s.get("variant")}
+        self.assertTrue(variants)
+        self.assertIn("heavy", variants, "这条轴上确实有字符串 variant")
+        ours = {s.get("variant") for s in self.back["opener_script"] + self.back["loop_script"]
+                if s.get("variant")}
+        self.assertEqual(ours, variants)
         self.assertEqual(self.back["initial_char_index"], self.raw["initial_char_index"])
 
     def test_every_step_type_and_icon(self):
