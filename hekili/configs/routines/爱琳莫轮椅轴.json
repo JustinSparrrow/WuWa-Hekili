@@ -10,8 +10,8 @@
         "2": "琳",
         "3": "莫"
     },
-    "original_opener": "爱aaaa莫[技能伤害]aaaz[重击伤害]r2a2a2a2e2[分布式阵列伤害]z2q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·机兵·一段蓄力伤害]r2aaaa",
-    "original_loop": "莫[技能伤害]r2a2a2a2e2[分布式阵列伤害]z2q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·机兵·一段蓄力伤害]r2aaaa",
+    "original_opener": "爱aaaa莫[技能伤害]aaaz[重击·位势转换伤害]r2a2a2a2e2[分布式阵列伤害]z2[重击·反演伤害]q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·机兵·一段蓄力伤害]r2aaaa",
+    "original_loop": "莫[技能伤害]r2a2a2a2e2[分布式阵列伤害]z2[重击·反演伤害]q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·机兵·一段蓄力伤害]r2aaaa",
     "opener_script": [
         {
             "type": "basic",
@@ -60,7 +60,7 @@
             "desc": "重击",
             "variant": "heavy",
             "custom_icon": "normal_2.png",
-            "action": "重击伤害"
+            "action": "重击·位势转换伤害"
         },
         {
             "type": "ult",
@@ -97,7 +97,8 @@
             "type": "heavy",
             "desc": "重击2",
             "variant": "heavy",
-            "custom_icon": "normal_4.png"
+            "custom_icon": "normal_4.png",
+            "action": "重击·反演伤害"
         },
         {
             "type": "echo",
@@ -333,7 +334,8 @@
             "type": "heavy",
             "desc": "重击2",
             "variant": "heavy",
-            "custom_icon": "normal_4.png"
+            "custom_icon": "normal_4.png",
+            "action": "重击·反演伤害"
         },
         {
             "type": "echo",
