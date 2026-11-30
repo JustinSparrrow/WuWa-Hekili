@@ -7,7 +7,8 @@
 | [product-flow.svg](product-flow.svg) | 配装 → 排轴 → 算伤 → 实战，四步与各自的产物 | 想知道"这工具到底怎么用" |
 | [module-layers.svg](module-layers.svg) | shell / 三个业务模块 / storage 的分层与**禁止方向** | 要加新功能，先确认该放哪个模块 |
 | [db-schema.mmd](db-schema.mmd) | 核心表关系（mermaid `erDiagram`） | 要改表结构或加字段 |
-| [calc-classes.svg](calc-classes.svg) | `calc` 的三个核心类与数据流 | 要动计算公式 |
+| [project-classes.svg](project-classes.svg) | **全项目**的类与分层（shell / 三模块 / storage / 库） | 想一次看清有哪些类、谁调谁 |
+| [calc-classes.svg](calc-classes.svg) | `calc` 的三个核心类与**字段级**数据流 | 要动计算公式 |
 | [damage-formula.svg](damage-formula.svg) | 三条伤害公式与十区对照 | 要核对某个乘区 |
 
 ## 各自的重点
@@ -49,6 +50,19 @@ echo_set → echo_set_member ← echo    （声骸套装）
 
 用 mermaid 而不是手绘 SVG，是因为**表结构会变**——改一行 `.mmd` 就够，
 不用重新算坐标。
+
+### project-classes — 全景
+
+四层从上到下：`shell` 装配 → `hekili`/`axis`/`calc` 三个业务模块 → `storage` → 两个库。
+
+**只画类名和一句话职责，不画字段**。字段在 `calc-classes.svg` 里，
+因为全景图塞字段会糊，而且字段变了你得重画整张图。
+
+三个业务模块之间**没有箭头**——这是有意的，它们不许互相 import。
+如果你在这张图上看到跨模块的连线，说明代码违反约定了。
+
+`ui`（theme / GlassWindow / Card）不在图上：它是共享表现层，
+谁都能 import 它，它不 import 任何业务，不参与这张图表达的数据流。
 
 ### calc-classes — 数据怎么流过计算
 

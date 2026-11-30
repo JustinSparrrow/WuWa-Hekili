@@ -1,0 +1,92 @@
+<svg viewBox="0 0 680 568" width="680" height="568" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>项目整体类图：shell 装配层、hekili/axis/calc 三个业务模块、storage 数据层、两个数据库</title>
+<desc>shell 的 MainWindow 承载四个 Page，Page 调各模块；hekili 由 HekiliController、Director、ScriptParser、Step 组成；axis 有 Editor、KuroClient、Fetcher、Factory；calc 有 Build、Panel、DamageResult、Effect；三个模块都只经 dao 访问 combat.db 与 user.db。</desc>
+<defs>
+<marker id="u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect width="680" height="568" fill="#FFFFFF"/>
+
+<rect x="40" y="40" width="590" height="84" rx="12" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="52" y="56" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#5F5E5A" dominant-baseline="central">shell 装配层 — 只接线，不含业务</text>
+<rect x="52" y="66" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#888780" stroke-width="0.5"/>
+<text x="137" y="82" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#2C2C2A" dominant-baseline="central">MainWindow</text>
+<text x="137" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#5F5E5A" dominant-baseline="central">导航 + 页面容器</text>
+<rect x="232" y="66" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#888780" stroke-width="0.5"/>
+<text x="317" y="82" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#2C2C2A" dominant-baseline="central">NavRail</text>
+<text x="317" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#5F5E5A" dominant-baseline="central">左导航 · 主题切换</text>
+<rect x="412" y="66" width="206" height="44" rx="6" fill="#FFFFFF" stroke="#888780" stroke-width="0.5"/>
+<text x="515" y="82" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#2C2C2A" dominant-baseline="central">Page ×4</text>
+<text x="515" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#5F5E5A" dominant-baseline="central">home · hekili · calc · account</text>
+
+<path d="M135 124 L135 140" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+<path d="M335 124 L335 140" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+<path d="M535 124 L535 140" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+
+<rect x="40" y="144" width="190" height="234" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="135" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">hekili — 实时提示</text>
+<rect x="50" y="172" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="135" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">HekiliController</text>
+<text x="135" y="204" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">全局热键 · 悬浮窗</text>
+<rect x="50" y="222" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="135" y="238" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Director</text>
+<text x="135" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">剧本指针 · 输入判定</text>
+<rect x="50" y="272" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="135" y="288" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">ScriptParser</text>
+<text x="135" y="304" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">语法 ⇄ steps 往返</text>
+<rect x="50" y="322" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="135" y="338" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Step</text>
+<text x="135" y="354" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">AST 节点 · 带原文位置</text>
+
+<rect x="245" y="144" width="190" height="234" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="340" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">axis — 排轴与数据</text>
+<rect x="255" y="172" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="340" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Editor</text>
+<text x="340" y="204" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">生成排轴 HTML 单页</text>
+<rect x="255" y="222" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="340" y="238" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">KuroClient</text>
+<text x="340" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">账号数据 · 换 b-at</text>
+<rect x="255" y="272" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="340" y="288" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Fetcher</text>
+<text x="340" y="304" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">curl 抓解包数据</text>
+<rect x="255" y="322" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="340" y="338" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Factory</text>
+<text x="340" y="354" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">build_combat_db</text>
+
+<rect x="450" y="144" width="180" height="234" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="540" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">calc — 配装计算</text>
+<rect x="460" y="172" width="160" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="540" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Build</text>
+<text x="540" y="204" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">一套配装 · 不可变</text>
+<rect x="460" y="222" width="160" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="540" y="238" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Panel</text>
+<text x="540" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">白值 · 面板 · 双暴</text>
+<rect x="460" y="272" width="160" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="540" y="288" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">DamageResult</text>
+<text x="540" y="304" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">十区拆解 · raw/total</text>
+<rect x="460" y="322" width="160" height="44" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+<text x="540" y="338" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#042C53" dominant-baseline="central">Effect</text>
+<text x="540" y="354" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#185FA5" dominant-baseline="central">zone + value + 类型</text>
+
+<path d="M135 378 L135 396" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+<path d="M340 378 L340 396" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+<path d="M540 378 L540 396" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+
+<rect x="40" y="400" width="590" height="72" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+<text x="52" y="416" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#0F6E56" dominant-baseline="central">storage 数据层 — 唯一 SQL 出口</text>
+<rect x="52" y="426" width="270" height="36" rx="6" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.5"/>
+<text x="187" y="444" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#04342C" dominant-baseline="central">dao — 按问题分组，返回 dataclass</text>
+<rect x="332" y="426" width="286" height="36" rx="6" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.5"/>
+<text x="475" y="444" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#04342C" dominant-baseline="central">connection — 路径解析 · 只读连接</text>
+
+<path d="M187 472 L187 488" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+<path d="M475 472 L475 488" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#u)"/>
+
+<rect x="52" y="492" width="270" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="187" y="512" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#2C2C2A" dominant-baseline="central">combat.db</text>
+<text x="187" y="530" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#5F5E5A" dominant-baseline="central">22 表 + 6 视图 · 可重建</text>
+<rect x="332" y="492" width="286" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="475" y="512" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="500" fill="#2C2C2A" dominant-baseline="central">user.db</text>
+<text x="475" y="530" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#5F5E5A" dominant-baseline="central">账号数据 · 独立库，不入版本库</text>
+</svg>
