@@ -68,6 +68,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.31](v3.31-对外提问清单.md) | 对外提问清单：A 机制 / B 数据 / C 实测 / D 工程，每条不读代码可回答 | "把问题具体总结一下，我拿去问知道的人" | `docs/open-questions.md`（新）、`docs/README.md` |
 | [v3.32](v3.32-第二个参照实现与偏谐100倍.md) | 引入第二个参照实现，挖出偏谐高 100 倍（对拍抓不到） | "我拿问题去问问知道的人" | `calc/core/zones.py`、`calc/tests/test_zones.py`、`docs/{damage-formula,open-questions}.md` |
 | [v3.33](v3.33-缩放属性落地.md) | 9 角色缩放落地 + per-skill 覆盖 + audit 阈值改比值 | "把角色资源这条设计一下"的后续 | `data/combat/scaling.json`、`calc/core/scaling.py`、`calc/analysis/{damage,audit}.py` |
+| [v3.34](v3.34-资源余额流.md) | 资源余额流（只记账）：4 个资源能记，椿/绯雪不适合模型 | "哪里遇到问题整理出来告诉我" | `calc/core/resources.py`（新）、`data/combat/resources.json`（新）、`calc/tests/test_resources.py`（新）、`tools/checks/axis_ledger.py` |
 
 ## 每份记录必含的六段
 

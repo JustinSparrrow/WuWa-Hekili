@@ -408,6 +408,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--review", action="store_true",
                     help="只打印待确认动作的对照表（Markdown，拿去人工过一遍）")
+    ap.add_argument("--resources", action="store_true",
+                    help="打印每一步的资源余额（只记账，**不参与伤害**）")
     args = ap.parse_args()
 
     with open(args.routine, encoding="utf-8") as f:
@@ -426,6 +428,16 @@ def main() -> int:
         print(json.dumps({"rows": rows, "summary": total,
                           "per100": {f"{k[0]}|{k[1]}": v for k, v in per100.items()}},
                          ensure_ascii=False, indent=2))
+        return 0
+
+    if args.resources:
+        from calc.core import resources as RES
+        steps = [(r["char"], (r["label"] or "").rstrip("?")) for r in rows]
+        sim = RES.simulate(steps)
+        print(f"轴：{os.path.basename(args.routine)}   资源余额流（不参与伤害）\n")
+        print(RES.report(sim))
+        warns = [w for r in sim for w in r.warnings]
+        print(f"\n警告 {len(warns)} 条")
         return 0
 
     print(f"轴：{os.path.basename(args.routine)}   角色：{', '.join(chars)}\n")
