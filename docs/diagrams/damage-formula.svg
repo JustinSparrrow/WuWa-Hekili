@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 316" width="680" height="316" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title>鸣潮伤害计算公式：三条公式与各自的乘区</title>
+  <desc>直伤、偏谐、效应三条公式共用多数乘区，差别在基值、增伤、谐度与暴击。</desc>
+  <rect width="680" height="316" fill="#FFFFFF"/>
+
+  <text x="24" y="30" font-size="15" font-weight="500" fill="#2C2C2A">单段期望伤害 = 基值 × 倍率 × 乘区链</text>
+  <text x="24" y="50" font-size="12" fill="#5F5E5A">乘法可交换，顺序不影响结果；特殊乘区内部是 (1+s1%) × s2</text>
+
+  <text x="24" y="82" font-size="12" fill="#5F5E5A">基值</text>
+  <rect x="24" y="92" width="150" height="46" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+  <text x="99" y="110" font-size="12" font-weight="500" fill="#26215C" text-anchor="middle">直伤</text>
+  <text x="99" y="127" font-size="11" fill="#534AB7" text-anchor="middle">面板攻击 / 生命 / 防御</text>
+
+  <rect x="24" y="146" width="150" height="46" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="99" y="164" font-size="12" font-weight="500" fill="#412402" text-anchor="middle">偏谐</text>
+  <text x="99" y="181" font-size="11" fill="#854F0B" text-anchor="middle">敌人系数 × 倍率</text>
+
+  <rect x="24" y="200" width="150" height="46" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+  <text x="99" y="218" font-size="12" font-weight="500" fill="#04342C" text-anchor="middle">效应</text>
+  <text x="99" y="235" font-size="11" fill="#0F6E56" text-anchor="middle">3674 × 层数倍率</text>
+
+  <text x="196" y="82" font-size="12" fill="#5F5E5A">乘区链</text>
+  <g font-size="11" text-anchor="middle">
+    <rect x="196" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="226" y="110" fill="#2C2C2A">加深</text>
+    <rect x="262" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="292" y="110" fill="#2C2C2A">增伤</text>
+    <rect x="328" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="358" y="110" fill="#2C2C2A">易伤</text>
+    <rect x="394" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="424" y="110" fill="#2C2C2A">抗性</text>
+    <rect x="460" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="490" y="110" fill="#2C2C2A">防御</text>
+    <rect x="526" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="556" y="110" fill="#2C2C2A">集谐</text>
+    <rect x="592" y="92" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="622" y="110" fill="#2C2C2A">谐度</text>
+
+    <rect x="196" y="124" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="226" y="142" fill="#2C2C2A">同奏</text>
+    <rect x="262" y="124" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="292" y="142" fill="#2C2C2A">最终</text>
+    <rect x="328" y="124" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="358" y="142" fill="#2C2C2A">特殊</text>
+    <rect x="394" y="124" width="60" height="28" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+    <text x="424" y="142" fill="#2C2C2A">暴击</text>
+  </g>
+
+  <g font-size="11" text-anchor="middle" fill="#2C2C2A">
+    <text x="226" y="168">✓</text><text x="292" y="168">✓</text><text x="358" y="168">✓</text>
+    <text x="424" y="168">✓</text><text x="490" y="168">✓</text><text x="556" y="168">✓</text>
+    <text x="622" y="168">—</text>
+    <text x="226" y="186">✓</text><text x="292" y="186">—</text><text x="358" y="186">✓</text>
+    <text x="424" y="186">✓</text><text x="490" y="186">✓</text><text x="556" y="186">✓</text>
+    <text x="622" y="186">✓</text>
+    <text x="226" y="204">✓</text><text x="292" y="204">—</text><text x="358" y="204">✓</text>
+    <text x="424" y="204">✓</text><text x="490" y="204">✓</text><text x="556" y="204">✓</text>
+    <text x="622" y="204">✓</text>
+  </g>
+
+  <text x="24" y="252" font-size="12" font-weight="500" fill="#2C2C2A">面板</text>
+  <text x="66" y="252" font-size="12" fill="#5F5E5A">白值先取整，再让百分比去乘，最后加固定值</text>
+  <rect x="24" y="262" width="620" height="30" rx="6" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+  <text x="36" y="281" font-size="12" fill="#2C2C2A">白值 = round(角色 + 武器)　│　面板 = 白值 + round(固定值 + 白值 × 攻击%)</text>
+
+  <text x="24" y="308" font-size="11" fill="#888780">偏谐与效应不吃增伤和暴击；谐度只作用于偏谐。数据来源：社群计算引擎（Unlicense，可逐条审查）</text>
+</svg>

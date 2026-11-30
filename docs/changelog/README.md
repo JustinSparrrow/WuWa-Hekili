@@ -63,6 +63,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.26](v3.26-额外倍率次数.md) | extraRatio 按触发次数取总量（2影×100 / 4次×419） | "继续，先把 extraRatio 的数量词做了" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
 | [v3.27](v3.27-deepen对拍的重复枚举.md) | 对拍脚本去重：deepen 23 条里 19 条是逐层重复 | "继续，打 deepen 23 条" | `tools/_private/compare_buffs.py`（不入库） |
 | [v3.28](v3.28-提升至只记补差.md) | 「由A提升至B」只记补差 B-A（A 是重复计算）+ 治疗/额外倍率归位 | "打，把 specialFinal1 的 8 条都清掉" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
+| [v3.29](v3.29-公式图与特殊处理登记.md) | 公式图 + 特殊处理登记表 + 角色资源设计稿；发现 scaling.json 是空的 | "把计算公式这张图片加上…角色资源设计一下" | `calc/README.md`、`docs/diagrams/damage-formula.svg`（新）、`docs/axis-resources.md`（新） |
 
 ## 每份记录必含的六段
 
