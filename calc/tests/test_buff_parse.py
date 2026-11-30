@@ -57,6 +57,17 @@ class TestExtraMove(unittest.TestCase):
         self.assertAlmostEqual(extra("布兰特", 2), 880.0)
         self.assertAlmostEqual(extra("相里要", 1), 48.0)
 
+    def test_range_keeps_only_delta(self):
+        """
+        「由 270% 提升至 560%」：270 是技能**原本就有**的倍率提升，链只补 290。
+
+        以前两条都记（270 和 560），270 是重复计算。参考实现只存补差。
+        """
+        got = bp.inline_buffs("伤害倍率提升效果由270%提升至560%")
+        self.assertEqual([(b.zone, b.value) for b in got], [("multBoost", 290.0)])
+        got = bp.inline_buffs("伤害倍率提升效果从255%变为480%")
+        self.assertEqual([(b.zone, b.value) for b in got], [("multBoost", 225.0)])
+
     def test_probability_is_not_damage(self):
         """「有 10% 概率免疫伤害」不是额外一击。"""
         self.assertEqual(bp.inline_buffs("釉瑚有10%概率免疫伤害和受击"), [])

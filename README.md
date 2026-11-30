@@ -48,7 +48,7 @@
 - **发布版**：v2.3。仓库主干已经走到 v3.15（拆模块、接数据库、配装计算、组队收益、
   轴伤害账本、攻略抓取、账号数据），
   但**还没有重新出包** —— 想用配装计算那部分得从源码跑。
-- **测试**：313 项（calc 212 / hekili 89 / storage 12），打包前自动全跑。
+- **测试**：314 项（calc 213 / hekili 89 / storage 12），打包前自动全跑。
 - **下一步**：见 [docs/gaps-assessment.md](docs/gaps-assessment.md)，
   优先级最高的是攻略 → 轴的编译、模拟器的资源收支、暂停/重来、打错复盘。
 
@@ -81,7 +81,7 @@ python main.py
 `python main.py` 要在**管理员终端**里跑。用 VS Code / PyCharm 调试时，编辑器本身也要以管理员身份启动 ——
 子进程继承父进程权限，光在编辑器里点「以管理员身份运行脚本」没有用。
 
-要自己打包 exe：`build.bat`（会自动跑 313 项测试，不过就不出包）。细节见 [docs/build.md](docs/build.md)。
+要自己打包 exe：`build.bat`（会自动跑 314 项测试，不过就不出包）。细节见 [docs/build.md](docs/build.md)。
 
 ---
 

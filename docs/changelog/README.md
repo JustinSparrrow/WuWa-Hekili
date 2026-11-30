@@ -62,6 +62,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.25](v3.25-易伤穿透与链额外招式.md) | 易伤泛化 + 抗性穿透 + 最终伤害归属 + 链白给一招 | "B 和 A 一起做，先清便宜的那几批" | `calc/sources/buff_parse.py`、`calc/sources/chain.py`、`calc/analysis/damage.py`、`calc/sources/effects.py` |
 | [v3.26](v3.26-额外倍率次数.md) | extraRatio 按触发次数取总量（2影×100 / 4次×419） | "继续，先把 extraRatio 的数量词做了" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
 | [v3.27](v3.27-deepen对拍的重复枚举.md) | 对拍脚本去重：deepen 23 条里 19 条是逐层重复 | "继续，打 deepen 23 条" | `tools/_private/compare_buffs.py`（不入库） |
+| [v3.28](v3.28-提升至只记补差.md) | 「由A提升至B」只记补差 B-A（A 是重复计算）+ 治疗/额外倍率归位 | "打，把 specialFinal1 的 8 条都清掉" | `calc/sources/buff_parse.py`、`calc/tests/test_buff_parse.py` |
 
 ## 每份记录必含的六段
 

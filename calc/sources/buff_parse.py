@@ -140,6 +140,11 @@ _EXTRA_TIMES_RE = re.compile(r"最多[^，。；]{0,6}?(\d+)\s*次")
 _EXTRA_PIECES_RE = re.compile(r"(\d+)\s*个[\u4e00-\u9fa5]{1,6}")
 
 
+#: 「由 255% 提升至 480%」：参考实现存 **基础值 + 补差**（255 和 225），
+#: 不是"255 和 480"。补差是 upgraded 变体，默认不生效。
+_RANGE_RE = re.compile(r"(?:由|从)\s*(\d+(?:\.\d+)?)\s*%[^。；]{0,12}?(?:提升至|变为|提高到)\s*(\d+(?:\.\d+)?)\s*%")
+
+
 def _extra_count(sentence: str) -> int:
     m = _EXTRA_TIMES_RE.search(sentence)
     if m:
@@ -375,7 +380,9 @@ def _zone_of(text: str) -> str | None:
         return "resPen"
     if "抗性" in text:
         return "resDown"
-    if "治疗效果" in text:
+    # 治疗相关要排在「倍率」前面：「频隙回响治疗倍率提升 20%」讲的是治疗量，
+    # 不是伤害倍率。判成 specialFinal1 会让治疗角色多出一条伤害加成。
+    if "治疗" in text and ("治疗效果" in text or "治疗倍率" in text):
         return "healBonus"
     if "共鸣能量" in text:
         return "restore"
@@ -387,7 +394,10 @@ def _zone_of(text: str) -> str | None:
     #   琳奈「幻光折跃的伤害倍率**提升**120%」→ specialFinal1
     #   忌炎「克己伤害倍率**增加**120%」      → extraRatio
     # 「伤害倍率为 XX 的 8%」也是额外一击的倍率（相里要一链）。
-    if "额外倍率" in text or "倍率为" in text or ("倍率" in text and "增加" in text):
+    # 带「额外」的倍率一律是 extraRatio（加到倍率上）：
+    # 绯雪「额外附加的异常倍率提升488%」参考实现记 extraRatio，不是特殊乘区。
+    if "额外倍率" in text or "倍率为" in text \
+            or ("倍率" in text and ("增加" in text or "额外" in text)):
         return "extraRatio"
     if "倍率" in text:
         return "multBoost"
@@ -717,7 +727,7 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
                 m = re.search(r"(\d+(?:\.\d+)?)", clause)
                 if m:
                     parsed.append((si, raw_zone, float(m.group(1)), None, None,
-                                   clause.strip(), sent_scope, cond, True))
+                                   clause.strip(), sent_scope, cond, True, None))
                 continue
 
             # 「200%额外倍率」这种写法没有"提升/增加"动词，但它就是个加成 ——
@@ -776,18 +786,33 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
             # 次数可能写在下一句（布兰特：「…造成 440% 伤害。爆炸最多可触发 2 次」）
             look = sentence + "。" + (sentences[si + 1] if si + 1 < len(sentences) else "")
             count = _extra_count(look) if zone == "extraRatio" else 1
+            rng = _RANGE_RE.search(sentence)
             for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%", clause):
                 value = _to_float(m.group(1))
                 if value is None:
                     continue
                 value *= count
+                # 「由 A 提升至 B」：A 是**技能原本就有的**倍率提升，链只负责补差。
+                # 参考实现只记 B-A 一条；我们以前 A、B 都记 —— A 是重复计算。
+                if rng and ("提升至" in clause or "变为" in clause or "提高到" in clause):
+                    a, b = float(rng.group(1)), float(rng.group(2))
+                    if abs(value - a) < 1e-6:
+                        continue
+                    if abs(value - b) < 1e-6:
+                        value = round(b - a, 4)
+                        if value <= 0:
+                            continue
+                forced = None
+                if rng and ("提升至" in clause or "变为" in clause):
+                    a = float(rng.group(1))
+                    forced = "upgraded" if abs(value - a) < 1e-6 else "base"
                 parsed.append((si, zone, value, dtype, elem, clause.strip(),
-                               sent_scope, cond, False))
+                               sent_scope, cond, False, forced))
 
     # ---------------------------------------------------------- 第二遍：回填
     timing_by_sent: dict[int, dict[str, float]] = {}
     has_main: set[int] = set()
-    for si, zone, value, _dt, _el, _cl, _sc, _cd, is_t in parsed:
+    for si, zone, value, _dt, _el, _cl, _sc, _cd, is_t, _fv in parsed:
         if is_t:
             timing_by_sent.setdefault(si, {})[zone] = value
         else:
@@ -795,7 +820,7 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
 
     out: list[Buff] = []
     seen: set[tuple] = set()
-    for si, zone, value, dtype, elem, clause, sent_scope, cond, is_t in parsed:
+    for si, zone, value, dtype, elem, clause, sent_scope, cond, is_t, forced in parsed:
         if is_t:
             continue                          # 时效已回填，不单独出 buff
         t = timing_by_sent.get(si)
@@ -803,7 +828,7 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
             t = timing_by_sent.get(si + 1)     # 纯时效句，属于前一句
         t = t or {}
 
-        variant = "upgraded" if _is_upgrade(clause) else "base"
+        variant = forced or ("upgraded" if _is_upgrade(clause) else "base")
         key = (zone, dtype, elem, value, variant)
         if key in seen:                        # 同一句有时会把效果复述两遍
             continue
