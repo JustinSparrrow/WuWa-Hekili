@@ -424,7 +424,7 @@ HTML = """<!doctype html>
         <span id="cutOut" class="cut-out">循环 —</span> 步
       </label>
       <span id="stat" class="stat"></span>
-      <span class="tip">双击方块删除 · 拖方块可插入 · 泳道上也拖 · 这里改循环起点</span>
+      <span class="tip">左栏拖进来 = 追加到末尾 · 下方表格拖行 = 调顺序 · 双击方块删除 · 右键设循环起点</span>
     </div>
     <div class="chart">
       <div class="stage" id="stage"></div>
@@ -555,6 +555,12 @@ details[open]>summary:before{transform:rotate(90deg)}
 .blk{position:absolute;bottom:4px;border-radius:4px;cursor:grab;
      border:1px solid rgba(0,0,0,.2);padding:0;overflow:hidden}
 .blk.drag{opacity:.35}
+.tr.drag{opacity:.45}
+/* 拖到行的上半/下半 = 插到它前面/后面。用边框当指示线，
+   比"瞄准两行之间的缝"宽容得多 */
+.tr.drop-before{box-shadow:inset 0 2px 0 var(--gold)}
+.tr.drop-after{box-shadow:inset 0 -2px 0 var(--gold)}
+.tr[draggable="true"]{cursor:grab}
 .blk:hover{outline:1px solid var(--gold);z-index:2}
 .blk.on{outline:2px solid var(--gold);z-index:3}
 .legend{display:flex;gap:16px;margin:8px 0 0 106px;color:var(--muted);font-size:12px}
@@ -905,7 +911,7 @@ function renderTable(){
     const loopMark = i === loopFrom && loopFrom > 0 && loopFrom < steps.length;
     const cls = 'tr' + (i === sel ? ' on' : '') + (loopMark ? ' start' : '');
     const short = aliases[s.char + 1] || initials(c.cn);
-    return `<div class="${cls}" data-i="${i}">
+    return `<div class="${cls}" data-i="${i}" draggable="true">
       <span class="n">${i + 1}${loopMark ? ' ⟲' : ''}</span>
       <span class="who"><i style="background:${COLORS[s.char % 3]}"></i>${esc(short)}</span>
       <span class="act">${icon}<b class="nm2${loose}">${esc(s.label || s.action || '（未绑定动作）')}</b>${vtag}</span>
@@ -915,6 +921,48 @@ function renderTable(){
   }).join('');
   box.querySelectorAll('.tr').forEach(tr => {
     tr.onclick = () => select(+tr.dataset.i, false);
+
+    // ---- 表格行拖拽排序 ----
+    //
+    // 这是**唯一**能精确调顺序的地方。泳道上拖是"追加到末尾"
+    // （那里按鼠标 x 算落点是灾难：方块连续铺满，落哪全看运气）。
+    //
+    // 拖到某行的**上半 / 下半**决定插在它前面还是后面 ——
+    // 比"拖到两行之间的 1px 缝里"好瞄准得多。
+    tr.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({kind: 'move', from: +tr.dataset.i}));
+      e.dataTransfer.effectAllowed = 'move';
+      tr.classList.add('drag');
+    });
+    tr.addEventListener('dragend', () => {
+      tr.classList.remove('drag');
+      box.querySelectorAll('.drop-before,.drop-after').forEach(n =>
+        n.classList.remove('drop-before', 'drop-after'));
+    });
+    tr.addEventListener('dragover', e => {
+      e.preventDefault();
+      const r = tr.getBoundingClientRect();
+      const after = e.clientY > r.top + r.height / 2;
+      tr.classList.toggle('drop-after', after);
+      tr.classList.toggle('drop-before', !after);
+    });
+    tr.addEventListener('dragleave', () =>
+      tr.classList.remove('drop-before', 'drop-after'));
+    tr.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();          // 别让泳道那层接走
+      let p; try { p = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+      if (p.kind !== 'move') return;
+      const r = tr.getBoundingClientRect();
+      let to = +tr.dataset.i + (e.clientY > r.top + r.height / 2 ? 1 : 0);
+      if (p.from < to) to -= 1;     // 先删后插，下标要补偿
+      if (to === p.from) return;
+      const [moved] = steps.splice(p.from, 1);
+      steps.splice(to, 0, moved);
+      // 选中跟着走，否则光标停在一个和内容无关的序号上
+      sel = to;
+      render();
+    });
   });
   // 逐行贴"未绑定"等于没贴（90 步里 73 步都是），改成顶部一句汇总
   const loose = steps.filter(s => s.bound === false).length;
@@ -1010,11 +1058,16 @@ function bindDrop(){
     let p; try { p = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
     const laneEl = e.target.closest('.lane');
     if (!laneEl) return;
-    const {rows, total} = layout();
-    const rect = laneEl.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width * total;
-    let at = rows.findIndex(r => x < (r.start + r.end) / 2);
-    if (at < 0) at = steps.length;
+
+    // **从左侧拖进来 = 追加到末尾**，不看鼠标落在哪个 x。
+    //
+    // 以前按落点算插入位置（`x < (r.start+r.end)/2`），听起来"精准"，
+    // 实际用起来是灾难：泳道里的方块是连续铺满的，鼠标落在哪完全靠运气，
+    // 于是"拖 A3、A4、A2、A1"会变成 A3 A4 A2 A1 的乱序 ——
+    // 而玩家心里想的就是"按顺序一个个放进来"。
+    //
+    // 想插到中间请用**下面的动作表拖行**（那个是显式排序，不会误触）。
+    let at = steps.length;
 
     if (p.kind === 'new') {
       // 归属跟着动作走，不跟着泳道走 —— 赞妮的动作永远落在赞妮那行
@@ -1024,8 +1077,10 @@ function bindDrop(){
                            concert: p.item.concert || 0, bound: true,
                            duration_ms: null, expected_events: [], flags: []});
     } else {
+      // 拖的是**已有的方块**：挪到末尾（同样不看落点）。
+      // 它在泳道里的位置本来就代表时间，想精确调顺序用下面的表格。
       const [moved] = steps.splice(p.from, 1);
-      steps.splice(p.from < at ? at - 1 : at, 0, moved);
+      steps.push(moved);
     }
     render();
   });

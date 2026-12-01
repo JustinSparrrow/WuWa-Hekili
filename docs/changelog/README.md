@@ -90,6 +90,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.53](v3.53-编辑器拖声骸开不了实战.md) | 四层叠加：SYNTHETIC 写错 action / 空串撞检查 / 缺图判 error / **to_runtime 给每步塞猜出来的 custom_icon 挡死官方图标**；偏谐 enemy=None 口径 | 专项报告 | `editor.py`、`contracts.py`、`routine_lint.py`、`damage.py`、`zones.py` |
 | [v3.54](v3.54-真机跑出来的三个问题.md) | 一条测试脏数据让整个图库失效；撤回 `variant` 让位；弹窗白底白字 | `python main.py` 真机日志 | `asset_manager.py`、`theme.py` |
 | [v3.55](v3.55-真机体验修复.md) | 悬浮窗头像取成变奏图（v3.46 引入）；方块 11px→26~44px；循环起点提到顶部；左栏搜索 | 真机截图十一条 | `asset_manager.py`、`director.py`、`editor.py` |
+| [v3.56](v3.56-拖拽按添加顺序.md) | 泳道拖入改为追加末尾（原按 x 坐标算插入位，必然乱序）；表格行拖拽排序（此前没实现） | "我应该按顺序添加" | `editor.py` |
 
 ## 每份记录必含的六段
 
