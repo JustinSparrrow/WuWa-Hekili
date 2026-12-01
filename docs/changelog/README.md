@@ -84,6 +84,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.47](v3.47-axis职责归位.md) | `axis/factory` → 顶层 `factory/`、`axis/kurobbs` → 顶层 `kurobbs/`；axis 只剩编辑器 + 转换 + 预览 | "axis 里面很大一部分和 axis 没关系" | `axis/`、`factory/`、`kurobbs/`、`shell/pages/account_page.py`、`tools/build/pack_context.py` |
 | [v3.48](v3.48-修静默算错与清废弃链路.md) | 修 `extraRatio` 漏乘（直伤链）、`MULTIPLIER_ZONES` 漏两项、两处前几轮引入的回归；删 uploader/selector 废弃链路 | 第三方审查报告 | `calc/analysis/damage.py`、`calc/sources/{buff_parse,effects}.py`、`hekili/{controller,core/script_parser}.py` |
 | [v3.49](v3.49-六个小bug.md) | 区间提升 `b==2a` 误标 upgraded、两份回填合一、config 补默认键 + 写盘加锁、`on_tick` 兜底、头像路径剥冒号 | v3.48 的待办清单 | `calc/sources/buff_parse.py`、`hekili/utils/{config_manager,input_listener}.py`、`hekili/controller.py`、`shell/widgets.py` |
+| [v3.50](v3.50-目录大重构.md) | 根目录收敛成 app / modules / pipelines + data / tests；四个根拆开（repo / data / app / package） | "我同意他的做法，按他的目录进行大更改" | 全仓库（6 批 git mv，96 文件改 import） |
 
 ## 每份记录必含的六段
 

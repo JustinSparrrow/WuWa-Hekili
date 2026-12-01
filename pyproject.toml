@@ -1,0 +1,46 @@
+[project]
+name = "wuwa-hekili"
+version = "3.50.0"
+description = "《鸣潮》连招提示悬浮窗 + 配装计算 + 排轴编辑器"
+requires-python = ">=3.11"
+# 运行期只有 PySide6 是硬依赖，其余按功能可选（见 requirements.txt）
+dependencies = ["PySide6>=6.6"]
+
+# 注意：**这不是一个要 `pip install` 的包**。
+#
+# 项目以 `python main.py` 启动，打包走 `build.bat`（PyInstaller）。
+# 这个文件存在的意义是给工具统一配置（ruff / unittest 路径），
+# 不是为了 `pip install -e .` —— 那会让用户多一步，而收益只是
+# 省掉二十几处 `sys.path.insert` 样板。那些样板有一个共同的好处：
+# **任何一个脚本单文件直接跑都能找到仓库根**，装成包反而破坏这一点。
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+exclude = [
+    "out",
+    "data",
+    "WuWa_Hekili_v2.3",
+    ".workbuddy",
+    "pipelines/factory/db",
+]
+
+[tool.ruff.lint]
+# E501 行长：中文注释按字符算，110 已经够宽
+# F401 未使用 import：`__init__.py` 里大量 re-export，逐条 noqa 太吵
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# 数据管线脚本是"单文件可运行"的，import 顺序按 sys.path 注入来排
+"pipelines/**" = ["E402"]
+"tools/**" = ["E402"]
+"tests/**" = ["E402"]
+
+[tool.unittest]
+# unittest 不支持 pyproject 配置，这里只是文档性质的记录：
+# 跑测试的唯一正确方式是
+#     python -m unittest discover -s tests -p "test_*.py"
+# 别再手工列举测试文件（build.bat 里那样列举已经漏过 3 个文件）。
+start-directory = "tests"
+pattern = "test_*.py"

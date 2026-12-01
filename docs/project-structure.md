@@ -2,79 +2,62 @@
 
 ```
 WuWa_Hekili/
-├── main.py                 薄入口：加 sys.path，转交 shell.app（打包也用它）
+├── main.py                 薄入口：加 sys.path，转交 app.bootstrap（打包也用它）
+├── pyproject.toml          工具配置（ruff / 测试路径），**不用于 pip install**
 ├── build.bat               一键打包（版本号只在文件顶部改一处）
 ├── requirements.txt        运行依赖
 │
-├── shell/                  【外壳】主窗口 + 导航 + 模块页面
-│   ├── app.py              QApplication + 装配：哪个页面归哪个导航项、哪个信号连到哪
-│   ├── main_window.py      主窗口（左导航 + QStackedWidget），只画标题和切页
-│   ├── nav.py              左侧导航栏（自绘，带选中竖条）
-│   ├── page.py             页面基类（Page）：没有边框的"内容区块"
-│   ├── widgets.py          页面共用控件：头像行、模块入口卡、文字级次
-│   └── pages/              各模块的页面
-│       ├── home.py         首页：上次用的轴 + 模块入口 + 数据概况
-│       ├── hekili_page.py  连招提示：轴列表 + 状态 + 开打
-│       └── calc_page.py    配装计算：选角色 → 打开网页
+├── app/                        【外壳】只管 Qt 窗口与装配，不含业务
+│   ├── bootstrap.py            启动装配表（原 shell/app.py）
+│   ├── main_window.py          主窗口 + 左导航
+│   ├── nav.py / page.py / widgets.py
+│   ├── bridges/axis_editor.py  本地 HTTP 服务 ↔ Qt 信号
+│   ├── pages/                  home / hekili / calc / account
+│   ├── ui/                     theme / frame / card / widgets（共享表现层）
+│   └── assets/input/           按键图标（纯 UI 资源，跟界面走）
 │
-├── ui/                     【共享表现层】和业务无关，不 import 任何模块
-│   ├── theme.py            设计系统：调色板 / 字体 / 圆角 / 玻璃面板 / 全局 QSS
-│   ├── frame.py            窗口外壳 GlassWindow（无边框玻璃卡片 + 自绘标题栏）
-│   ├── widgets.py          战斗格控件（纯自绘）/ 图片缓存 / 编辑器行
-│   └── card.py             分组卡片容器
+├── modules/                    【业务】不依赖 app/，能脱离 Qt 跑和单测
+│   ├── storage/                唯一 SQL 出口 + 跨模块契约
+│   │   ├── contracts.py        Routine / RoutineStep / TYPE_CN / ICON_PREFIX
+│   │   ├── dao.py              查询函数（返回 dataclass）
+│   │   ├── schema.sql          22 表
+│   │   ├── views.sql           4 视图
+│   │   └── connection.py       连接 / WAL / 三个根的入口
+│   ├── calc/                   配装计算（纯数值）
+│   │   ├── core/               zones panel scaling build resources
+│   │   ├── sources/            buff_parse echo chain passive outro effects
+│   │   ├── analysis/           damage compare support team audit verify
+│   │   └── cli.py              命令行（唯一允许 calc → report 的地方）
+│   ├── axis/                   战斗轴
+│   │   ├── editor.py           排轴编辑器（单页 HTML）
+│   │   ├── serve.py            本地服务（127.0.0.1）
+│   │   ├── convert.py          编辑器格式 ⇄ 契约 ⇄ 运行时剧本
+│   │   └── timeline.py         只读时间轴预览
+│   ├── report/                 静态网页渲染（原 calc/render）
+│   └── hekili/                 连招提示（纯代码，不含数据）
+│       ├── api.py / controller.py
+│       ├── core/               director script_parser
+│       ├── ui/                 overlay_window settings_window
+│       └── utils/              paths config input_listener asset_manager
 │
-├── hekili/                 【模块一】实时连招提示
-│   ├── api.py              外壳要用的那几个函数（剧本列表 / 健康度 / 路径 / 导出）
-│   ├── controller.py       运行时控制器：起/停战斗、悬浮窗、输入线程
-│   ├── core/               领域逻辑（不依赖 Qt）
-│   │   ├── director.py     状态机：指针 / 闸门 / 缓冲 / 并行 / 回退
-│   │   └── script_parser.py 黑话 ↔ 剧本 JSON 的分层解析器
-│   ├── ui/                 这个模块自己的窗口（悬浮窗 / 编辑器 / 设置 / 素材工坊）
-│   ├── utils/              paths / input_listener / asset_manager / config / logger
-│   ├── tests/              89 项回归测试
-│   ├── configs/routines/   剧本（可以分享给别人的"轴"）
-│   ├── assets/             纯界面资源（按键图标）
-│   └── logs/               运行日志
+├── pipelines/                  【数据生产】不参与日常运行
+│   ├── factory/                抓配表 → _raw → combat.db
+│   ├── kurobbs/                玩家账号 → user.db
+│   └── asset_factory/          素材工坊（隔离 cv2，单独入口）
 │
-├── calc/                   【模块二】配装计算与查询
-│   ├── cli.py              命令行入口
-│   ├── core/               zones(乘区) panel(面板) scaling(缩放) build(配装)
-│   ├── sources/            buff_parse echo chain passive outro effects
-│   ├── analysis/           damage compare support team audit verify
-│   ├── render/             report atlas entry outro_page（生成 HTML）
-│   ├── tests/              157 项回归测试
-│   └── out/                生成物落点（gitignore）
+├── data/                       【数据】全部运行期数据，与源码分离
+│   ├── combat.db               配表库（可重建，进版本库）
+│   ├── user.db                 玩家账号（gitignore）
+│   ├── config.json             用户配置（gitignore，首次启动生成）
+│   ├── configs/routines/       剧本（可分享，进版本库）
+│   ├── logs/                   运行日志（gitignore）
+│   ├── combat/                 _raw 原文 + 攻略档 + 人工维护的 JSON 补丁
+│   ├── icons/                  characters（旧，含 _general）+ skills（新扁平库）
+│   └── video/                  录像源（gitignore）
 │
-├── axis/                   【模块三】战斗轴（判断"打得出来吗、打多少"）
-│   ├── editor.py           排轴编辑器（单页 HTML，配队 / 拖动作 / 设循环点）
-│   ├── serve.py            编辑器的本地服务（127.0.0.1，"保存到项目"走它）
-│   ├── convert.py          编辑器格式 ⇄ 契约 ⇄ 运行时剧本
-│   └── timeline.py         剧本 + 时长表 → 时间轴网页（只读预览）
-│
-├── factory/                【数据生产】把游戏数据抓进来、建成 combat.db
-│   ├── netfetch.py         下载层（curl 子进程 + 并发，urllib 会被限速）
-│   ├── combat_fetcher.py   角色技能数值 → _raw JSON
-│   ├── weapon_fetcher.py   武器数值与特效
-│   ├── echo_fetcher.py     声骸本体 / 套装 / 所属关系
-│   ├── wiki_outro_fetcher.py  库街区 wiki 文本（补"有模板没数值"的缺口）
-│   └── build_combat_db.py  _raw → data/combat.db
-│
-├── kurobbs/                【数据生产】玩家账号（登录 / 同步）→ data/user.db
-│
-├── storage/                【数据层】唯一 SQL 出口
-│   ├── connection.py       连接 / 建库 / WAL / icons_dir()
-│   ├── dao.py              查询函数（返回 dataclass）
-│   ├── schema.sql          表结构（22 表）
-│   ├── views.sql           查询口径（4 视图）
-│   ├── user_schema.sql     用户库（3 表，落 data/user.db，gitignore）
-│   └── tests/              12 项数据层测试（步数口径 / 用户库拆分）
-│
-├── data/                   数据根（运行时从这里读）
-│   ├── combat.db           配表库（可重建）
-│   ├── combat/             JSON 快照 + _raw 原文（等级曲线的唯一原料）
-│   ├── combat/playbook/    攻略档：成品 md + _raw 转写稿 + 索引
-│   ├── icons/characters/   角色技能图标与头像（入库数据的实体）
-│   └── video/              素材工厂的输入录屏（不进发布包）
+├── tests/                      【测试】按归属分目录，一条命令跑完
+│   ├── storage/  calc/  hekili/
+│   └── __init__.py             让 discover 能进子目录
 │
 ├── tools/                  开发工装（factory / checks / build）
 └── docs/                   文档（本目录）

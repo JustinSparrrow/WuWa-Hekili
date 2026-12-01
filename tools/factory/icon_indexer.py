@@ -32,9 +32,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from storage import connect                      # noqa: E402
+from modules.storage import connect                      # noqa: E402
 
-# 分类目录名，和 `hekili/ui/asset_factory.py` 的 CATEGORIES 一致。
+# 分类目录名，和 `pipelines/asset_factory/window.py` 的 CATEGORIES 一致。
 # 不 import 那边是为了让这个脚本能独立跑（asset_factory 依赖 PySide6）。
 CATEGORIES = (
     "normal_attack", "jump", "resonance_skill", "resonance_liberation",
@@ -42,7 +42,7 @@ CATEGORIES = (
 )
 GENERAL = "_general"          # 全角色共用的图（协奏值）
 
-from storage.connection import icons_dir
+from modules.storage.connection import icons_dir
 ASSETS = icons_dir()
 
 # assets 目录名和库里的英文名**不是同一套**：

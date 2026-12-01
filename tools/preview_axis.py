@@ -23,9 +23,9 @@ import webbrowser
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from axis import timeline                                        # noqa: E402
-from hekili.core.director import read_durations                  # noqa: E402
-from storage import dao                                          # noqa: E402
+from modules.axis import timeline                                        # noqa: E402
+from modules.hekili.core.director import read_durations                  # noqa: E402
+from modules.storage import dao                                          # noqa: E402
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                        "out")

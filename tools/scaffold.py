@@ -36,10 +36,10 @@ while True:
         break
 sys.path.insert(0, _root)
 
-from hekili.utils.paths import project_root  # noqa: E402
+from modules.hekili.utils.paths import project_root  # noqa: E402
 
 ROOT = str(project_root())
-from storage.connection import icons_dir
+from modules.storage.connection import icons_dir
 CHARS_DIR = str(icons_dir())
 
 # 标准子目录。顺序即"素材工坊"里 1-8 号键的顺序，改这里要同步 ui/asset_factory.py 的 CATEGORIES

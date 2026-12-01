@@ -76,26 +76,26 @@ SKIP_PREFIX = ("data/", "calc/out/", "tools/_private/", ".workbuddy/")
 GROUPS = {
     "core": [
         "main.py", "build.bat",
-        # axis 只挑"编辑器那条链"：抓数据的 factory/ 和账号的 kurobbs/ 有 164 KB，
+        # 编辑器那条链 + 它要读的契约。抓数据的 pipelines/ 有 160+ KB，
         # 跟改编辑器、写模拟器没关系，塞进去纯占地方
-        "axis/__init__.py", "axis/README.md", "axis/editor.py", "axis/serve.py",
-        "axis/convert.py", "axis/timeline.py",
-        "storage",
-        "shell",
-        "hekili/__init__.py", "hekili/api.py", "hekili/controller.py",
-        "hekili/core", "hekili/utils",
-        "hekili/configs/config.json", "hekili/configs/routines",
-        "calc/__init__.py", "calc/core", "calc/sources",
-        "calc/analysis/__init__.py", "calc/analysis/damage.py",
+        "modules/axis/__init__.py", "modules/axis/README.md",
+        "modules/axis/editor.py", "modules/axis/serve.py",
+        "modules/axis/convert.py", "modules/axis/timeline.py",
+        "modules/storage",
+        "app",
+        "modules/hekili/__init__.py", "modules/hekili/api.py", "modules/hekili/controller.py",
+        "modules/hekili/core", "modules/hekili/utils",
+        "data/config.json", "data/configs/routines",
+        "modules/calc/__init__.py", "modules/calc/core", "modules/calc/sources",
+        "modules/calc/analysis/__init__.py", "modules/calc/analysis/damage.py",
         # 这条测试钉住了"编辑器格式 ⇄ 运行时"的全部语义，比读实现更快看清约定
-        "calc/tests/test_convert.py",
+        "tests/calc/test_convert.py",
         "docs/README.md", "docs/project-structure.md", "docs/design-decisions.md",
         "docs/damage-formula.md", "docs/routine-syntax.md",
         "docs/gaps-assessment.md", "docs/open-questions.md",
         "docs/combat-db-design.md",
     ],
-    "code": ["main.py", "build.bat", "axis", "factory", "kurobbs",
-             "storage", "calc", "hekili", "shell", "ui"],
+    "code": ["main.py", "build.bat", "app", "modules", "pipelines"],
     "docs": ["docs"],
 }
 GROUPS["all"] = GROUPS["code"] + GROUPS["docs"]

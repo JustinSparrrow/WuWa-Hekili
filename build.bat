@@ -84,24 +84,8 @@ if errorlevel 1 (
 
 rem 打包前跑一遍回归测试, 避免把坏掉的版本发出去
 echo   回归测试...
-%PYEXE% hekili\tests\test_script_parser.py >nul 2>&1 || goto :test_fail
-%PYEXE% hekili\tests\test_director_press.py >nul 2>&1 || goto :test_fail
-%PYEXE% hekili\tests\test_managers.py >nul 2>&1 || goto :test_fail
-%PYEXE% storage\tests\test_routine_count.py >nul 2>&1 || goto :test_fail
-%PYEXE% storage\tests\test_user_db.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_zones.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_buff_parse.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_echo.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_damage.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_chain.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_outro.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_compare.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_support.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_audit.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_verify.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_team.py >nul 2>&1 || goto :test_fail
-%PYEXE% calc\tests\test_action_type.py >nul 2>&1 || goto :test_fail
-echo   全部测试通过（hekili 99 + storage 12 + calc 260）
+%PYEXE% -m unittest discover -s tests -p "test_*.py" >nul 2>&1 || goto :test_fail
+echo   全部测试通过 (python -m unittest discover -s tests)
 echo.
 
 rem ---------------------------------------------------- 1. 清理
@@ -123,9 +107,9 @@ echo [3/6] 正在打包 (首次约 1-3 分钟)...
 %PYEXE% -m PyInstaller -D -w --uac-admin --clean --noconfirm ^
     -n "%APPNAME%" ^
     --version-file "build\version_info.txt" ^
-    --add-data "hekili\assets\input;assets\input" ^
+    --add-data "app\assets\input;app\assets\input" ^
     --add-data "tools\factory\factory_config.json;tools\factory" ^
-    --hidden-import storage ^
+    --hidden-import modules.storage ^
     --exclude-module tkinter ^
     --exclude-module matplotlib ^
     --exclude-module PySide6.QtWebEngineCore ^

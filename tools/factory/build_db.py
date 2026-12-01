@@ -55,8 +55,8 @@ while True:
         break
 sys.path.insert(0, _root)
 
-from hekili.utils.logger import log                         # noqa: E402
-from hekili.utils.paths import project_root                 # noqa: E402
+from modules.hekili.utils.logger import log                         # noqa: E402
+from modules.hekili.utils.paths import project_root                 # noqa: E402
 
 ROOT = str(project_root())
 
@@ -65,7 +65,7 @@ OUT_DIR = os.path.join(DB_DIR, "characters")
 CHARACTERS_JSON = os.path.join(DB_DIR, "characters.json")
 NAME_MAP_JSON = os.path.join(DB_DIR, "name_map.json")
 CODE_MAP_JSON = os.path.join(DB_DIR, "code_map.json")
-from storage.connection import icons_dir
+from modules.storage.connection import icons_dir
 ASSETS_DIR = str(icons_dir())
 OCCUPATION_FILE = os.path.join(ASSETS_DIR, "Character_Occupation.txt")
 

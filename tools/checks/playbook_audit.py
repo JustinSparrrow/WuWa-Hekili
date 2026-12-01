@@ -43,7 +43,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
-from storage import dao                                          # noqa: E402
+from modules.storage import dao                                          # noqa: E402
 
 PLAYBOOK = os.path.join(ROOT, "data", "combat", "playbook")
 META = os.path.join(PLAYBOOK, "_meta.json")

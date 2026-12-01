@@ -46,7 +46,7 @@ while not os.path.exists(os.path.join(_root, "main.py")) and _root != os.path.di
     _root = os.path.dirname(_root)
 sys.path.insert(0, _root)
 
-from storage.connection import connect, data_dir               # noqa: E402
+from modules.storage.connection import connect, data_dir               # noqa: E402
 
 #: 和 `icon_fetcher.py` 用的是同一个 CDN，路径末尾拼 `<相对路径>.webp`
 CDN = "https://static.nanoka.cc/assets/ww/UIResources/Common/Atlas/SkillIcon"

@@ -199,7 +199,7 @@ def character_in(title: str) -> str | None:
     从长到短匹配，避免"莉莉"命中"莉莉丝"。
     """
     try:
-        from storage import dao
+        from modules.storage import dao
     except Exception:
         return None
 
@@ -404,7 +404,7 @@ def main() -> int:
                     json.dump(meta, f, ensure_ascii=False, indent=2)
 
                 if args.db:
-                    from storage import dao
+                    from modules.storage import dao
                     dao.upsert_playbook(
                         bvid=bvid, title=info["title"], author=info["owner"]["name"],
                         published_at=_date(info.get("pubdate")),

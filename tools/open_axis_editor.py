@@ -29,7 +29,7 @@ import webbrowser
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from axis import editor                                          # noqa: E402
+from modules.axis import editor                                          # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "out", "axis_editor.html")
@@ -59,7 +59,7 @@ def main() -> int:
             webbrowser.open("file:///" + path.replace("\\", "/"))
         return 0
 
-    from axis import serve
+    from modules.axis import serve
     srv = serve.EditorServer(on_saved=lambda n: print(f"[saved] {n}", flush=True))
     url = srv.start()
     print(url, flush=True)

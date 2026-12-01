@@ -75,10 +75,10 @@ while True:
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 
-from hekili.utils.paths import project_root             # noqa: E402
+from modules.hekili.utils.paths import project_root             # noqa: E402
 
 _ROOT = project_root()                            # 项目根（hekili/）
-from storage.connection import icons_dir          # 图标在 data/icons/characters
+from modules.storage.connection import icons_dir          # 图标在 data/icons/characters
 _DB_DIR = _HERE / "db"
 _AGG_PATH = _DB_DIR / "characters.json"
 _NAME_MAP_PATH = _DB_DIR / "name_map.json"

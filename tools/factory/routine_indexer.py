@@ -31,8 +31,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from storage import connect                      # noqa: E402
-from storage.dao import count_steps              # noqa: E402
+from modules.storage import connect                      # noqa: E402
+from modules.storage.dao import count_steps              # noqa: E402
 
 ROUTINES = ROOT / "hekili" / "configs" / "routines"
 

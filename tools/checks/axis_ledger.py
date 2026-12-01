@@ -47,10 +47,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from calc.analysis import damage as D
-from calc.sources import action_type as AT                       # noqa: E402
-from calc.core.build import Build                            # noqa: E402
-from storage import dao                                      # noqa: E402
+from modules.calc.analysis import damage as D
+from modules.calc.sources import action_type as AT                       # noqa: E402
+from modules.calc.core.build import Build                            # noqa: E402
+from modules.storage import dao                                      # noqa: E402
 
 #: (角色, 动作类型, variant) -> 该组动作的 label，按段序排列。
 #:
@@ -267,8 +267,8 @@ def _unit_damage(r: dict) -> float | None:
     （「重击·爱弥斯造成的伤害加深 200%」），而这一招的声明类型是共鸣解放 ——
     只按类型查表，那条加成就永远命中不了，两步重击各少算 3 倍。
     """
-    from calc.analysis import damage as D
-    from calc.core.build import Build
+    from modules.calc.analysis import damage as D
+    from modules.calc.core.build import Build
 
     tags = set(r.get("types") or ())
     if r.get("dtype"):
@@ -431,7 +431,7 @@ def main() -> int:
         return 0
 
     if args.resources:
-        from calc.core import resources as RES
+        from modules.calc.core import resources as RES
         steps = [(r["char"], (r["label"] or "").rstrip("?")) for r in rows]
         sim = RES.simulate(steps)
         print(f"轴：{os.path.basename(args.routine)}   资源余额流（不参与伤害）\n")

@@ -39,8 +39,8 @@ while True:
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from hekili.utils.asset_manager import AssetManager  # noqa: E402
-from hekili.utils.paths import project_root     # noqa: E402
+from modules.hekili.utils.asset_manager import AssetManager  # noqa: E402
+from modules.hekili.utils.paths import project_root     # noqa: E402
 
 ROOT = str(project_root())
 
@@ -183,7 +183,7 @@ def _check_action_name(name: str, atype: str, char_name: str | None,
         report.add("warning", where, f"action={name!r} 已写，但该步角色未知，无法核对")
         return
     try:
-        from storage import dao
+        from modules.storage import dao
         # 剧本里存的是**英文名**（team_config），dao 认中文名 —— 这层转换不做，
         # 查出来永远是"库里没有"，所有 action 都报错。
         ch = dao.get_character_by_en(char_name)
@@ -553,7 +553,7 @@ def main():
     parser.add_argument("--assets-only", action="store_true", help="只做素材覆盖率体检")
     args = parser.parse_args()
 
-    from storage.connection import icons_dir
+    from modules.storage.connection import icons_dir
     assets_path = str(icons_dir())
     asset_mgr = None
     if os.path.isdir(assets_path):

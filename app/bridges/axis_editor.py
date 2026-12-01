@@ -1,0 +1,60 @@
+"""
+把网页排轴编辑器接到项目里。
+
+为什么这一层存在
+----------------
+`axis.serve` 是纯 Python（不 import Qt），保存成功只调一个回调函数。
+把那个回调转成 Qt 信号、再连到页面的列表刷新，是**外壳的活** ——
+和"哪个页面归哪个导航项"属于同一层，都放在 shell/。
+
+这样 `hekili` 不用知道网页的存在，`axis` 也不用知道 Qt 的存在。
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QObject, Signal
+
+from modules.axis import serve
+from modules.hekili.utils.logger import log
+
+
+class _Bridge(QObject):
+    """
+    保存后通知主线程。
+
+    http 服务在自己的线程里 emit，Qt 会**排队**到接收者的线程执行 ——
+    所以连到界面组件上是安全的，不需要手工写 QMetaObject.invokeMethod。
+    """
+
+    saved = Signal(str)
+
+
+_bridge: _Bridge | None = None
+
+
+def _get_bridge() -> _Bridge:
+    global _bridge
+    if _bridge is None:
+        _bridge = _Bridge()
+    return _bridge
+
+
+def on_saved(slot) -> None:
+    """连一个"网页里保存了轴之后要干什么"。"""
+    _get_bridge().saved.connect(slot)
+
+
+def open_editor(routine_name: str | None = None) -> str:
+    """
+    起服务 + 用系统浏览器打开。`routine_name` 给了就直接载入那条轴。
+
+    服务只起一次：重复点「新建」「编辑」会复用同一个端口，
+    第二次是瞬开（浏览器里可能只多开一个标签页）。
+    """
+    url = serve.open_editor(routine_name, on_saved=_get_bridge().saved.emit)
+    log.info(f"排轴编辑器: {url}" + (f"（载入 {routine_name}）" if routine_name else ""))
+    return url
+
+
+def shutdown() -> None:
+    serve.shutdown()
