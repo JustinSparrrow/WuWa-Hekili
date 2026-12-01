@@ -297,6 +297,85 @@ FALLBACK_DURATIONS = {
 }
 
 
+#: 槽位 → 兜底按键类型。**只在 label 看不出按键时用**。
+#:
+#: `forte` / `skill` 是**技能升级页签**，不是物理按键 —— 这两个页签下混着
+#: 普攻、长按重击、E 技能、甚至全自动后台响应。以前把 `forte` 一刀切映射成
+#: `execution`（F 键），于是「重击·位势转换」提示玩家按 F，按了当然没反应。
+_DEFAULT_TYPE = {"basic": "basic", "skill": "skill", "ult": "ult",
+                 "forte": "skill", "intro": "intro"}
+
+
+def _para_of(desc: str, label: str, fallback: str) -> str:
+    """
+    从技能整段描述里，挑出**属于这一招**的那一段。
+
+    以前是 `flat[:240]` —— 整个技能的描述前 240 字，于是同一页签下
+    「分布式阵列」和「最优求解」的悬停说明完全一样，看的人只能靠猜。
+
+    匹配规则：用动作名去掉前缀（`重击·` / `普攻·`）后的核心词去段落里找。
+    找不到就退回整段（至少不比以前差）。
+    """
+    import re as _re
+    text = _re.sub(r"<[^>]+>", "", desc or "")
+    paras = [p.strip() for p in _re.split(r"\n\s*\n", text) if p.strip()]
+    if not paras:
+        return fallback
+
+    core = label.replace("伤害", "")
+    for pre in ("重击·", "普攻·", "空中攻击·", "闪避反击·", "合击·", "光锥·"):
+        core = core.replace(pre, "")
+    core = core.split("·")[-1].strip()
+    if len(core) >= 2:
+        for p in paras:
+            if core in p:
+                return p[:260]
+    # 退一步用整段里最长的那一段（通常是这一招的说明）
+    return (max(paras, key=len) if paras else fallback)[:260]
+
+
+def _concert_of(label: str, slot: str, by_label: dict, by_slot: dict,
+                slot_default: dict) -> float:
+    """
+    这一步回多少协奏。三层：动作名精确 → 槽位实测 → 槽位规则。
+
+    三层都要，因为配表只覆盖了 283 条（61 角色 × 平均 4.6 条），
+    普攻 488 条里只有 9 条有值 —— 绝大多数靠槽位规则兜。
+    """
+    bare = label.replace("伤害", "").replace("回复协奏能量", "").strip()
+    for key, v in by_label.items():
+        if key and (key in bare or bare in key):
+            return v
+    if slot in by_slot:
+        return by_slot[slot]
+    return slot_default.get(slot, 0.0)
+
+
+def infer_key_type(label: str, slot: str) -> tuple[str, bool]:
+    """
+    从动作名判断**物理按键**，返回 `(type, 是否自动触发)`。
+
+    这是配表里最反直觉的一处：`slot` 是"这个技能升在哪个页签"，
+    和"按哪个键"没有一一对应。爱弥斯机兵形态的普攻升在 `skill` 页签下，
+    但它就是普攻键；莫宁的「重击·位势转换」升在 `forte` 页签下，
+    但它是长按普攻。
+
+    自动触发的招式（震谐响应这类）**没有按键** —— 玩家打不出，
+    它在前置条件满足时自己发生。这种不能让玩家拖进轴里等提示。
+    """
+    if "震谐响应" in label:
+        return "skill", True
+    if "重击" in label:
+        return "heavy", False          # 长按普攻
+    if ("闪避反击" in label or "空中攻击" in label
+            or label.startswith("普攻") or "普攻" in label[:6]):
+        return "basic", False
+    if ("合击" in label or "光翼共奏" in label or "构型切换" in label
+            or "谐振场" in label):
+        return "skill", False          # 短按 E
+    return _DEFAULT_TYPE.get(slot, "skill"), False
+
+
 def build_payload(durations: dict | None = None,
                   char_durations: dict | None = None) -> dict:
     """
@@ -329,9 +408,19 @@ def build_payload(durations: dict | None = None,
             # 协奏产出：解包数据里只有变奏(+10)和解放(+20)写明，普攻/技能没有 ——
             # 那是按时间隐式回复的，配表里查不到。同一槽位有多条时取 max，
             # 因为一次只能放一个（爱弥斯两条变奏各 +10，加起来是错的）。
-            concert: dict[str, float] = {}
+            # 协奏能量：**先按动作名精确匹配，再退到槽位兜底**。
+            #
+            # 槽位级 `max()` 的问题是：同一页签下不同招式的协奏值本来不同
+            # （`forte` 页签 0.5~50 都有），取 max 会让每条都显示同一个数。
+            # 精确匹配不到时用槽位规则兜底 —— 那套规则来自机制确认：
+            # 声骸 0 / 极限闪避 +10 / 变奏 +10 / 大招 +20。
+            SLOT_CONCERT = {"echo": 0.0, "dodge": 10.0, "intro": 10.0, "ult": 20.0}
+            concert_by_label: dict[str, float] = {}
+            concert_by_slot: dict[str, float] = {}
             for a in dao.find_actions(c.name_cn, kind="concert", conn=conn):
-                concert[a.slot] = max(concert.get(a.slot, 0.0), a.effective or 0.0)
+                v = a.effective or 0.0
+                concert_by_label[a.label.replace("回复协奏能量", "").strip()] = v
+                concert_by_slot[a.slot] = max(concert_by_slot.get(a.slot, 0.0), v)
             cats = []
             for slot, label, action_type in SLOT_META:
                 rows = [a for a in dao.find_actions(c.name_cn, slot=slot,
@@ -351,13 +440,17 @@ def build_payload(durations: dict | None = None,
                 items = [{
                     "action": a.label,
                     "label": a.label.replace("伤害", ""),
-                    "type": action_type,
+                    # 按键按 label 判，不按槽位一刀切（见 infer_key_type）
+                    "type": infer_key_type(a.label, slot)[0],
+                    "auto": infer_key_type(a.label, slot)[1],
                     "motion": round(a.effective, 2),
                     "icon": (slot_icon[slot] if slot_icon[slot] >= 0
                              else _icon_for(pool, icon_en, slot, a.label, c.weapon_type)),
-                    "concert": round(concert.get(slot, 0.0), 1),
-                    # 悬停要知道这招干嘛用的 —— 只说倍率等于什么都没说
-                    "desc": flat[:240],
+                    "concert": round(_concert_of(a.label, slot, concert_by_label,
+                                                 concert_by_slot, SLOT_CONCERT), 1),
+                    # 悬停要知道这招干嘛用的 —— 只说倍率等于什么都没说。
+                    # 按招式名挑它自己那段，不是整个技能的前 240 字。
+                    "desc": _para_of(desc, a.label, flat[:240]),
                 } for a in rows]
                 cats.append({"label": label, "items": items,
                              "skill": skills.get(slot).name if skills.get(slot) else "",
@@ -372,9 +465,13 @@ def build_payload(durations: dict | None = None,
                 # 而声骸/跳跃/闪避/裸切在库里根本没有对应条目。
                 # 以前把展示文字塞进 `action`，导出后体检拿它去 `v_action` 里查，
                 # 查不到就报 error 拦下剧本 —— 拖个声骸都开不了实战。
+                # 合成动作的协奏按机制规则给（配表里没有它们的位置）：
+                # 极限闪避固定 +10；声骸 0；跳跃/处决/裸切都不耗不回。
+                SYN_CONCERT = {"dodge": 10.0}
                 cats.append({"label": label, "items": [{
                     "label": label, "type": action_type,
-                    "motion": 0.0, "icon": icon, "concert": 0.0}]})
+                    "motion": 0.0, "icon": icon,
+                    "concert": SYN_CONCERT.get(action_type, 0.0)}]})
 
             characters.append({
                 "en": en, "cn": c.name_cn, "element": c.element or "",
@@ -518,6 +615,9 @@ details[open]>summary:before{transform:rotate(90deg)}
 .side-q{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:5px 9px;font-size:11.5px;
         background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px}
 .side-q:focus{outline:none;border-color:var(--gold)}
+.it.auto{opacity:.55;cursor:default}
+.it.auto .au{font-size:9.5px;color:var(--muted);border:1px solid var(--line);
+             border-radius:3px;padding:0 3px;margin-left:auto}
 .side-q::placeholder{color:var(--muted)}
 .cut-in{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
 .cut-in input{width:52px;background:var(--bg);border:1px solid var(--line);color:var(--text);
@@ -805,9 +905,16 @@ function renderSide(){
           const tip = `${it.action}${it.motion ? " · " + it.motion + "%" : ""}`
                     + (cat.skill ? `\n【${cat.skill}】` : "")
                     + (it.desc ? `\n${it.desc}` : "");
-          return `<div class="it" draggable="true" data-slot="${slot}" data-cat="${ci}" data-i="${i}"
-                       title="${tip}">
+          // 自动触发的招式（震谐响应这类）**不能拖进轴**：它没有按键，
+          // 拖进去 Director 会等一个永远不来的键，实战直接卡死。
+          const autoTip = it.auto
+            ? "\n\n【自动触发】这招不需要按键，前置条件满足时自己发生，排轴时不用放它"
+            : "";
+          return `<div class="it${it.auto ? ' auto' : ''}" draggable="${!it.auto}"
+                       data-slot="${slot}" data-cat="${ci}" data-i="${i}"
+                       title="${tip}${autoTip}">
                     ${icon}<span class="nm2">${it.label}</span>
+                    ${it.auto ? '<span class="au">自动</span>' : ''}
                     ${it.motion ? `<span class="mo">${it.motion}%</span>` : ''}</div>`;
         }).join('')}</div>`;
       cats.appendChild(d);
