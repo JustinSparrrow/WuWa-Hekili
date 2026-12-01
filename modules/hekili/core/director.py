@@ -756,7 +756,11 @@ class Director:
             "btn_path": btn_path,
             # 头像单独查一次：悬浮窗左上角要长驻显示"现在是谁的轴"，
             # 而当前步可能是技能图，不能拿它当头像用
-            "char_avatar": self.asset_mgr.get_icon_path(char_name, "intro"),
+            # 头像走专门的方法，**不是** `get_icon_path(name, "intro")` ——
+            # 后者在 v3.46 之后返回变奏技能图标，悬浮窗左边会显示一张技能图
+            # 而不是角色的脸。缺头像时返回 None，界面画"元素色 + 首字"。
+            "char_avatar": (self.asset_mgr.get_avatar_path(char_name)
+                            if hasattr(self.asset_mgr, "get_avatar_path") else None),
             "type": action["type"],
             "variant": action.get("variant"),
             "char_name": char_name,

@@ -89,6 +89,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.52](v3.52-六项专项.md) | 映射表原子替换、复合键名、素材工坊入库、编辑器注入真实时长、报表收口 `out/report/`；**顺带修了新图库运行时从未生效** | 专项报告 6 项 | `input_listener.py`、`dao.py`、`asset_factory/window.py`、`axis/{editor,serve}.py`、`report/*` |
 | [v3.53](v3.53-编辑器拖声骸开不了实战.md) | 四层叠加：SYNTHETIC 写错 action / 空串撞检查 / 缺图判 error / **to_runtime 给每步塞猜出来的 custom_icon 挡死官方图标**；偏谐 enemy=None 口径 | 专项报告 | `editor.py`、`contracts.py`、`routine_lint.py`、`damage.py`、`zones.py` |
 | [v3.54](v3.54-真机跑出来的三个问题.md) | 一条测试脏数据让整个图库失效；撤回 `variant` 让位；弹窗白底白字 | `python main.py` 真机日志 | `asset_manager.py`、`theme.py` |
+| [v3.55](v3.55-真机体验修复.md) | 悬浮窗头像取成变奏图（v3.46 引入）；方块 11px→26~44px；循环起点提到顶部；左栏搜索 | 真机截图十一条 | `asset_manager.py`、`director.py`、`editor.py` |
 
 ## 每份记录必含的六段
 

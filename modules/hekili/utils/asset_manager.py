@@ -79,6 +79,8 @@ class AssetManager:
         self._button_cache = {}
         #: {(角色中文名, 槽位): 路径或 None}，查 `skill.icon` 用
         self._skill_cache = {}
+        #: 小写目录名 → 真实目录名（头像查找用，大小写不统一）
+        self._avatar_dirs = None
         # 图标索引：{character_id | None: {category: [(file_name, rel_path)]}}
         # None = 通用库（_general）。懒加载，见 `_icon_index()`
         self._index_cache = None
@@ -160,6 +162,7 @@ class AssetManager:
         # `_skill_cache` 也要清：素材工坊换完图或重建库之后，
         # 之前查过（可能是 None）的结果会一直命中，新图永远不出现。
         self._skill_cache.clear()
+        self._avatar_dirs = None
         self._index_cache = None
 
     # -------------------------------------------------------------- 图标索引
@@ -341,6 +344,38 @@ class AssetManager:
         path, source = cached
         return {"path": path, "source": source,
                 "detail": self._explain_source(char_name, action_type, variant, source, path)}
+
+    def get_avatar_path(self, char_name):
+        """
+        角色头像（`characters/<英文名>/character/avatar.png`），没有返回 None。
+
+        **不要拿 `get_icon_path(name, "intro")` 代替**。那个在 v3.46 之前
+        恰好是头像（`intro` 槽的默认文件名就是 `avatar`），改成按 `skill.icon`
+        查之后，`intro` 返回的是**变奏技能图标**（`SP_IconAimisiQTE`）——
+        悬浮窗左侧那个圆片于是变成了"星+弧线"的技能图，而玩家以为该看到角色的脸。
+        v3.54 之前一直是这么错的。
+
+        目录名大小写不统一（`Lumi` / `luno`），所以按小写建一张映射表。
+        """
+        if not char_name:
+            return None
+        key = ("avatar", char_name)
+        if key in self._icon_cache:
+            return self._icon_cache[key]
+
+        folder = str(char_name).split(":")[0].strip()
+        path = os.path.join(self.path, folder, "character", "avatar.png")
+        if not os.path.isfile(path):
+            if self._avatar_dirs is None:
+                self._avatar_dirs = {
+                    d.lower(): d for d in os.listdir(self.path)
+                    if os.path.isdir(os.path.join(self.path, d))
+                } if os.path.isdir(self.path) else {}
+            real = self._avatar_dirs.get(folder.lower())
+            path = os.path.join(self.path, real, "character", "avatar.png") if real else ""
+        hit = path if path and os.path.isfile(path) else None
+        self._icon_cache[key] = hit
+        return hit
 
     def _skill_icon_path(self, char_name, action_type):
         """

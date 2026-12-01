@@ -401,6 +401,9 @@ HTML = """<!doctype html>
     <div class="brand">排轴编辑器</div>
     <div id="pick"><button id="btnPick" class="big">＋ 选择配队</button>
       <p class="hint">选 3 个角色，展开分类把动作拖到右边时间轴上</p></div>
+    <!-- 动作搜索：技能名/段数/形态关键词/描述全文都能搜。
+         61 个角色 × 每个十几个动作，光靠眼睛找"哪一段蓄力"太难。 -->
+    <input id="sideQ" class="side-q" type="search" placeholder="搜动作：蓄力 / 机兵 / 第2段 …">
     <div id="cards"></div>
   </aside>
   <main class="main">
@@ -413,8 +416,15 @@ HTML = """<!doctype html>
       <button id="btnExport">导出编辑器 JSON</button>
       <span class="sep"></span>
       <button id="btnClear">清空</button>
+      <span class="sep"></span>
+      <!-- 循环起点：以前只藏在右键菜单里，没人发现得了。
+           它决定运行时剧本的切分点，切错不会报错，只是每轮重放启动轴。 -->
+      <label class="cut-in">启动
+        <input id="cutIn" type="number" min="0" step="1" value="0">
+        <span id="cutOut" class="cut-out">循环 —</span> 步
+      </label>
       <span id="stat" class="stat"></span>
-      <span class="tip">双击方块删除 · 拖方块可插入 · 右键方块设循环起点</span>
+      <span class="tip">双击方块删除 · 拖方块可插入 · 泳道上也拖 · 这里改循环起点</span>
     </div>
     <div class="chart">
       <div class="stage" id="stage"></div>
@@ -500,6 +510,16 @@ details[open]>summary:before{transform:rotate(90deg)}
 .it .mo{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 .bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.side-q{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:5px 9px;font-size:11.5px;
+        background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px}
+.side-q:focus{outline:none;border-color:var(--gold)}
+.side-q::placeholder{color:var(--muted)}
+.cut-in{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.cut-in input{width:52px;background:var(--bg);border:1px solid var(--line);color:var(--text);
+              border-radius:5px;padding:2px 5px;font-size:11.5px;text-align:right;
+              font-variant-numeric:tabular-nums}
+.cut-in input:focus{outline:none;border-color:var(--gold)}
+.cut-out{color:var(--muted)}
 .bar button{background:var(--lane);color:var(--text);border:1px solid var(--line);
             border-radius:7px;padding:6px 12px;font-size:12px;cursor:pointer}
 .bar button:hover{border-color:var(--gold);color:var(--gold)}
@@ -527,12 +547,12 @@ details[open]>summary:before{transform:rotate(90deg)}
 .who{width:106px;flex:0 0 106px;display:flex;align-items:center;gap:7px;font-size:12px}
 .who .av{width:22px;height:22px}
 .who .fb{width:22px;height:22px;font-size:10px}
-.lane{position:relative;flex:1;height:36px;background:var(--lane);border-radius:6px}
+.lane{position:relative;flex:1;height:52px;background:var(--lane);border-radius:6px;cursor:pointer}
 /* 横轴只画**节奏**：谁在场、什么时候切人、大招落在哪一格。
    90 步 / 41 秒压进 1000px，每步只有 11px —— 放图标和文字必然糊成一团。
    方块的**高度表示动作重量**（普攻矮、大招高），一眼看出爆发点在哪。
    明细在下面的纵表里，这里一个字都不写。 */
-.blk{position:absolute;bottom:2px;border-radius:3px;cursor:grab;
+.blk{position:absolute;bottom:4px;border-radius:4px;cursor:grab;
      border:1px solid rgba(0,0,0,.2);padding:0;overflow:hidden}
 .blk.drag{opacity:.35}
 .blk:hover{outline:1px solid var(--gold);z-index:2}
@@ -723,6 +743,9 @@ function face(c, size){
 }
 
 // ---------- 左栏：三个角色 + 折叠动作树（内容来自数据库） ----------
+// 左栏搜索关键词。渲染时按它过滤动作，不动数据。
+let sideQuery = "";
+
 function renderSide(){
   el('#pick').style.display = team.every(v => v === null) ? 'block' : 'none';
   const box = el('#cards'); box.innerHTML = '';
@@ -746,8 +769,16 @@ function renderSide(){
       if (cat.grants && cat.grants.length) parts.push("给 " + cat.grants.join("/"));
       if (cat.lasting && cat.lasting.length) parts.push(cat.lasting.join("/"));
       const badge = parts.length ? ` <span class="give">${parts.join(" · ")}</span>` : "";
-      d.innerHTML = `<summary>${cat.label}（${cat.items.length}）${badge}</summary>
-        <div class="items">${cat.items.map((it, i) => {
+      // 搜索时按 label/action/desc 全文过滤，但**保留原始下标** ——
+      // 拖拽要靠 data-i 回查 `cat.items[i]`，用过滤后的下标会拖错动作。
+      const q = (sideQuery || "").trim().toLowerCase();
+      const rows = cat.items.map((it, i) => [it, i]).filter(([it]) =>
+        !q || `${it.label || ""} ${it.action || ""} ${it.desc || ""}`.toLowerCase().includes(q));
+      if (!rows.length) return;                    // 这个分类一条都不匹配，整块不显示
+      const head = q ? `${cat.label}（${rows.length}/${cat.items.length}）`
+                     : `${cat.label}（${cat.items.length}）`;
+      d.innerHTML = `<summary>${head}${badge}</summary>
+        <div class="items">${rows.map(([it, i]) => {
           const tag = tagOf(it);
           const icon = it.icon >= 0
             ? `<span class="icw"><img class="ic" src="${pic(it.icon)}"><i class="tg">${esc(tag)}</i></span>`
@@ -785,8 +816,11 @@ function layout(){
 }
 //: 横轴方块的高度（轨道高度的百分比）。表达"这一招有多重"：
 //: 普攻矮、大招几乎顶满 —— 90 步密排时，光看起伏就知道爆发点在哪。
-const HEIGHT = {basic: 30, heavy: 46, skill: 56, ult: 88, execution: 62,
-                echo: 42, intro: 48, swap: 48, jump: 24, dodge: 24};
+// **像素，不是百分比**。以前这里是 `30 / 46 / 88` 然后拼成 `height: 30%`，
+// 落在 36px 的泳道里就是 11px 的细条 —— 鼠标根本点不准，更别说拖。
+// 现在的值要能塞进 52px 的泳道（`.lane` 的高度），并且最小 26px 保证可点。
+const BLK_H = {basic: 26, heavy: 30, skill: 34, ult: 44, execution: 36,
+               echo: 28, intro: 30, swap: 30, jump: 24, dodge: 24};
 let sel = -1;                   // 当前选中的步（横轴和纵表共用）
 
 function render(){
@@ -810,7 +844,7 @@ function render(){
     b.draggable = true;
     b.style.left = (r.start / total * 100) + '%';
     b.style.width = Math.max(0.6, (r.end - r.start) / total * 100) + '%';
-    b.style.height = (HEIGHT[r.s.type] || 40) + '%';
+    b.style.height = (BLK_H[r.s.type] || 28) + 'px';
     b.style.background = COLORS[r.s.char % 3];
     b.title = `${i + 1}. ${r.s.label} · ${dur(r.s)}ms · ${(r.start/1000).toFixed(2)}s`;
     b.addEventListener('click', () => select(i, true));
@@ -834,6 +868,21 @@ function render(){
     `<span><i style="background:${COLORS[slot%3]}"></i>${P.characters[idx].cn}</span>`).join('');
   renderStage(total);
   renderTable();
+  syncCutInputs();
+}
+
+// 顶部"循环起点"控件的回显。三种状态各自对应一段文案：
+//   0      → 整条都循环（没有启动轴）
+//   步数   → 全程启动轴（不循环）
+//   其它   → 启动 N 步 + 循环 M 步
+function syncCutInputs(){
+  const box = el('#cutIn'), out = el('#cutOut');
+  if (!box) return;
+  box.max = steps.length;
+  box.value = loopFrom;
+  if (loopFrom >= steps.length) out.textContent = '不循环';
+  else if (loopFrom <= 0) out.textContent = `循环 ${steps.length}`;
+  else out.textContent = `循环 ${steps.length - loopFrom}`;
 }
 
 // ---------- 纵表：一步一行 ----------
@@ -1184,7 +1233,19 @@ el('#btnClose').onclick = () => el('#mask').classList.remove('on');
 el('#btnDone').onclick = () => { el('#mask').classList.remove('on'); renderSide(); render(); };
 el('#q').oninput = e => drawGrid(e.target.value);
 el('#btnExport').onclick = exportJson;
+el('#sideQ').addEventListener('input', e => {
+  sideQuery = e.target.value;
+  renderSide();   // 只重画左栏：输入焦点在搜索框上，重画它不会失焦
+});
 el('#btnSave').onclick = saveToProject;
+// 循环起点：输入就生效，不用点确定。夹到 [0, 步数]，
+// 越界不报错（比如步数从 90 改成 3 之后输入框还留着 49）——
+// 静默夹到边界比弹红框好，因为它只是个数字。
+el('#cutIn').addEventListener('input', e => {
+  const v = parseInt(e.target.value, 10);
+  loopFrom = Number.isFinite(v) ? Math.max(0, Math.min(v, steps.length)) : 0;
+  render();
+});
 el('#btnRuntime').onclick = exportRuntime;
 el('#btnOpen').onclick = openProject;
 el('#btnOpenClose').onclick = () => el('#maskOpen').classList.remove('on');
