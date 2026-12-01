@@ -82,7 +82,7 @@ configs/
 **保存前建议先体检**：
 
 ```bash
-python tools/checks/routine_lint.py configs/routines/你的轴.json
+python modules/hekili/core/routine_lint.py configs/routines/你的轴.json
 ```
 
 能查出"切到不存在的槽位""图标文件不存在""variant 和图标编号对不上"这类

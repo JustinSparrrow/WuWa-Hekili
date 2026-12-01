@@ -97,6 +97,12 @@ class ConfigManager:
         """
         with _WRITE_LOCK:
             try:
+                # 自己建目录，**不依赖 logger 先跑过**：日志目录是 logger 建的，
+                # 而 config 可能比 logger 先落盘（比如只改设置没打日志的场景）。
+                # import 顺序一换，写配置就会静默失败 —— `except` 只记日志。
+                _dir = os.path.dirname(self.config_path)
+                if _dir:
+                    os.makedirs(_dir, exist_ok=True)
                 with open(self.config_path, 'w', encoding='utf-8') as f:
                     json.dump(self.data, f, indent=2, ensure_ascii=False)
             except Exception as e:

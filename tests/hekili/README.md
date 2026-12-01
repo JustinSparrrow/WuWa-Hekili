@@ -98,6 +98,6 @@ sys.path.insert(0, _root)
 | `core/script_parser.py` 语法 | `test_script_parser.py` |
 | `utils/asset_manager.py` 查找顺序 | `test_managers.py`、`test_script_parser.py` 的体检分组 |
 | `utils/asset_manager.py` 数据源（库/目录） | `test_managers.py` 的 `use_db` 分支 |
-| `tools/checks/routine_lint.py` 检查项 | `test_script_parser.py` 的体检分组 |
+| `modules/hekili/core/routine_lint.py` 检查项 | `test_script_parser.py` 的体检分组 |
 
 `_tmp/` 是测试的临时数据，已在 `.gitignore`（`**/_tmp/`），测试代码本身入库。

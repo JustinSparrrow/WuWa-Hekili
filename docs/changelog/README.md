@@ -85,6 +85,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.48](v3.48-修静默算错与清废弃链路.md) | 修 `extraRatio` 漏乘（直伤链）、`MULTIPLIER_ZONES` 漏两项、两处前几轮引入的回归；删 uploader/selector 废弃链路 | 第三方审查报告 | `calc/analysis/damage.py`、`calc/sources/{buff_parse,effects}.py`、`hekili/{controller,core/script_parser}.py` |
 | [v3.49](v3.49-六个小bug.md) | 区间提升 `b==2a` 误标 upgraded、两份回填合一、config 补默认键 + 写盘加锁、`on_tick` 兜底、头像路径剥冒号 | v3.48 的待办清单 | `calc/sources/buff_parse.py`、`hekili/utils/{config_manager,input_listener}.py`、`hekili/controller.py`、`shell/widgets.py` |
 | [v3.50](v3.50-目录大重构.md) | 根目录收敛成 app / modules / pipelines + data / tests；四个根拆开（repo / data / app / package） | "我同意他的做法，按他的目录进行大更改" | 全仓库（6 批 git mv，96 文件改 import） |
+| [v3.51](v3.51-修切人语义断裂与打包脱节.md) | 切人步 `next_char` 挂错位置导致实战卡死；`from_runtime` 角色归错；补端到端测试；build.bat 跟上重构；体检器搬进 modules | 第三方审查报告 | `modules/storage/contracts.py`、`modules/axis/convert.py`、`build.bat`、`tests/integration/`（新） |
 
 ## 每份记录必含的六段
 

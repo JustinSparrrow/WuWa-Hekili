@@ -117,7 +117,7 @@ class CalcPage(Page):
         right.body.addSpacing(6)
         right.body.addWidget(hint(
             "伤害链（增伤 / 加深 / 防御 / 抗性）目前在命令行里算：\n"
-            "python -m calc.cli 散华 --dmg --focus 普攻伤害"))
+            "python -m modules.calc.cli 散华 --dmg --focus 普攻伤害"))
         right.body.addStretch(1)
         row.addWidget(right, 3)
 

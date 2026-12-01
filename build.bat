@@ -129,8 +129,9 @@ xcopy "dist\%APPNAME%" "%OUTDIR%\" /E /I /Y >nul
 if errorlevel 1 goto :fail
 
 rem 剧本放 exe 同级 (project_root() 打包后就是 exe 目录)
-xcopy "hekili\configs" "%OUTDIR%\configs\" /E /I /Y >nul
-if not exist "%OUTDIR%\configs\routines" mkdir "%OUTDIR%\configs\routines"
+rem 剧本（用户创作）跟着 data\ 走 —— modules/hekili/api.py 读的是 data_root()/configs/routines
+xcopy "data\configs" "%OUTDIR%\data\configs\" /E /I /Y >nul
+if not exist "%OUTDIR%\data\configs\routines" mkdir "%OUTDIR%\data\configs\routines"
 
 rem 配表库放 exe 同级 data\ (storage.repo_root() 打包后就是 exe 目录).
 rem 悬浮窗的角色元素色/稀有度从这里读; 缺了不会崩, 但所有人都会变成金色默认.
@@ -151,9 +152,9 @@ set MISSING=0
 call :need_file "%OUTDIR%\%APPNAME%.exe"
 call :need_file "%OUTDIR%\data\combat.db"
 call :need_file "%OUTDIR%\data\icons\characters\Character_Occupation.txt"
-call :need_dir "%OUTDIR%\_internal\assets\input\keyboard"
+call :need_dir "%OUTDIR%\_internal\app\assets\input\keyboard"
 call :need_file "%OUTDIR%\_internal\tools\factory\factory_config.json"
-call :need_dir "%OUTDIR%\configs\routines"
+call :need_dir "%OUTDIR%\data\configs\routines"
 if "!MISSING!"=="1" (
     echo   [错误] 发布包缺少上面列出的文件
     goto :fail
@@ -211,10 +212,7 @@ exit /b 0
 :test_fail
 echo.
 echo   [错误] 回归测试没通过, 先修好再打包:
-echo          %PYEXE% hekili\tests\test_script_parser.py
-echo          %PYEXE% hekili\tests\test_director_press.py
-echo          %PYEXE% hekili\tests\test_managers.py
-echo          %PYEXE% storage\tests\test_routine_count.py
+echo          %PYEXE% -m unittest discover -s tests -p "test_*.py"
 goto :fail
 
 :fail

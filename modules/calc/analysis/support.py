@@ -83,14 +83,24 @@ class SupportProfile:
         return self._sum(self.generic_gains, "bonusDmg")
 
     def summary(self) -> dict[str, float]:
-        """按乘区合并，只合条件一致的。`提升至` 取覆盖值。"""
+        """
+        按乘区合并，只合条件一致的。**「提升至」默认不触发**（取基础值）。
+
+        口径必须和 `deepen_total()` 一致 —— 那个走 `effects.zone_sums()`，
+        同样是"没升级时算基础值"。以前这里取 `max(base, upgraded)`，
+        于是**同一个角色、同一份 gains**，排序按 20% 算、展示写 40%，
+        看的人会以为排序排错了。虚高的方向更危险：偏低会被"怎么这么弱"发现。
+
+        想看升满后的值，读 `gains` 里 `variant == "upgraded"` 的原始条目。
+        """
         out: dict[str, float] = {}
-        up: dict[str, float] = {}
+        alt: dict[str, float] = {}
         for g in self.gains:
-            bucket = up if g.variant == "upgraded" else out
+            bucket = alt if g.variant == "upgraded" else out
             bucket[g.label] = bucket.get(g.label, 0.0) + g.value
-        for k, v in up.items():
-            out[k] = max(out.get(k, 0.0), v)
+        for k, v in alt.items():
+            if not out.get(k):                # 只有完全没有基础值时，才用升级值
+                out[k] = v
         return out
 
     def target_text(self) -> str:

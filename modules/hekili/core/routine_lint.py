@@ -15,10 +15,10 @@
 
 用法
 ----
-    python tools/routine_lint.py configs/routines/爱琳莫轮椅轴.json
-    python tools/routine_lint.py --all              # 检查全部剧本
-    python tools/routine_lint.py <file> --strict    # 素材降级也算错误
-    python tools/routine_lint.py --assets-only      # 只做素材覆盖率体检
+    python -m modules.hekili.core.routine_lint configs/routines/爱琳莫轮椅轴.json
+    python -m modules.hekili.core.routine_lint --all              # 检查全部剧本
+    python -m modules.hekili.core.routine_lint <file> --strict    # 素材降级也算错误
+    python -m modules.hekili.core.routine_lint --assets-only      # 只做素材覆盖率体检
 
 退出码：0 = 无 error；1 = 有 error。可以直接接到 git hook 或打包脚本里。
 """
@@ -40,21 +40,22 @@ if _root not in sys.path:
     sys.path.insert(0, _root)
 
 from modules.hekili.utils.asset_manager import AssetManager  # noqa: E402
-from modules.hekili.utils.paths import project_root     # noqa: E402
+from modules.hekili.utils.paths import data_root        # noqa: E402
 
-ROOT = str(project_root())
+ROOT = str(data_root())
 
 # 剧本里允许出现的动作类型，和 Director.ACTION_TYPES / widgets 的兜底一致
 #: type -> 库里应该在哪个槽位。和 axis_ledger 的 SLOT_HINT 同口径；
 #: 只用来判断"这一招是不是挂错栏了"，不参与计算。
 SLOT_HINT = {
     "basic": "basic", "heavy": "basic", "skill": "skill",
-    "ult": "ult", "execution": "forte", "intro": "intro",
+    "ult": "ult", "execution": "forte",
+    "intro": "intro", "swap": "intro",     # 裸切也是切到"某个人"，图是头像
 }
 
 ALLOWED_TYPES = {
     "basic", "heavy", "skill", "ult", "echo",
-    "jump", "dodge", "execution", "intro",
+    "jump", "dodge", "execution", "intro", "swap",
 }
 
 REQUIRED_TOP_KEYS = ("team_config", "opener_script", "loop_script")

@@ -255,6 +255,17 @@ out/context/                  ← tools/build/pack_context.py
 后两条是 v3.44 / v3.46 引入的。**加新动作类型时，`LETTERS` / `TYPE_CN` /
 `ICON_PREFIX` / `DURATIONS` 这几张平行的表要一起过一遍** —— 没有一处能兜住另一处。
 
+## 附三 · v3.51 修掉的「跨模块语义断裂」
+
+| 问题 | 后果 |
+|---|---|
+| 切人步的 `next_char` 挂在前一步上 | **实战永久卡死**：Director 等一个 `intro_None` 的键 |
+| `from_runtime` 先填角色再更新 `current` | 切人步归给切出前的旧角色，图标/协奏/伤害全错人 |
+| 漏拖切人步却照样导出 | 运行时停在旧角色不动，JSON 看起来一切正常 |
+
+三条的共同点：**导出 JSON 字段齐全、单测全绿**。因为没人把
+"编辑器 → 契约 → Director"串起来跑一遍。已补 `tests/integration/`。
+
 ## 附：这份清单里所有问题的共同点
 
 **用"约定"代替"数据"。**

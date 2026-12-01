@@ -139,8 +139,11 @@ class TestSummary(unittest.TestCase):
         p = S.profile("达妮娅")
         got = p.summary()
         self.assertTrue(got)
-        # 通用加深的标签相同，基础 15 与升级 40 取 max
-        self.assertIn(40.0, got.values())
+        # 通用加深的标签相同：基础 15、升级 40。
+        # **取基础值 15**，不取 max —— 和 `deepen_total()`（排序用）同一口径。
+        # 取 max 会让展示写 40 而排序按 15 算，看的人以为排序错了。
+        self.assertIn(15.0, got.values())
+        self.assertNotIn(40.0, got.values(), "升级值不该顶掉基础值")
 
 
 if __name__ == "__main__":

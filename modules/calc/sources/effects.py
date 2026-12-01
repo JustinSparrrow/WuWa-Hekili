@@ -265,27 +265,6 @@ def panel_bonus(effects: list[Effect], *, include_conditional: bool = False) -> 
     return out
 
 
-def damage_zones(effects: list[Effect], *, damage_type=None,
-                 element: str | None = None) -> dict[str, float]:
-    """
-    伤害乘区汇总。同名合并且**只合条件完全一致的** ——
-    「增伤 20%（限解放）」和「增伤 20%（无条件）」不能拼成 40。
-
-    `variant=upgraded`（「提升至 X%」）覆盖同名基础值，不累加。
-    """
-    base: dict[str, float] = {}
-    up: dict[str, float] = {}
-    for e in effects:
-        if e.zone not in DAMAGE_ZONES or not matches(e, damage_type, element):
-            continue
-        key = e.label
-        bucket = up if e.variant == "upgraded" else base
-        bucket[key] = bucket.get(key, 0.0) + e.value
-    for k, v in up.items():
-        base[k] = max(base.get(k, 0.0), v)
-    return base
-
-
 def zone_sums(effects: list[Effect], *, damage_type=None,
               element: str | None = None, action: str | None = None,
               include_conditional: bool = False) -> dict[str, float]:

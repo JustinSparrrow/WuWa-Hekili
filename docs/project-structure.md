@@ -107,4 +107,4 @@ shell ──→ 模块入口（calc.render / hekili.api）──→ 模块内部
 
 图标来源是社区解包镜像（`static.nanoka.cc`），批量下载见 `python tools/factory/icon_fetcher.py`。
 查找是三级降级：角色专属 → 关键字匹配（`normal_2` / `skill_3` 这类）→ 通用。
-`tools/checks/routine_lint.py` 能打印每一步素材到底从哪来（`explain_icon_path`）。
+`modules/hekili/core/routine_lint.py` 能打印每一步素材到底从哪来（`explain_icon_path`）。

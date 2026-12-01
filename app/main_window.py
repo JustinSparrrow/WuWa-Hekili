@@ -22,6 +22,7 @@ import app.ui.theme as theme
 from app.nav import NavRail
 from app.page import Page
 from app.ui.frame import GlassWindow
+from modules.hekili.utils.config_manager import config
 
 # 内容区尺寸（不含外阴影）。宽一点是因为配装页要放表格。
 CONTENT_W = 1120
@@ -154,6 +155,9 @@ class MainWindow(GlassWindow):
     def _on_action(self, key: str) -> None:
         if key == "theme":
             theme.apply("light" if theme.is_dark() else "dark")
+            # 不落盘的话重启会回到旧主题 —— 设置窗和悬浮窗都存了，唯独这里漏了，
+            # 所以"从侧边栏切换"和"从设置里切换"体验不一样，很难察觉。
+            config.update_setting("settings.theme", theme.current())
         elif key == "quit":
             self.close()
 

@@ -417,7 +417,11 @@ def build_all(version: str) -> dict:
     codes = _load_code_map()
     groups: dict[str, list] = {}
     for fn in sorted(os.listdir(RAW_DIR)):
-        if not fn.endswith(".json"):
+        # `_names.json` / `_weapons.json` 这些是**索引辅助文件**，和角色 JSON 同住
+        # 一个目录。不跳过的话 `--rebuild` 会把它们当角色抽一遍，往索引里塞
+        # 几条 id 是下划线的假条目 —— 不报错，只是在角色列表里多出几行垃圾。
+        # `build_combat_db._load_raws()` 一直有这层判断，这里以前漏了。
+        if not fn.endswith(".json") or fn.startswith("_"):
             continue
         try:
             with open(os.path.join(RAW_DIR, fn), encoding="utf-8") as f:

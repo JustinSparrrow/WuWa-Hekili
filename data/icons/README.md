@@ -102,7 +102,7 @@ python tools/factory/asset_factory_gui.py
 想知道某一步**实际命中了哪一级**，跑：
 
 ```bash
-python tools/checks/routine_lint.py <剧本> --ignore-custom
+python modules/hekili/core/routine_lint.py <剧本> --ignore-custom
 ```
 
 它会打出 `exclusive:variant`（最理想）、`heavy_fallback`（借图）、`general`（掉通用）、
@@ -122,7 +122,7 @@ python tools/checks/routine_lint.py <剧本> --ignore-custom
 | 协奏值 | `concerto.png` | |
 
 数字后缀必须和剧本里的 `variant` 对得上。`a2` 应该配 `normal_2.png`——
-如果配成 `normal_3.png`，体检会警告（`tools/checks/routine_lint.py`）。
+如果配成 `normal_3.png`，体检会警告（`modules/hekili/core/routine_lint.py`）。
 
 ## 加一个新角色
 
@@ -139,7 +139,7 @@ python tools/factory/icon_fetcher.py --char 角色中文名
 #    角色英文名=武器类型     （sword / pistols / broadblade / gauntlets / rectifier）
 
 # 4. 检查命中情况
-python tools/checks/routine_lint.py --assets-only
+python modules/hekili/core/routine_lint.py --assets-only
 ```
 
 ## 现状（2026-10-25，接入 icon_fetcher 之后）
@@ -160,7 +160,7 @@ Character_Occupation.txt 登记 44 个（wiki 爬虫补齐），只剩 Aalto 未
 ```bash
 python tools/factory/icon_fetcher.py       # 下载缺失的技能图标
 python tools/factory/build_db.py           # 重新生成角色档案（含素材清单）
-python tools/checks/routine_lint.py --assets-only   # 看覆盖率
+python modules/hekili/core/routine_lint.py --assets-only   # 看覆盖率
 ```
 
 清理空目录（只删完全空的，有文件的一律不动）：

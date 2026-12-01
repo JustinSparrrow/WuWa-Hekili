@@ -31,7 +31,7 @@ from modules.hekili.utils.paths import project_root  # noqa: E402
 ROOT = str(project_root())
 
 from modules.hekili.core.script_parser import ScriptParser, LEVEL_ERROR, LEVEL_WARNING  # noqa: E402
-from tools.checks.routine_lint import lint_routine  # noqa: E402
+from modules.hekili.core.routine_lint import lint_routine  # noqa: E402
 
 TEAM = {
     "爱弥斯": (1, "Aemeath", ["爱"]),

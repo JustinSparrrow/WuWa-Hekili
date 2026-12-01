@@ -464,7 +464,7 @@ def main():
         print(f"有 {len(failed)} 个角色没拿到图：")
         for cn, en, why in failed:
             print(f"  {cn} ({en}): {why[:3]}")
-    print("\n下一步：python tools/checks/routine_lint.py --assets-only 看覆盖率")
+    print("\n下一步：python modules/hekili/core/routine_lint.py --assets-only 看覆盖率")
     return 0
 
 

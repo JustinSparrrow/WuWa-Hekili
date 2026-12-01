@@ -33,7 +33,8 @@ import sys
 
 from modules.storage.contracts import (TYPE_CN, KNOWN_FLAGS, ActionRef, Routine,  # noqa: F401
                                RoutineStep, _aliases_of, from_runtime,
-                               infer_next_char, to_runtime)  # noqa: F401
+                               infer_next_char, missing_switch_steps,
+                               to_runtime)  # noqa: F401
 
 
 def from_editor(payload: dict) -> Routine:
@@ -75,6 +76,15 @@ def from_editor(payload: dict) -> Routine:
         ))
 
     team_index = {name: i for i, name in enumerate(team, start=1) if name}
+    # 角色变了却没有切人步 —— 运行时不会报错，只会**停在旧角色上不动**。
+    # 在写进运行时之前拦住，比事后查"为什么提示不走了"便宜得多。
+    missing = missing_switch_steps(steps, team_index)
+    if missing:
+        where = "、".join(f"第 {i + 1} 步" for i in missing[:5])
+        raise ValueError(
+            f"{where} 换了角色但没有切人步。请在编辑器里补一步"
+            "「变奏」或「裸切」，否则运行时不会切过去。")
+
     steps = infer_next_char(steps, team_index)
 
     return Routine(

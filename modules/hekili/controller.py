@@ -161,7 +161,7 @@ class HekiliController(QObject):
         体检本身异常时一律放行：辅助工具的故障不能挡住正常游玩。
         """
         try:
-            from tools.checks.routine_lint import lint_routine
+            from modules.hekili.core.routine_lint import lint_routine
             report = lint_routine(json_path, self.asset_mgr)
         except Exception as e:
             log.warning(f"剧本体检跳过（检查器自身异常）: {e}")
@@ -170,7 +170,7 @@ class HekiliController(QObject):
         if not report.errors:
             if report.warnings:
                 log.info(f"剧本体检: {len(report.warnings)} 条警告（不影响加载），"
-                         f"想看详情运行 tools/routine_lint.py")
+                         f"想看详情运行 python -m modules.hekili.core.routine_lint")
             return True
 
         log.warning(f"剧本体检发现 {len(report.errors)} 个错误")
@@ -181,7 +181,7 @@ class HekiliController(QObject):
             self._parent, "剧本有问题",
             f"检测到 {len(report.errors)} 个会导致崩溃或显示错乱的问题：\n\n"
             f"{shown}{more}\n\n"
-            f"建议先修好再加载。完整报告：python tools/routine_lint.py <剧本>\n\n"
+            f"建议先修好再加载。完整报告：python -m modules.hekili.core.routine_lint <剧本>\n\n"
             f"仍然加载吗？",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No)

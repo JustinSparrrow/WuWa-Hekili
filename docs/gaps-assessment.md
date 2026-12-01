@@ -4,7 +4,7 @@
 > 范围：**只讨论"不引入游戏画面识别"的前提下，项目还缺什么**
 > 结论基于实际读代码 + 跑测试，每一条都指到了具体位置，可自行验证
 >
-> **更新（v1.5）**：P0 第 1 条已解决（`tools/routine_lint.py` + 加载前体检）；
+> **更新（v1.5）**：P0 第 1 条已解决（`modules/hekili/core/routine_lint.py` + 加载前体检）；
 > P0 第 2 条**部分解决**——底层能力（`ScriptParser.render` 往返一致）已具备，
 > 但编辑器还在走旧保存逻辑，字段依然会丢。详见
 > [changelog/v1.5](changelog/v1.5-解析器分层与体检.md)。
@@ -55,12 +55,12 @@ self.director = Director(
 **为什么这是 P0**：作者自己在做剧本时会频繁改 JSON。改错一个字段 → 程序崩溃或
 显示错乱 → 但没有任何信息告诉他"哪一行错了"。这会把调试成本放大到劝退级别。
 
-**建议** —— ✅ 已实现为 `tools/routine_lint.py`
+**建议** —— ✅ 已实现为 `modules/hekili/core/routine_lint.py`
 
 ```bash
-python tools/routine_lint.py <剧本.json>
-python tools/routine_lint.py --all
-python tools/routine_lint.py --assets-only
+python -m modules.hekili.core.routine_lint <剧本.json>
+python -m modules.hekili.core.routine_lint --all
+python -m modules.hekili.core.routine_lint --assets-only
 ```
 
 覆盖：必需字段、`type` 白名单、`next_char` 越界、`custom_icon` 文件存在性、
@@ -289,7 +289,7 @@ QApplication.setHighDpiScaleFactorRoundingPolicy(
 
 按投入产出比排序：
 
-1. ~~**剧本校验器**~~ ✅ **v1.5 已完成**（`tools/routine_lint.py`）
+1. ~~**剧本校验器**~~ ✅ **v1.5 已完成**（`modules/hekili/core/routine_lint.py`）
 2. **编辑器接上诊断与 `render`** —— 一条硬编码路径的修改，就能同时解决
    "看不到解析错误"和"保存吞字段"两个 P0
 3. **手感 Tab**（`ui/settings_window.py` 加一页 + 一个"整体节奏"滑块）

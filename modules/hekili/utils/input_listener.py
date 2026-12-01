@@ -231,7 +231,13 @@ class InputListener(QThread):
         if not self.running:
             return
 
-        action = self.key_to_action.get(event.name.lower())
+        # `event.name` 在多媒体键、部分输入法事件上会是 None，
+        # 直接在钩子线程里 `.lower()` 会抛 AttributeError —— 而这是全剧钩子，
+        # 异常会一路冒到 keyboard 库的回调里，表现是"某个键一按监听就没了"。
+        name = (event.name or "").lower()
+        if not name:
+            return
+        action = self.key_to_action.get(name)
         if not action:
             return
 

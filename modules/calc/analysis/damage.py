@@ -268,6 +268,16 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
     coeff = Z.PIXIE_COEFF.get(enemy_kind, Z.PIXIE_COEFF[Z.PIXIE_COEFF_DEFAULT])
     level = enemy.level if enemy else 90
     res = enemy.res if enemy else 10.0
+    # 这两个因子 `pixie_damage()` 内部算了，但以前没回填到返回值 ——
+    # `DamageResult` 上写着 def_mult=1.0 / res_mult=1.0，排查时看到的是
+    # "这一招不吃防御和抗性"，实际它吃。数字对、明细骗人，最难查的一类。
+    if enemy is not None:
+        dm = Z.defense_multiplier(Z.enemy_defense(level), 90, 0.0,
+                                  zones.get("defPen", 0.0))
+        rm = Z.resist_multiplier(res, zones.get("resPen", 0.0),
+                                 zones.get("resDown", 0.0))
+    else:
+        dm = rm = 1.0
     d = Z.pixie_damage(
         coeff, motion, extra_ratio=zones.get("extraRatio", 0.0), hits=max(hits, 1),
         deepen=zones.get("deepenDmg", 0.0),
@@ -295,14 +305,16 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
         unison_layers=zones.get("unisonBoonLayer", 0.0),
         extra_ratio=zones.get("extraRatio", 0.0),
         crit_rate=0.0, crit_dmg=100.0,   # 系数基类：必不暴
-        def_mult=1.0, res_mult=1.0,
+        def_mult=dm, res_mult=rm,
         damage_type=damage_type, element=element,
         steps=[("敌人系数", f"{coeff:g}（{enemy_kind}）"),
                ("倍率", f"{motion:g}%"),
                ("增伤", "不计（偏谐不吃增伤）"),
                ("暴击", "必不暴（系数基类）"),
                ("谐度", f"+{zones.get('tuneBreakBoost', 0.0):g}%"),
-               ("集谐", f"{zones.get('tuneStrainLayer', 0.0):g} 层")],
+               ("集谐", f"{zones.get('tuneStrainLayer', 0.0):g} 层"),
+               ("防御", f"×{dm:.3f}" if enemy else "不计（只看相对）"),
+               ("抗性", f"×{rm:.3f}" if enemy else "不计（只看相对）")],
     )
 
 

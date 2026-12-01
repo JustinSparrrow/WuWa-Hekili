@@ -289,7 +289,7 @@ class AccountPage(Page):
         # 改了一边另一边会静默失效 —— 之前 `--sms` 被删掉时就是这样，日志里只有一行
         # usage。这里把它变成一句人话，省得下次又对着报错猜。
         if code == 2:
-            self._append("界面传的参数和命令行对不上，改 shell/pages/account_page.py 里的 args。")
+            self._append("界面传的参数和命令行对不上，改 app/pages/account_page.py 里的 args。")
         # 220 = 服务端说这个 token 无效。最常见的原因是**在 App 或别处登录了同一账号**，
         # 新会话把旧的顶掉（库街区单账号单会话）。这时本地文件还在，但已经没用了 ——
         # 必须把表单重新露出来，否则用户会以为"明明登录过却又要登录"。

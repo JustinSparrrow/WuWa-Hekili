@@ -81,9 +81,9 @@ class TestInferNextChar(unittest.TestCase):
         ]
         got = K.infer_next_char(steps, {"A": 1, "B": 2})
         self.assertIsNone(got[0].next_char, "同角色不该切")
-        self.assertEqual(got[1].next_char, 2, "A→B 要切到 2")
-        self.assertIsNone(got[2].next_char, "同角色不该切")
-        self.assertIsNone(got[3].next_char, "最后一步没有下一步")
+        self.assertIsNone(got[1].next_char, "普攻步不该带 next_char")
+        self.assertEqual(got[2].next_char, 2, "切人步自己带 next_char")
+        self.assertIsNone(got[3].next_char, "同角色不该切")
 
     def test_keeps_explicit_value(self):
         steps = [
@@ -197,7 +197,10 @@ class TestEditorRoundTrip(unittest.TestCase):
         }
         r = C.from_editor(payload)
         self.assertEqual(len(r.steps), 3)
-        self.assertEqual(r.steps[1].next_char, 2, "A→Lynae 要切到槽位 2")
+        # 切人步**自己**持有 next_char（指向接替者 = 自己），不是挂在切出前的步上。
+        # 挂在前面那步上时 `Director` 会在切人步读到 `intro_None`，实战永久卡死。
+        self.assertIsNone(r.steps[1].next_char, "普攻步不该带 next_char")
+        self.assertEqual(r.steps[2].next_char, 2, "切人步自己带 next_char")
         self.assertEqual(r.steps[0].ref.action, "普攻·爱弥斯第一段伤害", "库内动作名不能丢")
 
         back = C.to_editor(r)
@@ -295,8 +298,11 @@ class TestEditorKeepsEverything(unittest.TestCase):
         """
         steps = self.editor["steps"]
         bound = sum(1 for s in steps if s.get("bound"))
-        self.assertEqual(bound, 17, "这条轴只有 17 步能对上库里的动作")
-        self.assertEqual(len(steps) - bound, 73)
+        # 27 而不是 17：切人步的 `character` 归给**接替者**之后，它的变奏伤害
+        # （"以旋律穿越长空伤害" 这种）也能对上 `v_action` 了。以前归给切出前的
+        # 角色，那 10 步永远查不到 —— 和运行时卡死是同一个根因。
+        self.assertEqual(bound, 27, "27 步能对上库里的动作（含 10 个变奏）")
+        self.assertEqual(len(steps) - bound, 63)
 
 
 class TestSwapVsIntro(unittest.TestCase):

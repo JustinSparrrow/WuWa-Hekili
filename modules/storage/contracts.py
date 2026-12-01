@@ -42,6 +42,15 @@ from dataclasses import dataclass, replace
 ACTION_TYPES = ("basic", "heavy", "skill", "ult", "echo",
                 "jump", "dodge", "execution", "intro", "swap")
 
+#: 两种切人。**切人步的 `character` 是"切到谁"（接替者），
+#: `next_char` 也是接替者的槽位 —— 两步信息指向同一个人。**
+#:
+#: 这条约定不是随手定的：`Director._key_matches()` 在**切人步自身**上读
+#: `next_char` 去匹配按键（`intro_2`），`_commit_current()` 也在这一步更新
+#: 在场角色。把 `next_char` 挂到**前一步**（"角色变了所以上一步带 next_char"）
+#: 看着对称，实际会让切人步变成 `intro_None`，运行时**永远等不到那个键**。
+SWITCH_TYPES = ("intro", "swap")
+
 #: 类型的默认图标前缀（运行时要 `{prefix}.png` 或 `{prefix}_{variant}.png`）。
 #:
 #: 这份表**和 `hekili/config.json` 的 `assets.default_filename` 必须一致** ——
@@ -199,25 +208,49 @@ class Routine:
 
 def infer_next_char(steps: list[RoutineStep], team_index: dict[str, int]) -> list[RoutineStep]:
     """
-    按"下一步是谁"补 `next_char`。
+    补 `next_char`：**切人步指向自己**，非切人步不补。
 
-    编辑器只知道每一步是哪個角色，不知道"这一步之后要切人"——
-    但这两件事是一回事：**连续两步角色不同，前一步就必须带 next_char**。
+    编辑器只表达"这一步是谁的动作"，切人步的 `character` 已经是接替者，
+    所以 `next_char` 就是它自己的槽位 —— 和 `Director` 读的位置一致。
 
-    最后一步不补（没有下一步可切）。同角色连续动作也不补。
+    早期版本用的是"连续两步角色不同，前一步带 next_char"，看着对称，
+    实际把 `next_char` 挂在了前一步的 `basic` 上。`Director` 在切人步自身
+    找不到 `next_char`，就去等一个 `intro_None` 的键 —— **实战里永久卡死**，
+    而且导出 JSON 里字段齐全，看起来完全正常。
+
+    非切人步后面角色变了（玩家漏拖切人步）：这里**不补**。
+    补了也没用（Director 不认），反而是"看着有、跑起来不动"的陷阱。
+    这种情况由 `convert.from_editor` 报错，让用户在编辑器里补一步切人。
     """
     out: list[RoutineStep] = []
-    for i, step in enumerate(steps):
-        if step.next_char is not None or i + 1 >= len(steps):
+    for step in steps:
+        if step.ref.type not in SWITCH_TYPES:
             out.append(step)
             continue
         here = team_index.get(step.ref.character)
-        there = team_index.get(steps[i + 1].ref.character)
-        if here and there and here != there:
-            out.append(replace(step, next_char=there))
+        if here and step.next_char != here:
+            out.append(replace(step, next_char=here))
         else:
             out.append(step)
     return out
+
+
+def missing_switch_steps(steps: list[RoutineStep],
+                         team_index: dict[str, int]) -> list[int]:
+    """
+    找出"角色变了但没经过切人步"的位置，返回**后一步**的下标。
+
+    这种轴跑起来会静止在旧角色上（Director 只认切人步的 next_char），
+    但它不报错 —— 所以要在写进运行时之前拦住。
+    """
+    bad: list[int] = []
+    for i in range(len(steps) - 1):
+        here = team_index.get(steps[i].ref.character)
+        there = team_index.get(steps[i + 1].ref.character)
+        if here and there and here != there \
+                and steps[i + 1].ref.type not in SWITCH_TYPES:
+            bad.append(i + 1)
+    return bad
 
 
 #: 类型的默认中文名。转换时给 `desc` 兜底，人写的不覆盖。
@@ -353,6 +386,12 @@ def from_runtime(payload: dict) -> Routine:
     current = int(payload.get("initial_char_index") or 1)
     filled: list[RoutineStep] = []
     for s in steps:
+        # **先更新、再填角色**：切人步描述的是"切到谁"，所以这一步的
+        # `character` 就是 `next_char` 指向的人（接替者）。
+        # 反过来（先填后更新）会把切人步挂到切出去的那个旧角色身上 ——
+        # 编辑器导入时图标/协奏/伤害全都归错人，而且一眼看不出来。
+        if s.ref.type in SWITCH_TYPES and s.next_char:
+            current = s.next_char
         name = next((n for n, slot in team_index.items() if slot == current), "")
         filled.append(RoutineStep(
             ref=ActionRef(character=name, action=s.ref.action,
@@ -361,8 +400,8 @@ def from_runtime(payload: dict) -> Routine:
             duration_ms=s.duration_ms, expected_events=s.expected_events,
             flags=s.flags,
         ))
-        if s.next_char:
-            current = s.next_char
+        # 非切人步上的 next_char **不参与角色推进**：Director 根本不读它，
+        # 跟着它切会让后面所有步都归错人。
 
     return Routine(
         name=str(payload.get("name") or "未命名"),

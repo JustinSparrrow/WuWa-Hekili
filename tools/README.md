@@ -195,10 +195,10 @@ python tools/checks/coverage.py --fail-under 60  # 低于阈值返回 1
 ### `routine_lint.py` — 剧本体检（**最常用**）
 
 ```bash
-python tools/checks/routine_lint.py configs/routines/爱琳莫轮椅轴.json
-python tools/checks/routine_lint.py --all                # 全部剧本
-python tools/checks/routine_lint.py <剧本> --ignore-custom   # 查自动降级路径
-python tools/checks/routine_lint.py --assets-only        # 素材覆盖率
+python modules/hekili/core/routine_lint.py configs/routines/爱琳莫轮椅轴.json
+python modules/hekili/core/routine_lint.py --all                # 全部剧本
+python modules/hekili/core/routine_lint.py <剧本> --ignore-custom   # 查自动降级路径
+python modules/hekili/core/routine_lint.py --assets-only        # 素材覆盖率
 ```
 
 检查：必需字段、动作类型白名单、`next_char` 越界、角色目录是否存在、
