@@ -57,8 +57,13 @@ SLOT_META = [
 #: `swap`（裸切）是 v3.44 新增的：协奏不满时按切人键直接换人，
 #: 没有延奏也没有变奏，不耗也不回协奏。和 `intro`（变奏）**物理上是同一个键**，
 #: 区别只在账本 —— 不区分的话，简单切人会被算成"消耗 100 协奏"。
+#: 库里没有独立条目、但剧本要用的固定动作。
+#:
+#: `处决` 是**全角色通用**的（打空韧性条后的处决，不消耗协奏），
+#: 所以放在这里而不是从某个角色的技能表里取 —— 每个角色都该有这一条。
 SYNTHETIC = [("声骸技能", "echo"), ("跳跃", "jump"),
-             ("闪避", "dodge"), ("裸切（不接变奏）", "swap")]
+             ("闪避", "dodge"), ("处决", "execution"),
+             ("裸切（不接变奏）", "swap")]
 
 #: 武器类型 → `_general/normal_attack/` 下的子目录。
 #: 有些角色（白芷）的 `normal_attack/` 是空目录，但通用库里有按武器分的一套
@@ -435,7 +440,7 @@ HTML = """<!doctype html>
     <div class="table" id="table">
       <div class="thead">
         <span>#</span><span>角色</span><span>动作</span>
-        <span class="num">倍率</span><span class="num">协奏</span>
+        <span>标记</span><span class="num">倍率</span><span class="num">协奏</span>
       </div>
       <div class="notice" id="notice"></div>
       <div class="tbody" id="rows"></div>
@@ -556,6 +561,13 @@ details[open]>summary:before{transform:rotate(90deg)}
      border:1px solid rgba(0,0,0,.2);padding:0;overflow:hidden}
 .blk.drag{opacity:.35}
 .tr.drag{opacity:.45}
+/* 标记按钮：并(parallel) / 长(hold) / 锁(uncancellable) */
+.flags{display:flex;gap:3px}
+.flg{font-size:10px;line-height:1;padding:3px 5px;border-radius:4px;cursor:pointer;
+     border:1px solid var(--line);background:transparent;color:var(--muted)}
+.flg:hover{border-color:var(--gold)}
+.flg.on{border-color:var(--gold);color:var(--gold);background:rgba(232,200,140,.16)}
+.flg.off{opacity:.3}
 /* 拖到行的上半/下半 = 插到它前面/后面。用边框当指示线，
    比"瞄准两行之间的缝"宽容得多 */
 .tr.drop-before{box-shadow:inset 0 2px 0 var(--gold)}
@@ -569,7 +581,7 @@ details[open]>summary:before{transform:rotate(90deg)}
 /* 纵表：一步一行。90 步的明细只能这么放，横轴放不下。 */
 .table{flex:1;min-height:0;display:flex;flex-direction:column;
        margin:10px 18px 0;border-top:1px solid var(--line)}
-.thead,.tr{display:grid;grid-template-columns:38px 54px minmax(0,1fr) 72px 66px;
+.thead,.tr{display:grid;grid-template-columns:38px 54px minmax(0,1fr) 84px 72px 66px;
            gap:10px;align-items:center}
 .thead{padding:7px 10px;color:var(--muted);font-size:11px;
        border-bottom:1px solid var(--line);flex:0 0 auto}
@@ -827,6 +839,15 @@ function layout(){
 // 现在的值要能塞进 52px 的泳道（`.lane` 的高度），并且最小 26px 保证可点。
 const BLK_H = {basic: 26, heavy: 30, skill: 34, ult: 44, execution: 36,
                echo: 28, intro: 30, swap: 30, jump: 24, dodge: 24};
+//: 标记按钮：`[flag, 短名, 悬浮说明]`。
+//: `parallel`（并）= 和上一步同时按，运行时会开第二条时间轴；
+//: `hold`（长）= 长按才认，短按不算；
+//: `uncancellable`（锁）= 这一步没打完不能被打断。
+const FLAG_BTNS = [
+  ['parallel', '并', '和上一步同时按（前一步要是重击/长按，并行才真的触发）'],
+  ['hold', '长', '长按才算，短按不推进'],
+  ['uncancellable', '锁', '这一步没打完不能被打断'],
+];
 let sel = -1;                   // 当前选中的步（横轴和纵表共用）
 
 function render(){
@@ -915,10 +936,33 @@ function renderTable(){
       <span class="n">${i + 1}${loopMark ? ' ⟲' : ''}</span>
       <span class="who"><i style="background:${COLORS[s.char % 3]}"></i>${esc(short)}</span>
       <span class="act">${icon}<b class="nm2${loose}">${esc(s.label || s.action || '（未绑定动作）')}</b>${vtag}</span>
+      <span class="flags">${FLAG_BTNS.map(([f, cn, why]) => {
+        // 切人步不能并行（解析器 W007）—— 按钮置灰而不是隐藏，
+        // 隐藏会让人以为"这个功能不存在"
+        const no = f === 'parallel' && (s.type === 'intro' || s.type === 'swap');
+        const on = (s.flags || []).includes(f);
+        return `<button class="flg${on ? ' on' : ''}${no ? ' off' : ''}"
+                        data-flag="${f}" ${no ? 'disabled' : ''}
+                        title="${no ? '切人不能并行' : why}">${cn}</button>`;
+      }).join('')}</span>
       <span class="m">${s.motion ? s.motion + '%' : '—'}</span>
       <span class="c${s.concert ? '' : ' zero'}">${s.concert ? '+' + s.concert : '—'}</span>
     </div>`;
   }).join('');
+  // 标记按钮：点一下切换，只重画表格（不重画左栏，避免闪烁）
+  box.querySelectorAll('.flg').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();          // 别触发整行的"选中"
+      const i = +btn.closest('.tr').dataset.i;
+      const f = btn.dataset.flag;
+      if (btn.disabled) return;
+      const list = steps[i].flags || (steps[i].flags = []);
+      const at = list.indexOf(f);
+      if (at >= 0) list.splice(at, 1); else list.push(f);
+      renderTable();
+    };
+  });
+
   box.querySelectorAll('.tr').forEach(tr => {
     tr.onclick = () => select(+tr.dataset.i, false);
 
