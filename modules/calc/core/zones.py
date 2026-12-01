@@ -1,21 +1,10 @@
 """
-伤害乘区的纯函数实现。
-
-为什么单独一个文件
-------------------
-这些是**数学定义**，不该散落在 panel / compare / 未来的伤害计算里。
-每散一份就多一份漂移机会 —— 比如"暴击期望要不要把暴击率钳在 0~100"，
-panel 里写一版不钳的、伤害计算里写一版钳的，两处都对，但结果不同，
-而且谁都看不出问题。
-
-来源见 `docs/damage-formula.md`。**官方从未公开，这些都是社群实测反推**
-（主要依据一份 Unlicense 公有领域的开源实现，可逐条审查）。所以每个函数都配一条
-边界值，由 `calc/analysis/verify.py` 钉住 —— 公式本身是假设，只有边界值对得上才算数。
+伤害乘区的纯函数实现（详见 `docs/damage-formula.md`）。
 
 单位约定
 --------
-- 百分比一律用**百分数**传（10 表示 10%），不要传 0.1
-- 抗性、减防、穿透都是"降低多少"，正数表示降低
+- 百分比一律用百分数传参（`10` 表示 `10%`），不要传 `0.1`
+- 减防、穿防、减抗、抗穿、穿免均为正数（表示降低/穿透量）
 """
 
 from __future__ import annotations
@@ -55,18 +44,10 @@ def defense_multiplier_same_level(level: int = 90) -> float:
 def resist_multiplier(base_res: float, res_pen: float = 0.0,
                       res_down: float = 0.0) -> float:
     """
-    抗性区，三段。
-
-    - 负抗性收益**减半**：减到 -20% 只等于 +10%
-    - 80% 以上换成反比函数 `1/(1+5r)`，收益骤降
-    抗穿与减抗在这里是**加算**（同一个 r 里减），和防御区相反。
-
-    高抗那一支以前写成 `1/((r+0.2)*5)`，代数上等于 `1/(5r+1)`，
-    但看不出和社区说法（`1/(1+5*res)`）是一回事 —— 改成等价形式，
-    免得下次有人以为是两套公式。
-
-    另一个参照实现（`@wutheringtools/formulas` 0.1.1）在 90% 抗性下给 0.1，
-    是它**漏写了 >= 0.8 这一段**，不是我们错。分歧到此为止。
+    抗性区三段连续函数（抗穿与减抗同区加算）：
+    - `r < 0`: `1 + |r| / 2`（负抗性收益减半）
+    - `0 <= r < 0.8`: `1 - r`
+    - `r >= 0.8`: `1 / (1 + 5r)`
     """
     r = (base_res - res_pen - res_down) / 100
     if r < 0:
@@ -81,13 +62,13 @@ def vuln_multiplier(dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
     """
     易伤区（对敌）。「使目标受到 X% 伤害提升」走这里，**和增伤不是一个区**。
 
-    公式是 `max(0, 1 + (易伤 - 穿免 - 敌人免伤) / 100)`：
-    三项同区加算，穿免专门抵消敌人的免伤。
+    公式是 `max(0, 1 + (易伤 + 穿免 - 敌人免伤) / 100)`：
+    三项同区加算，穿免（正数）专门抵消敌人的免伤。
 
     和「受到伤害降低」一字之差、含义相反 —— 后者是减伤，不是易伤。
     解析时只认「受到伤害提升 / 增加」，遇到「降低」必须放过。
     """
-    return max(0.0, 1 + (dmg_taken_inc - dmg_red_pen - enemy_reduction) / 100)
+    return max(0.0, 1 + (dmg_taken_inc + dmg_red_pen - enemy_reduction) / 100)
 
 
 def tune_strain_multiplier(tune_break_boost: float, layers: float) -> float:
@@ -116,29 +97,17 @@ def unison_multiplier(layers: float) -> float:
     return 1 + 0.03 * layers
 
 
-#: 偏谐（震谐 / 集谐）的 90 级基准系数。乘上敌人类型倍率才是"每 100% 倍率"的伤害。
-#:
-#: 它不是"面板攻击"，是敌人侧的固定值 —— 所以偏谐伤害不吃攻击力、增伤和双暴，
-#: 面板再高也一动不动。
-#:
-#: 数值来自 `@wutheringtools/formulas` 的 `getTuneBreakLevelModifier(90)`，
-#: 类型倍率来自 `getTuneBreakEnemyTypeMultiplier`（Common 1 / Elite 3 / Overlord 14 / Calamity 14）。
-#: 我们以前硬编码的是另一套（10027.001 / 2148.675 / 716.186），
-#: 差 0.03～0.08（相对 1e-4），结论一致但来源不干净。**只支持 90 级**——
-#: 等级系数是查表（1 级 2.215、60 级 130.868、80 级 437.085），非线性，没有公式。
+#: 偏谐（震谐 / 集谐 / 骇破）90 级基准系数（敌人侧固定值，不吃攻击/增伤/暴击）。
 PIXIE_BASE_90 = 716.22
 
-#: 敌人类型倍率。BOSS（Overlord）/ 灾兽（Calamity）都是 14。
+#: 敌人类型倍率（小怪 1 / 精英 3 / BOSS 14）。
 PIXIE_TYPE_MULT = {
     "BOSS": 14,
     "精英怪": 3,
     "小怪": 1,
 }
 
-#: 兼容旧调用：三元组形式的绝对系数。
 PIXIE_COEFF = {k: PIXIE_BASE_90 * v for k, v in PIXIE_TYPE_MULT.items()}
-
-#: 没指定敌人时的档位。和参考实现的默认敌人配置一致。
 PIXIE_COEFF_DEFAULT = "精英怪"
 
 
@@ -168,19 +137,10 @@ def pixie_damage(coefficient: float, motion: float, *, extra_ratio: float = 0.0,
 
     所以它不能套 `per100`（面板 × 倍率）—— 那会既多算面板，又漏掉谐度。
     """
-    # **倍率要除以 100**：系数是「每 100% 倍率打多少」，motion 是百分数（1880.75）。
-    # 这里踩过一个 100 倍的坑：社群引擎 CoconutCore 的直伤用 parseRatio()（除 100），
-    # tune 分支却用 num()（不除），同一个字段两种解析。我们照着它抄，
-    # 于是「1880.75% 的震谐伤害」算出 182 万 —— 比角色一发大招高 100 倍。
-    # 对拍抓不到（两个错误互相抵消），是拿第二个实现（@wutheringtools/formulas）
-    # 交叉验证 + 量级常识才发现的。
+    # motion 为百分数，系数为每 100% 倍率伤害
     d = coefficient * ((motion + extra_ratio * max(hits, 1)) / 100)
     d *= deepen_multiplier(deepen)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
-    # `enemy_level=None` = 不算防御和抗性（和 `damage()` 同一约定）。
-    # 以前这里没有这个判断，固定按 90 级 10% 抗性算 —— 于是调用方传
-    # `enemy=None`「只看相对」时，明细写着"防御不计""抗性不计"，
-    # 实际结果只有裸伤的 45%：数字和明细互相骗。
     if enemy_level is not None:
         d *= resist_multiplier(enemy_res, res_pen, res_down)
         d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
@@ -250,15 +210,15 @@ def effect_damage(value: float, *, extra_ratio: float = 0.0, hits: int = 1,
     """
     效应结算 / 效应系数直伤。
 
-        base = round(3674 × 层数倍率)        （`effectHit` 不取整）
-        × 加深 × 易伤 × 抗性 × 防御 × 集谐 × 谐度 × 同奏 × 最终 × 特殊
+        base = round(3674 × (层数倍率 + 额外倍率/100 × 段数))   （`effectHit` 不取整）
+        × 加深 × 易伤 × 抗性 × 防御 × 集谐 × 同奏 × 最终 × 特殊
 
-    和偏谐一样：**不吃增伤、不吃暴击**，基值不是面板攻击。
-    区别是基值来自「90 级效应系数 × 层数表」，不是敌人系数。
+    和偏谐一样：**不吃增伤、不吃暴击**，基值不是面板攻击；
+    但**不吃谐度区**（`tune_break_multiplier` 只用于偏谐伤害）。
     """
-    base = EFFECT_BASE * (value + extra_ratio * max(hits, 1))
+    base = EFFECT_BASE * (value + (extra_ratio / 100) * max(hits, 1))
     if round_base:
-        base = float(round(base))
+        base = float(int(base + 0.5) if base >= 0 else -int(-base + 0.5))
     d = base
     d *= deepen_multiplier(deepen)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
@@ -270,7 +230,6 @@ def effect_damage(value: float, *, extra_ratio: float = 0.0, hits: int = 1,
         d *= resist_multiplier(enemy_res, res_pen, res_down)
         d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
     d *= tune_strain_multiplier(tune_break_boost, tune_strain_layers)
-    d *= tune_break_multiplier(tune_break_boost)
     d *= unison_multiplier(unison_layers)
     d *= 1 + final / 100
     d *= (1 + special1 / 100 if special1 else 1) * special2

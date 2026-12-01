@@ -57,7 +57,7 @@ class TestDefense(unittest.TestCase):
         self.assertGreaterEqual(Z.defense_multiplier(1512, 90, def_down=200), 0.01)
 
 
-class TestResist(unittest.TestCase):
+class TestResistBasic(unittest.TestCase):
     """抗性区，三段。和防御区相反：减抗/抗穿是**加算**。"""
 
     def test_positive_resist(self):
@@ -152,9 +152,19 @@ class TestEffect(unittest.TestCase):
                                901.4722955145119, places=4)
 
     def test_effect_hit(self):
-        """效应系数直伤：基值不取整。"""
+        """效应系数直伤：基值不取整，且不吃谐度区（tune_break_multiplier 只用于偏谐）。"""
+        base = Z.effect_damage(3.5, round_base=False)
+        self.assertAlmostEqual(base, 5801.817941952506, places=4)
         self.assertAlmostEqual(
-            Z.effect_damage(3.5, round_base=False), 5801.817941952506, places=4)
+            Z.effect_damage(3.5, round_base=False, tune_break_boost=100),
+            base, places=4,
+            msg="效应结算不吃谐度区，tune_break_boost=100 且 0 层集谐时数值必须不变",
+        )
+
+    def test_vuln_dmg_red_pen_cancels_reduction(self):
+        """穿免（正数）抵消敌人免伤：30% 免伤 + 30% 穿免 = 1.0。"""
+        self.assertAlmostEqual(Z.vuln_multiplier(0, dmg_red_pen=30, enemy_reduction=30), 1.0, places=6)
+        self.assertAlmostEqual(Z.vuln_multiplier(20, dmg_red_pen=10, enemy_reduction=30), 1.0, places=6)
 
 
 class TestReferenceParity(unittest.TestCase):

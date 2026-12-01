@@ -93,7 +93,7 @@ ZONE_CN = {
     "critRate": "暴击率", "critDmg": "暴击伤害",
     "energyRegen": "共鸣效率",
     "bonusDmg": "增伤", "deepenDmg": "加深", "multBoost": "倍率",
-    "defPen": "无视防御", "resDown": "减抗",
+    "defDown": "减防", "defPen": "无视防御", "resDown": "减抗",
     "dmgTakenInc": "易伤", "finalDmg": "最终伤害",
     "specialFinal1": "特殊乘区",
     # 这两个原来漏了：`buff_parse` 能解析出来，但界面上没有中文名，
@@ -118,7 +118,7 @@ PANEL_ZONES = frozenset({
 # **名字和社群引擎（代号 CC）的 action id 一模一样** —— 不是巧合：对拍时两边要
 # 能直接对上，改名就等于给自己造一层翻译。
 DAMAGE_ZONES = frozenset({
-    "bonusDmg", "deepenDmg", "defPen", "resDown", "multBoost",
+    "bonusDmg", "deepenDmg", "defDown", "defPen", "resDown", "multBoost",
     "dmgTakenInc", "finalDmg", "specialFinal1", "extraRatio", "resPen",
     "tuneBreakBoost", "tuneStrainLayer", "unisonBoonLayer",
 })
@@ -159,8 +159,19 @@ def collect(build: Build, *, include_outro: bool = False) -> list[Effect]:
     got = resolve(build)
     if got is None:
         return []
-    _, weapon, _ = got
+    _, weapon, traits = got
     out: list[Effect] = []
+
+    # 技能树 6 种「属性伤害加成提升」节点：它们属于增伤区（bonusDmg），
+    # 不进面板属性，之前被丢弃导致散华等 12 个角色各少 12% 属性增伤。
+    from modules.calc.core.panel import TRAIT_ELEM_BONUS
+    for t in traits or []:
+        elem = TRAIT_ELEM_BONUS.get(t.name)
+        if elem and t.value:
+            out.append(Effect(
+                zone="bonusDmg", value=float(t.value),
+                source=f"技能树·{t.name}", element=elem,
+            ))
 
     if weapon is not None:
         out += _to_effects(bp.weapon_buffs(weapon, build.refine),
@@ -253,16 +264,74 @@ def matches(e: Effect, damage_type=None, element: str | None = None,
     return True
 
 
+def filter_self(effects: list[Effect], *, include_outro: bool = False) -> list[Effect]:
+    """
+    过滤出「角色自己能吃到」的效果。
+
+    `scope in ("next", "team_except_self")` 是给下一位/其他队友的加成
+    （如锁暝固有、轻云出月 5 件、幽夜隐匿之帷 5 件、停驻之烟），施放者自己吃不到。
+    `team`（全队）和 `self`（自身）可以吃到。
+    仅当显式 `include_outro=True` 时放过延奏来源的效果。
+    """
+    out: list[Effect] = []
+    for e in effects:
+        if e.scope in ("next", "team_except_self"):
+            if include_outro and e.source.startswith("延奏·"):
+                out.append(e)
+            continue
+        out.append(e)
+    return out
+
+
 def panel_bonus(effects: list[Effect], *, include_conditional: bool = False) -> dict[str, float]:
-    """面板类效果汇总成 `{字段: 值}`，直接喂 `compute_panel(extra=...)`。"""
+    """
+    面板类效果汇总成 `{字段: 值}`，直接喂 `compute_panel(extra=...)`。
+
+    带 `damage_type` 限定的面板词条（如「重击·机兵暴击伤害提升300%」）只作用于该特定招式，
+    不应进入全局面板。
+    """
     out: dict[str, float] = {}
+    up: dict[str, float] = {}
     for e in effects:
         if e.conditional and not include_conditional:
             continue
+        if e.damage_type:
+            continue
         f = _PANEL_FIELD.get(e.zone)
-        if f:
+        if not f:
+            continue
+        if e.variant == "upgraded":
+            up[f] = max(up.get(f, 0.0), e.value)
+        else:
             out[f] = out.get(f, 0.0) + e.value
+    for k, v in up.items():
+        if not out.get(k):
+            out[k] = v
     return out
+
+
+def matched_crit_bonus(effects: list[Effect], *, damage_type=None,
+                       element: str | None = None, action: str | None = None,
+                       include_conditional: bool = False) -> tuple[float, float]:
+    """
+    收集「只对特定招式生效」的暴击率/暴伤加成（带 `damage_type` 的条目）。
+
+    全局暴击/暴伤已经进入 `Panel`，这里只补充点名到招式的那部分，
+    确保普通攻击不会泄露吃到「重击·机兵暴击伤害提升300%」，而打对应招式时能正常生效。
+    """
+    cr = cd = 0.0
+    for e in effects:
+        if not e.damage_type or e.zone not in ("critRate", "critDmg"):
+            continue
+        if e.conditional and not include_conditional:
+            continue
+        if not matches(e, damage_type, element, action):
+            continue
+        if e.zone == "critRate":
+            cr += e.value
+        else:
+            cd += e.value
+    return cr, cd
 
 
 def zone_sums(effects: list[Effect], *, damage_type=None,

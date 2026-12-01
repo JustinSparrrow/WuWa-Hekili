@@ -69,6 +69,7 @@ class DamageResult:
     st_base: float = 0.0        # 实际参与相乘的基数（攻击 / 生命 / 防御）
     bonus: float = 0.0          # 增伤，百分数
     deepen: float = 0.0         # 加深，百分数
+    def_down: float = 0.0
     def_pen: float = 0.0
     res_down: float = 0.0
     # 3.x 追加的乘区。默认值即"没有"，不影响老调用方。
@@ -150,7 +151,10 @@ def compute(build: Build, *, motion: float = 100.0,
         return None
     ch, weapon, traits = got
 
-    effs = E.collect(build, include_outro=include_outro)
+    effs = E.filter_self(
+        E.collect(build, include_outro=include_outro),
+        include_outro=include_outro,
+    )
     if extra_effects:
         effs = effs + list(extra_effects)
     echo_panel = build.echo.panel_bonus() if build.echo else None
@@ -177,10 +181,12 @@ def compute(build: Build, *, motion: float = 100.0,
     if any(AT.is_pixie(x) for x in tags):
         return _compute_pixie(
             build, panel, zones, motion=motion, element=el, damage_type=dt,
-            enemy=enemy, enemy_kind=enemy_kind, hits=hits)
+            enemy=enemy, enemy_kind=enemy_kind, hits=hits,
+            defense_ignored=defense_ignored)
 
     bonus = zones.get("bonusDmg", 0.0)
     deepen = zones.get("deepenDmg", 0.0)
+    def_down = zones.get("defDown", 0.0)
     def_pen = zones.get("defPen", 0.0)
     res_down = zones.get("resDown", 0.0)
     res_pen = zones.get("resPen", 0.0)
@@ -217,11 +223,15 @@ def compute(build: Build, *, motion: float = 100.0,
     d *= 1 + final / 100
     if special1:
         d *= 1 + special1 / 100
-    cm = crit_expectation(panel.crit_rate, panel.crit_dmg)
+    extra_cr, extra_cd = E.matched_crit_bonus(effs, damage_type=dt, element=el, action=action)
+    eff_cr = round(panel.crit_rate + extra_cr, 2)
+    eff_cd = round(panel.crit_dmg + extra_cd, 2)
+    cm = crit_expectation(eff_cr, eff_cd)
     d *= cm
 
-    if enemy is not None and not defense_ignored:
-        dm = defense_multiplier(enemy_defense(enemy.level), 90, 0.0, def_pen)
+    if enemy is not None:
+        dm = (1.0 if defense_ignored
+              else defense_multiplier(enemy_defense(enemy.level), 90, def_down, def_pen))
         rm = resist_multiplier(enemy.res, res_pen, res_down)
     else:
         dm = rm = 1.0
@@ -239,20 +249,21 @@ def compute(build: Build, *, motion: float = 100.0,
         ("谐度", f"+{tune_boost:g}%") if tune_boost else ("谐度", "无"),
         ("集谐", f"{tune_layers:g} 层") if tune_layers else ("集谐", "无"),
         ("同奏", f"{unison_layers:g} 层") if unison_layers else ("同奏", "无"),
-        ("暴击", f"{panel.crit_rate:g}% / {panel.crit_dmg:g}% → ×{cm:.3f}"),
-        ("防御", f"×{dm:.3f}" if enemy else "不计（只看相对）"),
+        ("暴击", f"{eff_cr:g}% / {eff_cd:g}% → ×{cm:.3f}"),
+        ("防御", "无视（1.0）" if (enemy and defense_ignored)
+                 else (f"×{dm:.3f}" if enemy else "不计（只看相对）")),
         ("抗性", f"×{rm:.3f}" if enemy else "不计（只看相对）"),
     ]
 
     return DamageResult(
         total=round(d, 1), raw=d, atk=panel.atk, base_atk=panel.base_atk, motion=motion,
         scaling=sc, st_base=base,
-        bonus=bonus, deepen=deepen, def_pen=def_pen, res_down=res_down,
+        bonus=bonus, deepen=deepen, def_down=def_down, def_pen=def_pen, res_down=res_down,
         dmg_taken_inc=dmg_taken_inc, final=final, special1=special1,
         tune_break_boost=tune_boost, tune_strain_layers=tune_layers,
         unison_layers=unison_layers, extra_ratio=zones.get("extraRatio", 0.0),
         res_pen=res_pen,
-        crit_rate=panel.crit_rate, crit_dmg=panel.crit_dmg,
+        crit_rate=eff_cr, crit_dmg=eff_cd,
         energy_regen=panel.energy_regen,
         def_mult=round(dm, 4), res_mult=round(rm, 4),
         damage_type=dt, element=el, steps=steps,
@@ -261,45 +272,45 @@ def compute(build: Build, *, motion: float = 100.0,
 
 def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
                    element: str | None, damage_type, enemy: "Enemy | None",
-                   enemy_kind: str, hits: int = 1) -> DamageResult:
+                   enemy_kind: str, hits: int = 1,
+                   defense_ignored: bool = False) -> DamageResult:
     """偏谐分支。单独一个函数，免得和直伤那串乘区混在一起看花眼。"""
     from modules.calc.core import zones as Z
 
     coeff = Z.PIXIE_COEFF.get(enemy_kind, Z.PIXIE_COEFF[Z.PIXIE_COEFF_DEFAULT])
-    # `enemy=None` 时必须把 level 也传 None —— 传 90 的话会被当成
-    # "有一个 90 级怪"，防御抗性照样乘上去，和下面 `dm = rm = 1.0`
-    # 以及 steps 里那句"不计（只看相对）"直接打架。
     level = enemy.level if enemy else None
     res = enemy.res if enemy else 10.0
-    # 这两个因子 `pixie_damage()` 内部算了，但以前没回填到返回值 ——
-    # `DamageResult` 上写着 def_mult=1.0 / res_mult=1.0，排查时看到的是
-    # "这一招不吃防御和抗性"，实际它吃。数字对、明细骗人，最难查的一类。
+    def_down = zones.get("defDown", 0.0)
+    def_pen = zones.get("defPen", 0.0)
+    res_pen = zones.get("resPen", 0.0)
+    res_down = zones.get("resDown", 0.0)
     if enemy is not None:
-        dm = Z.defense_multiplier(Z.enemy_defense(level), 90, 0.0,
-                                  zones.get("defPen", 0.0))
-        rm = Z.resist_multiplier(res, zones.get("resPen", 0.0),
-                                 zones.get("resDown", 0.0))
+        dm = (1.0 if defense_ignored
+              else Z.defense_multiplier(Z.enemy_defense(level), 90, def_down, def_pen))
+        rm = Z.resist_multiplier(res, res_pen, res_down)
     else:
         dm = rm = 1.0
     d = Z.pixie_damage(
         coeff, motion, extra_ratio=zones.get("extraRatio", 0.0), hits=max(hits, 1),
         deepen=zones.get("deepenDmg", 0.0),
         dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
-        enemy_level=level, enemy_res=res,
-        def_pen=zones.get("defPen", 0.0), res_down=zones.get("resDown", 0.0),
-        res_pen=zones.get("resPen", 0.0),
+        enemy_level=(None if defense_ignored else level),
+        enemy_res=res,
+        def_down=def_down, def_pen=def_pen, res_down=res_down, res_pen=res_pen,
         tune_break_boost=zones.get("tuneBreakBoost", 0.0),
         tune_strain_layers=zones.get("tuneStrainLayer", 0.0),
         unison_layers=zones.get("unisonBoonLayer", 0.0),
         final=zones.get("finalDmg", 0.0),
         special1=(zones.get("specialFinal1", 0.0) + zones.get("multBoost", 0.0)),
     )
+    if enemy is not None and defense_ignored:
+        d *= rm
     return DamageResult(
         total=round(d, 1), raw=d, atk=panel.atk, base_atk=panel.base_atk, motion=motion,
         scaling="pixie", st_base=coeff,
         bonus=0.0,                       # 偏谐不吃增伤
         deepen=zones.get("deepenDmg", 0.0),
-        def_pen=zones.get("defPen", 0.0), res_down=zones.get("resDown", 0.0),
+        def_down=def_down, def_pen=def_pen, res_down=res_down, res_pen=res_pen,
         dmg_taken_inc=zones.get("dmgTakenInc", 0.0),
         final=zones.get("finalDmg", 0.0),
         special1=(zones.get("specialFinal1", 0.0) + zones.get("multBoost", 0.0)),
@@ -308,7 +319,8 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
         unison_layers=zones.get("unisonBoonLayer", 0.0),
         extra_ratio=zones.get("extraRatio", 0.0),
         crit_rate=0.0, crit_dmg=100.0,   # 系数基类：必不暴
-        def_mult=dm, res_mult=rm,
+        energy_regen=panel.energy_regen,
+        def_mult=round(dm, 4), res_mult=round(rm, 4),
         damage_type=damage_type, element=element,
         steps=[("敌人系数", f"{coeff:g}（{enemy_kind}）"),
                ("倍率", f"{motion:g}%"),
@@ -316,7 +328,8 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
                ("暴击", "必不暴（系数基类）"),
                ("谐度", f"+{zones.get('tuneBreakBoost', 0.0):g}%"),
                ("集谐", f"{zones.get('tuneStrainLayer', 0.0):g} 层"),
-               ("防御", f"×{dm:.3f}" if enemy else "不计（只看相对）"),
+               ("防御", "无视（1.0）" if (enemy and defense_ignored)
+                        else (f"×{dm:.3f}" if enemy else "不计（只看相对）")),
                ("抗性", f"×{rm:.3f}" if enemy else "不计（只看相对）")],
     )
 

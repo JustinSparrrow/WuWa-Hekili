@@ -1,33 +1,14 @@
 """
-跨模块的数据契约：一套轴长什么样。
+跨模块的数据契约：统一描述一条战斗轴的纯数据模型与全局动作常量。
 
-为什么单独一层
---------------
-`hekili` / `axis` / `calc` 三个业务模块**互相不 import**（见 docs/design-decisions）。
-但"一条轴"这个东西三个都要读：
-
-    axis  排出来  →  Routine
-    calc  算伤害  →  读 Routine.steps[].ref.action
-    hekili 跑提示  →  读 Routine.steps[].ref.type / next_char
-
-以前它们各读各的：编辑器导出 `{char, action, label}`，运行时剧本是
-`{type, desc, custom_icon, next_char}`，中间靠人手抄。**同一个东西三种形状**，
-加一个字段要改三处，漏一处不报错、只是那个字段静默丢失。
-
-所以把"轴"定义成这里的纯数据，三个模块都 import 这一层。
-依赖方向没变（三模块 → storage 本来就允许），只是把"跨表概念"也放进 storage。
-
-为什么不是 `contracts/` 独立包
-------------------------------
-那会让依赖图多一层"谁都能 import 它"，而 storage 已经是这个位置了 ——
-再开一个只会让人犹豫"这个该放哪"。
-
-这个文件里**没有 SQL、没有 IO、没有业务判断**，只有数据形状和两三个转换方法。
+`hekili` / `axis` / `calc` 均从此模块读取 `Routine` / `RoutineStep` / `ActionRef`
+及共享常量（`ACTION_TYPES` / `SWITCH_TYPES` / `TYPE_CN` / `SLOT_HINT` / `DEFAULT_DURATIONS_MS`），
+不含 SQL、IO 或业务逻辑。
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 #: 剧本里允许的动作类型。和 `hekili` 的判定逻辑一一对应。
 #:
@@ -138,6 +119,13 @@ class ActionRef:
     #: 它不是"第几段"，是"选哪套动作表"，而且和图标没有算术关系。
     variant: str = ""
     motion: float = 0.0
+    #: 库里那条动作的**技能页签**（`basic` / `forte` / `skill` …）。
+    #:
+    #: 为什么不能从 `type` 推：`type` 是"按哪个键"，`slot` 是"升在哪个页签"，
+    #: 两者不是一一对应（重击升在 basic 页签、位势转换升在 forte 页签）。
+    #: 沙盘把实测参数按 `slot|动作名` 存进 `observed_value`，推错的直接后果是
+    #: **填了占场时长但打开轴不生效**，而且不报错。
+    slot: str = ""
 
     def __post_init__(self):
         if self.type not in ACTION_TYPES:
@@ -160,6 +148,12 @@ class RoutineStep:
     expected_events: tuple[str, ...] = ()
     #: 布尔标记子集，见 `KNOWN_FLAGS`。
     flags: frozenset[str] = frozenset()
+    #: 这一步对**自定义资源**的增减：`(("焰光", -40), ("光噪", 2))`。
+    #:
+    #: 用元组对而不是 dict：`RoutineStep` 是 frozen 的，dict 不可哈希，
+    #: 以后谁把它塞进 set / 当缓存键会炸在很怪的地方。
+    #: 运行时**不读**它（Director 只认按键），存着是为了沙盘回读和往返保真。
+    resources: tuple[tuple[str, float], ...] = ()
 
     @property
     def icon(self) -> str:
@@ -187,6 +181,12 @@ class Routine:
     initial_char: int = 1
     #: 槽位简称（"爱"/"琳"/"莫"），按槽位 1..3 排。运行时那侧是 `{"1": "爱", ...}`。
     aliases: tuple[str, ...] = ()
+    #: **合轴沙盘的轴级配置**：充能效率、自定义资源（焰光/光噪）和触发规则。
+    #:
+    #: 为什么不塞进 `observed_value`：那些是"动作的物理属性"，量一次所有轴共用；
+    #: 而充能效率、资源定义是"我这套配置下的假设"，换条轴就该换一套。
+    #: 运行时完全忽略这个键 —— 它只影响沙盘怎么算账。
+    sandbox: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.loop_from < 0:
@@ -208,19 +208,8 @@ class Routine:
 
 def infer_next_char(steps: list[RoutineStep], team_index: dict[str, int]) -> list[RoutineStep]:
     """
-    补 `next_char`：**切人步指向自己**，非切人步不补。
-
-    编辑器只表达"这一步是谁的动作"，切人步的 `character` 已经是接替者，
-    所以 `next_char` 就是它自己的槽位 —— 和 `Director` 读的位置一致。
-
-    早期版本用的是"连续两步角色不同，前一步带 next_char"，看着对称，
-    实际把 `next_char` 挂在了前一步的 `basic` 上。`Director` 在切人步自身
-    找不到 `next_char`，就去等一个 `intro_None` 的键 —— **实战里永久卡死**，
-    而且导出 JSON 里字段齐全，看起来完全正常。
-
-    非切人步后面角色变了（玩家漏拖切人步）：这里**不补**。
-    补了也没用（Director 不认），反而是"看着有、跑起来不动"的陷阱。
-    这种情况由 `convert.from_editor` 报错，让用户在编辑器里补一步切人。
+    为切人步（`intro` / `swap`）补全 `next_char`（指向接替者自身槽位，与 `Director` 匹配一致）。
+    非切人步不补；缺少切人步的角色切换由 `missing_switch_steps` 拦截。
     """
     out: list[RoutineStep] = []
     for step in steps:
@@ -265,6 +254,31 @@ TYPE_CN = {
     "execution": "处决",
     "intro": "变奏",
     "swap": "切人",
+}
+
+#: 动作类型 → 数据库 `skill.slot` 槽位提示（避免同名动作跨槽匹配错）。
+SLOT_HINT = {
+    "basic": "basic",
+    "heavy": "basic",
+    "skill": "skill",
+    "ult": "ult",
+    "execution": "forte",
+    "intro": "intro",
+    "swap": "intro",
+}
+
+#: 动作类型默认占位时长（毫秒）。未读取用户手感配置时的全项目唯一兜底表。
+DEFAULT_DURATIONS_MS = {
+    "basic": 290,
+    "heavy": 700,
+    "skill": 520,
+    "ult": 1100,
+    "echo": 520,
+    "execution": 600,
+    "intro": 500,
+    "swap": 250,
+    "jump": 280,
+    "dodge": 320,
 }
 
 
@@ -322,6 +336,9 @@ def to_runtime(routine: Routine) -> dict:
             out["action"] = s.ref.action
         if s.ref.variant:
             out["variant"] = s.ref.variant
+        # 技能页签：沙盘按 `slot|动作名` 查实测参数，丢了就查不到（静默）。
+        if s.ref.slot:
+            out["slot"] = s.ref.slot
         # `motion` 运行时**不读**（它只管按键和图标），存在这里纯粹为了往返保真：
         # 编辑器打开一条轴再存回去，倍率不能悄悄清零 —— 账本会算成 0 伤害，
         # 而界面上一切正常。
@@ -336,9 +353,14 @@ def to_runtime(routine: Routine) -> dict:
                 out[flag] = True
         if s.expected_events:
             out["expected_events"] = list(s.expected_events)
+        # 资源事件（焰光 -40）运行时用不上，但**必须写**：
+        # 不写的话"编辑器 → 保存 → 再打开"就把玩家填的账本清空了，
+        # 而界面上一切正常，只是焰光条全变 0。
+        if s.resources:
+            out["resources"] = {name: value for name, value in s.resources}
         return out
 
-    return {
+    out = {
         "name": routine.name,
         "team_config": {str(i): n for i, n in enumerate(routine.team, start=1) if n},
         "team_aliases": _aliases_to_dict(routine.aliases),
@@ -346,6 +368,33 @@ def to_runtime(routine: Routine) -> dict:
         "opener_script": [step_dict(s) for s in routine.opener],
         "loop_script": [step_dict(s) for s in routine.loop],
     }
+    # 沙盘配置跟着剧本走。运行时不认这个键，但**换个人复用它就靠它**。
+    if routine.sandbox:
+        out["sandbox"] = routine.sandbox
+    return out
+
+
+def _resources_of(raw) -> tuple[tuple[str, float], ...]:
+    """
+    `{"焰光": -40}` / `[["焰光", -40]]` → `(("焰光", -40.0),)`。
+
+    两种都收：JSON 里写对象更好读，但列表对顺序稳定。数值转不了就跳过 ——
+    一个填坏的格子不该让整条轴读不进来。
+    """
+    if isinstance(raw, dict):
+        pairs = list(raw.items())
+    elif isinstance(raw, (list, tuple)):
+        pairs = [(p[0], p[1]) for p in raw
+                 if isinstance(p, (list, tuple)) and len(p) >= 2]
+    else:
+        return ()
+    out = []
+    for name, value in pairs:
+        try:
+            out.append((str(name), float(value)))
+        except (TypeError, ValueError):
+            continue
+    return tuple(out)
 
 
 def from_runtime(payload: dict) -> Routine:
@@ -378,13 +427,15 @@ def from_runtime(payload: dict) -> Routine:
                 ref=ActionRef(character="", type=atype,
                               action=str(item.get("action") or ""),
                               variant=str(item.get("variant") or ""),
-                              motion=float(item.get("motion") or 0.0)),
+                              motion=float(item.get("motion") or 0.0),
+                              slot=str(item.get("slot") or "")),
                 desc=str(item.get("desc") or TYPE_CN.get(atype, atype)),
                 next_char=item.get("next_char"),
                 custom_icon=str(item.get("custom_icon") or ""),
                 duration_ms=item.get("duration_ms"),
                 expected_events=tuple(item.get("expected_events") or ()),
                 flags=frozenset(f for f in KNOWN_FLAGS if item.get(f)),
+                resources=_resources_of(item.get("resources")),
             ))
         return out
 
@@ -404,10 +455,11 @@ def from_runtime(payload: dict) -> Routine:
         name = next((n for n, slot in team_index.items() if slot == current), "")
         filled.append(RoutineStep(
             ref=ActionRef(character=name, action=s.ref.action,
-                          type=s.ref.type, variant=s.ref.variant, motion=s.ref.motion),
+                          type=s.ref.type, variant=s.ref.variant,
+                          motion=s.ref.motion, slot=s.ref.slot),
             desc=s.desc, next_char=s.next_char, custom_icon=s.custom_icon,
             duration_ms=s.duration_ms, expected_events=s.expected_events,
-            flags=s.flags,
+            flags=s.flags, resources=s.resources,
         ))
         # 非切人步上的 next_char **不参与角色推进**：Director 根本不读它，
         # 跟着它切会让后面所有步都归错人。
@@ -419,4 +471,5 @@ def from_runtime(payload: dict) -> Routine:
         loop_from=loop_from,
         initial_char=int(payload.get("initial_char_index") or 1),
         aliases=_aliases_of(payload.get("team_aliases")),
+        sandbox=dict(payload.get("sandbox") or {}),
     )

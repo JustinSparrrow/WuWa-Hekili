@@ -86,15 +86,18 @@ class EchoPlan:
 
     def active_effects(self) -> list[dao.SetEffect]:
         """
-        实际生效的套装效果。**按「≤ 实际件数的最大档」取**，不是写死 2/5：
-        3.x 有 5 套是 3 件套、1 套是 1 件套，写死会漏掉。
+        实际生效的套装效果：返回所有 `pieces <= 实际件数` 的档位（按件数升序）。
+
+        鸣潮穿戴 5 件套时，2 件套与 5 件套效果**同时生效**；同时兼容 3 件套、1 件套。
         """
         counts = self.set_counts()
         out: list[dao.SetEffect] = []
         for name, n in counts.items():
-            tiers = [e for e in dao.echo_set_effects(name) if e.pieces <= n]
-            if tiers:
-                out.append(max(tiers, key=lambda e: e.pieces))
+            tiers = sorted(
+                (e for e in dao.echo_set_effects(name) if e.pieces <= n),
+                key=lambda e: e.pieces,
+            )
+            out.extend(tiers)
         return out
 
     # ---------------------------------------------------------------- 数值

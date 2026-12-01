@@ -341,6 +341,157 @@ def damage_labels_by_skill(character: str,
             conn.close()
 
 
+# ---------------------------------------------------------------- 实测参数
+
+def find_observed(character: str,
+                  conn: sqlite3.Connection | None = None
+                  ) -> dict[tuple[str, str], dict[str, float]]:
+    """
+    这个角色身上所有实测/手工参数，按 `(subject_kind, subject_key)` 分组。
+
+    键长这样：
+
+        ("skill", "ult|晨昏交替之时伤害")   → {"cast_ms": 300, "anim_ms": 1400}
+        ("param", "ult|回复协奏能量")       → {"concert": 20}
+        ("character", "")                   → {"energy_regen": 1.25}
+
+    `observed_value` 是**唯一不参与重建**的表，所以它可以放心装"我量出来的"：
+    重建配表多少次都还在。字段名不用枚举，读的人按需取。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    out: dict[tuple[str, str], dict[str, float]] = {}
+    try:
+        for kind, key, field_name, value in conn.execute(
+                """SELECT subject_kind, COALESCE(subject_key, ''),
+                          field, value
+                     FROM observed_value WHERE character_key = ?""",
+                (character,)):
+            if value is None:
+                continue
+            out.setdefault((kind, key), {})[field_name] = float(value)
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+def set_observed(character: str, subject_kind: str, subject_key: str,
+                 field_name: str, value: float | None, *,
+                 value_text: str | None = None,
+                 source: str = "manual", note: str | None = None,
+                 conn: sqlite3.Connection | None = None) -> None:
+    """
+    写一条实测参数。`value` 和 `value_text` 都为 None 表示**删掉**它，回到解包值。
+
+    必须写库而不是只写内存：这些数字是玩家在游戏里量出来的，重开编辑器就没了
+    等于白量。`source` 区分量出来的（measured）和手填的（manual），
+    以后要按可信度排序还用得上。
+
+    为什么有 `value_text`：除了时长这种数字，还要存"改过的显示名 / 图标路径 /
+    分组"这类文本。两列都留着，读的时候按用途取，不要互相覆盖。
+    """
+    from datetime import datetime
+    close = conn is None
+    conn = conn or connect()
+    try:
+        if value is None and value_text is None:
+            conn.execute(
+                """DELETE FROM observed_value
+                    WHERE character_key = ? AND subject_kind = ?
+                      AND subject_key = ? AND field = ?""",
+                (character, subject_kind, subject_key, field_name))
+        else:
+            conn.execute(
+                """INSERT INTO observed_value
+                     (character_key, subject_kind, subject_key, field, value,
+                      value_text, source, note, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(character_key, subject_kind, subject_key, field)
+                   DO UPDATE SET value = excluded.value,
+                                 value_text = excluded.value_text,
+                                 source = excluded.source,
+                                 note = excluded.note,
+                                 created_at = excluded.created_at""",
+                (character, subject_kind, subject_key, field_name,
+                 None if value is None else float(value), value_text,
+                 source, note, datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+
+
+#: 显示层覆盖能用的字段。和 `skill` 层存的实测参数（cast_ms/anim_ms/…）**共用同一批行**，
+#: 靠这个白名单分开 —— 不然读覆盖时会把"占场 300"当成"名字叫 300"。
+OVERRIDE_FIELDS = ("alias", "group", "type", "order", "hidden", "icon")
+
+
+def find_overrides(character: str,
+                   conn: sqlite3.Connection | None = None
+                   ) -> dict[tuple[str, str], dict[str, str]]:
+    """
+    显示层的覆盖：改过的动作名 / 分组 / 按键类型 / 排序 / 隐藏 / 图标。
+
+    **不新建 kind**：`observed_value` 的 CHECK 只允许 character/skill/param，
+    改它就得删库重建（SQLite 改不了约束），而那张表装的是玩家手填的数据。
+    所以复用两层：
+
+        ('skill',     "basic|第一段伤害")  → 动作级（和实测参数同一行，字段不重叠）
+        ('character', "forte")            → 分类表头（赞妮的"共鸣回路"叫"重斩"）
+
+    键里有没有 `|` 就能分清这两层：动作键一定是 `slot|动作名`。
+
+    统一返回**文本**（`value_text` 优先，没有就把数字转字符串）——
+    显示层不关心它是 300 还是 "300"。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    out: dict[tuple[str, str], dict[str, str]] = {}
+    try:
+        for kind, key, field_name, text in conn.execute(
+                """SELECT subject_kind, COALESCE(subject_key, ''), field,
+                          COALESCE(value_text, CAST(value AS TEXT))
+                     FROM observed_value
+                    WHERE character_key = ?
+                      AND subject_kind IN ('skill', 'character')""",
+                (character,)):
+            if not text:
+                continue
+            if kind == "skill" and field_name in OVERRIDE_FIELDS:
+                out.setdefault(("action", key), {})[field_name] = text
+            elif kind == "character" and key and field_name == "label":
+                out.setdefault(("category", key), {})["label"] = text
+        return out
+    finally:
+        if close:
+            conn.close()
+
+
+def ult_cost(character: str, conn: sqlite3.Connection | None = None) -> float:
+    """
+    大招要多少共鸣能量。`skill_param` 里叫「消耗共鸣能量」，59/61 个角色有。
+
+    **不要拿"能量条百分比"当数据**：每个角色的大招消耗不同
+    （赞妮 125 / 守岸人 175 / 今汐 150），按百分比算会让守岸人的轴看起来永远充不满。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        row = conn.execute(
+            """SELECT sp.value FROM skill_param sp
+                 JOIN skill s ON s.id = sp.skill_id
+                 JOIN character c ON c.id = s.character_id
+                WHERE c.name_cn = ? AND s.slot = 'ult'
+                  AND sp.label = '消耗共鸣能量'
+                  AND sp.value IS NOT NULL
+                ORDER BY sp.value DESC LIMIT 1""", (character,)).fetchone()
+        return float(row[0]) if row and row[0] else 125.0
+    finally:
+        if close:
+            conn.close()
+
+
 def list_traits(character: str,
                 conn: sqlite3.Connection | None = None) -> list[Trait]:
     """
@@ -973,7 +1124,7 @@ def skill_icon(character: str, slot: str,
 
 
 def sync_routines_from_dir(
-        directory: str | os.PathLike,
+        directory: str,
         conn: sqlite3.Connection | None = None) -> tuple[int, int, int]:
     """
     磁盘 → 库的**单向**同步。返回 `(新增, 更新, 删除)`。
@@ -1386,3 +1537,99 @@ def user_data_counts(conn: sqlite3.Connection | None = None) -> dict:
     finally:
         if close:
             conn.close()
+
+
+def _parse_attr_num(text: str | None) -> float | None:
+    if not text:
+        return None
+    try:
+        return float(str(text).strip().rstrip("%"))
+    except (TypeError, ValueError):
+        return None
+
+
+def load_user_profiles(conn: sqlite3.Connection | None = None) -> dict[str, dict]:
+    """
+    读取玩家账号库（`data/user.db`）中同步的角色真实面板、武器、共鸣链与声骸套装。
+
+    返回 `{角色中文名: {level, chain, weapon, weapon_refine, energy_regen, er_pct,
+    atk, hp, defense, crit_rate, crit_dmg, sets, main_echo}}`。
+    若 `user.db` 不存在或尚未同步，安全返回空字典，绝不抛异常。
+    """
+    from .connection import connect_user, user_db_path
+    close = conn is None
+    if conn is None:
+        if not user_db_path().exists():
+            return {}
+        try:
+            conn = connect_user(readonly=True)
+        except Exception:                        # noqa: BLE001
+            return {}
+    try:
+        rows = conn.execute(
+            "SELECT character_key, level, chain_level, weapon_key, weapon_refine, raw_json "
+            "FROM user_character"
+        ).fetchall()
+    except Exception:                            # noqa: BLE001
+        return {}
+    finally:
+        if close:
+            conn.close()
+
+    out: dict[str, dict] = {}
+    for r in rows:
+        name = r["character_key"]
+        if not name:
+            continue
+        raw = {}
+        try:
+            raw = json.loads(r["raw_json"] or "{}")
+        except (TypeError, ValueError):
+            raw = {}
+        attrs = {
+            a.get("attributeName"): _parse_attr_num(a.get("attributeValue"))
+            for a in (raw.get("roleAttributeList") or [])
+            if isinstance(a, dict) and a.get("attributeName")
+        }
+        er_pct = attrs.get("共鸣效率")
+        sets: dict[str, int] = {}
+        main_echo = ""
+        equip_list = (raw.get("phantomData") or {}).get("equipPhantomList") or []
+        for idx, ph in enumerate(equip_list):
+            if not isinstance(ph, dict):
+                continue
+            if idx == 0 and isinstance(ph.get("phantomProp"), dict):
+                main_echo = ph["phantomProp"].get("name") or ""
+            fd = ph.get("fetterDetail")
+            if isinstance(fd, dict) and fd.get("name"):
+                nm = fd["name"]
+                sets[nm] = sets.get(nm, 0) + 1
+
+        profile = {
+            "level": int(r["level"] or 0),
+            "chain": int(r["chain_level"] or 0),
+            "weapon": r["weapon_key"] or "",
+            "weapon_refine": int(r["weapon_refine"] or 1),
+            "er_pct": round(er_pct, 1) if er_pct is not None else 100.0,
+            "energy_regen": round((er_pct or 100.0) / 100.0, 4),
+            "atk": attrs.get("攻击"),
+            "hp": attrs.get("生命"),
+            "defense": attrs.get("防御"),
+            "crit_rate": attrs.get("暴击"),
+            "crit_dmg": attrs.get("暴击伤害"),
+            "sets": sets,
+            "main_echo": main_echo,
+        }
+        out[name] = profile
+        # 库街区里漂泊者若带属性名（或统称「漂泊者」），做兼容索引
+        if name == "漂泊者":
+            attr_name = ((raw.get("role") or {}).get("attributeName") or "").strip()
+            if attr_name:
+                out.setdefault(f"漂泊者·{attr_name}", profile)
+    return out
+
+
+def load_hit_resources() -> dict[str, dict[tuple[str, str], tuple[float, float]]]:
+    """全角色官方解包命中回能与命中协奏（转交 `storage.raw_hits` 统一出口）。"""
+    from .raw_hits import load_hit_resources as _load
+    return _load()

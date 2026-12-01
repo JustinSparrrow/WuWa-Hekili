@@ -61,13 +61,12 @@ class TestBaseStats(unittest.TestCase):
 
 
 class TestSetEffects(unittest.TestCase):
-    """套装按「≤ 实际件数的最大档」取，不写死 2/5。"""
+    """套装返回所有 `pieces <= 实际件数` 的档位（5 件套同时吃 2 件 + 5 件）。"""
 
     def test_five_piece(self):
         plan = standard_plan("凌冽决断之心")
         effs = plan.active_effects()
-        self.assertEqual(len(effs), 1)
-        self.assertEqual(effs[0].pieces, 5)
+        self.assertEqual([e.pieces for e in effs], [2, 5])
 
     def test_mixed_counts(self):
         """

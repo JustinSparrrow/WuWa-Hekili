@@ -1,41 +1,17 @@
 """
-axis — 战斗轴模拟模块
+axis —— 战斗轴模块（排轴沙盘、校正台、格式转换、伤害账本与只读时间轴）。
 
-和 `hekili`（实时提示悬浮窗）是两个独立模块，只共享 `tools/` 里的开发工装。
+模块内部结构
+------------
+- `catalog.py`  动作树装配、图标池、按键推断、实测参数与校正台覆盖应用
+- `editor.py`   排轴编辑器 HTML 渲染与导出（前端模板在 `web/editor.{html,css,js}`）
+- `admin.py`    动作校正台后端逻辑与渲染（前端模板在 `web/admin.{html,css,js}`）
+- `serve.py`    本地 HTTP 服务（127.0.0.1），对接主程序与浏览器
+- `convert.py`  编辑器 JSON ⇄ `storage.contracts.Routine` 契约转换
+- `ledger.py`   轴伤害账本核心计算（CLI 薄壳在 `tools/checks/axis_ledger.py`）
+- `timeline.py` 只读时间轴预览网页
 
-职责边界：
-
-    hekili/    照着剧本提示"下一步按哪个键"——它不判断剧本对不对
-    axis/      判断"这条轴能不能打出来、打多少"——它不负责提示
-
-**抓取和建库不在这里**。`factory/`（配表抓取 → combat.db）和 `kurobbs/`
-（玩家账号 → user.db）v3.47 已移到仓库顶层 —— 它们和"轴"没关系，
-当初放进来是历史遗留。这个模块只剩：编辑器（editor/serve）、
-格式转换（convert）、时间轴预览（timeline）。
-
-现在的状态（v3.15）：
-
-    data/combat.db        22 表 4 视图；61 角色 / 98 武器 / 187 声骸 / 549 技能
-    data/combat/_raw/     解包 JSON 原文（等级曲线的唯一原料，**不是缓存**）
-    timeline.py           剧本 + 时长表 → 时间轴网页
-    editor.py             单页排轴编辑器（配队 / 拖拽 / 循环起点 / 导出）
-    serve.py              编辑器的本地服务 —— 页面「保存到项目」的那条路
-    convert.py            编辑器格式 ⇄ 契约 ⇄ 运行时剧本
-
-**编辑器是主入口**。`hekili` 那边的「新建轴 / 编辑这条轴」在 v3.32 之后
-都开这个网页（`shell/axis_editor.py`），不再用黑话对话框 ——
-那边拖的是库里的具体动作，带倍率，而且导出的就是运行时剧本。
-
-还没有的：模拟器本体。它要回答的是"这一步此刻打得出来吗"——判据是
-协奏能量够不够、CD 到没到、形态前置做了没有，**不是**动作时长。
-（v3.9 试过拿社区帧数据填时长，那条路整体回退；现在时长只当闸门参数用，
-轴总长不再是指标。）
-
-steps → DSL 那层转换已经有了（`convert.py`）：编辑器导出的 `{char, action}`
-经 `storage.contracts.to_runtime` 补出 `next_char` 和两段切分。
-**转换只在 Python 里做一份**，网页不自己拼运行时剧本。
-
-模块内不 import hekili 的界面层（ui/），只允许用 utils 里不依赖 Qt 的部分
-（paths / logger / config_manager）。理由和 core 不 import ui 一样：
-模拟要能脱离窗口单测。
+边界约束
+--------
+不 import `modules.hekili` 或 `PySide6`，所有持久化与跨模块契约走 `modules.storage`。
 """

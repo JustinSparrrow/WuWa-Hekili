@@ -24,7 +24,7 @@ from modules.hekili import api as hekili_api
 from modules.hekili.controller import HekiliController
 from app.bridges import axis_editor
 from app.page import Page
-from app.widgets import h1, hint, muted
+from app.ui.page_widgets import h1, hint, muted
 from app.ui.card import Card
 
 ROLE_NAME = Qt.ItemDataRole.UserRole
@@ -109,8 +109,9 @@ class HekiliPage(Page):
         self._btn_settings.clicked.connect(self._controller.show_settings)
         right.body.addWidget(self._btn_settings)
 
+        self._factory_win = None
         self._btn_factory = QPushButton("素材工坊")
-        self._btn_factory.clicked.connect(self._controller.show_factory)
+        self._btn_factory.clicked.connect(self._on_open_factory)
         right.body.addWidget(self._btn_factory)
 
         right.body.addStretch(1)
@@ -229,3 +230,17 @@ class HekiliPage(Page):
             return
         hekili_api.set_active(r.name, not getattr(r, "is_active", True))
         self.on_show()
+
+    def _on_open_factory(self):
+        """按需打开素材工坊（数据生产层窗口由外壳装配，不让 hekili 反向依赖 pipelines）。"""
+        if self._factory_win is None:
+            from pipelines.assets.window import AssetFactoryWindow
+            from app.ui.widgets import clear_pixmap_cache
+            self._factory_win = AssetFactoryWindow()
+
+            def _refresh(_rel_path: str):
+                clear_pixmap_cache()
+                self._controller.invalidate_icons()
+
+            self._factory_win.icon_saved.connect(_refresh)
+        self._factory_win.show()

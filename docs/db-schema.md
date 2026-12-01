@@ -3,11 +3,11 @@
 > 生成于 2026-11-30。DDL 唯一真相是 `storage/schema.sql`，视图是 `storage/views.sql`。
 > 本文只是**读图用**，改了表结构请回来同步。
 
-23 张表 + 6 个视图。按 `schema.sql` 的分域约定：
+22 张表 + 4 个视图。按 `schema.sql` 的分域约定：
 
 | 域 | 规则 | 表 |
 |---|---|---|
-| **配表域** | 只读，从解包重建，挂 `dataset_id` 且 `ON DELETE CASCADE` | character / skill / skill_param / chain / weapon / weapon_refine / echo / echo_set / echo_set_effect / echo_set_member / skill_icon / action_time |
+| **配表域** | 只读，从解包重建，挂 `dataset_id` 且 `ON DELETE CASCADE` | character / skill / skill_param / chain / weapon / weapon_refine / echo / echo_set / echo_set_effect / echo_set_member / skill_icon |
 | **用户域** | 可编辑，重抓配表**绝不动**，用文本业务键 | routine / observed_value / playbook |
 | **账号域** | 单独一个库 `data/user.db`，**不进版本库** | account / user_character / user_echo |
 | **字典 / 参数** | 手工维护，不挂 dataset | element / weapon_type / dataset / echo_intensity / echo_main_stat / echo_substat |
@@ -133,13 +133,6 @@ erDiagram
     text path "正文在磁盘"
     text text_kind "caption/asr"
   }
-  action_time {
-    int id PK
-    int dataset_id FK "问题就在这"
-    int character_id FK
-    text action_type
-    int duration_ms
-  }
 ```
 
 四张用户表都**故意不挂外键**：重建配表时自增 id 会重排，挂级联会把玩家数据一起删掉。
@@ -182,11 +175,10 @@ erDiagram
 
 | 对象 | 行数 | 读者 | 结论 |
 |---|---|---|---|
-| **`action_time`** | 0 | `dao.action_time()`（没有调用方） | **建议删表 + 删函数**。① 从未写入过；② 它挂了 `dataset_id`，重建配表时会 `CASCADE` 清空 —— 人工实测数据本就该按用户域存（`observed_value` 才是正确归宿） |
-| ~~`user_echo`~~ | 0 | — | **已迁到 `data/user.db`**（v3.13）。它属于账号隐私，而这个库跟着仓库走 |
-| **`observed_value`** | 0 | 设计中的实测值归宿 | **保留**。文本业务键 + 不挂级联，是对的；只是还没开始填 |
-| `v_cooldown` | 156 | **零引用** | 死视图（时间标定回退后没人读），建议删 |
-| `v_weapon` | 98 | **零引用** | 死视图，`dao` 直接查 `weapon` 表 |
+| ~~`action_time`~~ | — | — | **已删**（时间标定回退时一起删的）。人工实测的时长现在存 `observed_value` —— 它不挂 `dataset_id`，重建配表不会被 `CASCADE` 清空 |
+| ~~`user_echo`~~ | — | — | **已迁到 `data/user.db`**（v3.13）。它属于账号隐私，而这个库跟着仓库走 |
+| ~~`v_cooldown`~~ / ~~`v_weapon`~~ | — | — | **已删**：零引用的死视图 |
+| **`observed_value`** | 随使用增长 | 沙盘（占场/脱手/回能）+ 校正台（改名/分组/图标） | **核心表**。文本业务键 + 不挂级联，重建配表多少次都还在 |
 | `v_concert` | 283 | 1 处 | 留着，`calc` 读协奏值 |
 | `character_tag` | 208 | 仅 `gen_review_page.py` | 运行时不用，是"生成页"的素材，留着 |
 | `character_trait` | 488 | 仅 `dao.get_character_traits()` | 同上，角色面板用 |
@@ -194,6 +186,8 @@ erDiagram
 
 ### 有内容但要注意的
 
-- `skill_icon`（481 行）**不是**运行时找图的入口，运行时直接扫目录；这张表用于查缺和打包自检
+- `skill_icon` **当前是 0 行**：图标路径的权威来源是 `skill.icon`（解包原文），
+  这张表只在建库时按需填；空了不影响 editor/运行时（它们会退回扫目录）。
+  查缺和打包自检读的就是这里，为空时那两条检查等于没跑
 - `weapon.is_cosmetic` 有 36 行是皮肤（`八千古`、`投影`系列），查询必须 `WHERE is_cosmetic = 0`
 - `echo.cost` 有 140 行是**补出来的**（配表缺 intensity），必须看 `cost_source` 才知道怎么补的

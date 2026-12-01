@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>合轴沙盘</title><style>__CSS__</style></head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">合轴沙盘</div>
+    <div id="pick"><button id="btnPick" class="big">＋ 选择配队</button>
+      <p class="hint">选 3 个角色。左栏动作拖到右边泳道 = 追加；
+        点动作右边的 ✎ 填它的「占场 / 脱手」——填一次，所有轴共用。</p></div>
+    <!-- 动作搜索：技能名/段数/形态关键词/描述全文都能搜。
+         61 个角色 × 每个十几个动作，光靠眼睛找"哪一段蓄力"太难。 -->
+    <input id="sideQ" class="side-q" type="search" placeholder="搜动作：蓄力 / 机兵 / 第2段 …">
+    <div id="cards"></div>
+  </aside>
+  <main class="main">
+    <div class="bar">
+      <button id="btnOpen">打开</button>
+      <button id="btnImport">导入文件</button>
+      <span class="sep"></span>
+      <button id="btnSave" class="primary">保存到项目</button>
+      <button id="btnRuntime">导出运行时剧本</button>
+      <button id="btnExport">导出编辑器 JSON</button>
+      <span class="sep"></span>
+      <button id="btnCfg">沙盘设置</button>
+      <button id="btnLedger" title="按当前配队和动作名估算裸装伤害与角色占比">伤害账本</button>
+      <button id="btnAdmin" title="改左栏里的动作名、分组、图标">校正台</button>
+      <button id="btnClear">清空</button>
+      <span id="stat" class="stat"></span>
+      <span class="tip">左栏拖进来 = 追加到末尾 · 表格拖行 = 调顺序 · 双击方块删除</span>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="tl" id="tlBox">
+      <div class="tl-tools">
+        <span class="zl">缩放</span>
+        <button class="zbtn" data-z="60">0.5×</button>
+        <button class="zbtn on" data-z="120">1×</button>
+        <button class="zbtn" data-z="240">2×</button>
+        <span class="sep"></span>
+        <label class="tin">目标 <input id="loopTarget" type="number" step="0.5" min="1"></label>
+        <label class="tin">切人CD <input id="swapCd" type="number" step="50" min="0"></label>
+        <span class="sep"></span>
+        <label class="tin">启动 <input id="cutIn" type="number" min="0" step="1"></label>
+        <span class="tin" id="cutOut">循环 —</span>
+        <span class="snap" id="snap"></span>
+      </div>
+      <div class="tl-scroll" id="tlScroll">
+        <div class="tl-canvas" id="canvas">
+          <div class="rrow"><div class="lab"></div><div class="stage" id="stage"></div></div>
+          <div class="rrow"><div class="lab"></div><div class="ruler" id="ruler"></div></div>
+          <div id="lanes"></div>
+          <div class="rrow reshead"><div class="lab">资源 / 能量</div><div class="resline"></div></div>
+          <div id="resLanes"></div>
+          <div class="rrow reshead" id="buffHead"><div class="lab">Buff 覆盖</div><div class="resline"></div></div>
+          <div id="buffLanes"></div>
+          <div class="ph" id="ph"></div>
+          <div class="loopline" id="loopline"></div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="insp" id="insp"></div>
+    <div class="table" id="table">
+      <div class="thead">
+        <span>#</span><span>角色</span><span>动作</span>
+        <span>标记</span><span class="num">倍率</span><span class="num">协奏</span><span class="num">回能</span><span class="num">占场</span><span></span>
+      </div>
+      <div class="notice" id="notice"></div>
+      <div class="tbody" id="rows"></div>
+    </div>
+    <div class="empty" id="emptyHint">左边选好角色后，把动作拖到上面的时间轴</div>
+    <input type="file" id="fileIn" accept=".json" hidden>
+  </main>
+</div>
+
+<div class="menu" id="menu"></div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="modal-h"><b>选择配队</b><span class="hint">点角色填入当前槽位</span>
+      <button id="btnClose" class="x">✕</button></div>
+    <div class="slots" id="slots"></div>
+    <div class="search"><input id="q" placeholder="搜角色名 / 英文名"></div>
+    <div class="grid" id="grid"></div>
+    <div class="modal-f"><button id="btnDone" class="primary">完成</button></div>
+  </div>
+</div>
+
+<div class="mask" id="maskOpen">
+  <div class="modal narrow">
+    <div class="modal-h"><b>打开项目里的轴</b><span class="hint" id="openHint"></span>
+      <button id="btnOpenClose" class="x">✕</button></div>
+    <div class="list" id="routineList"></div>
+  </div>
+</div>
+
+<div class="mask" id="maskCfg">
+  <div class="modal wide">
+    <div class="modal-h"><b>沙盘设置</b>
+      <span class="hint">充能效率 / 大招消耗 / 自定义资源与规则（跟着这条轴存）</span>
+      <button id="btnCfgClose" class="x">✕</button></div>
+    <div class="cfg" id="cfgBody"></div>
+    <div class="modal-f"><button id="btnCfgDone" class="primary">完成</button></div>
+  </div>
+</div>
+<script>const P = __DATA__;const SERVER = __SERVER__;__JS__</script>
+<script>__DATA__</script>
+</body></html>

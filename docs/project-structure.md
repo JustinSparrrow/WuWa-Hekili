@@ -1,110 +1,94 @@
 # 项目结构
 
-```
+```text
 WuWa_Hekili/
-├── main.py                 薄入口：加 sys.path，转交 app.bootstrap（打包也用它）
-├── pyproject.toml          工具配置（ruff / 测试路径），**不用于 pip install**
-├── build.bat               一键打包（版本号只在文件顶部改一处）
-├── requirements.txt        运行依赖
+├── main.py                      薄入口：注入 sys.path，转交 app.bootstrap（打包入口）
+├── pyproject.toml               工具配置（ruff / unittest），不用于 pip install
+├── build.bat                    一键打包脚本（GBK 编码，版本号在顶部单点修改）
+├── requirements.txt             运行依赖
 │
-├── app/                        【外壳】只管 Qt 窗口与装配，不含业务
-│   ├── bootstrap.py            启动装配表（原 shell/app.py）
-│   ├── main_window.py          主窗口 + 左导航
-│   ├── nav.py / page.py / widgets.py
-│   ├── bridges/axis_editor.py  本地 HTTP 服务 ↔ Qt 信号
-│   ├── pages/                  home / hekili / calc / account
-│   ├── ui/                     theme / frame / card / widgets（共享表现层）
-│   └── assets/input/           按键图标（纯 UI 资源，跟界面走）
+├── app/                         【外壳层】只管 Qt 窗口、页面与装配，不含业务
+│   ├── bootstrap.py             启动与信号装配表
+│   ├── main_window.py           主窗口 + 左导航
+│   ├── nav.py / page.py         导航与页面基类
+│   ├── bridges/axis_editor.py   本地 HTTP 服务 ↔ Qt 信号桥接
+│   ├── pages/                   home / hekili_page / calc_page / account_page
+│   ├── ui/                      共享表现层：theme / frame / card / widgets / page_widgets
+│   └── assets/input/            按键提示图标（纯 UI 资源）
 │
-├── modules/                    【业务】不依赖 app/，能脱离 Qt 跑和单测
-│   ├── storage/                唯一 SQL 出口 + 跨模块契约
-│   │   ├── contracts.py        Routine / RoutineStep / TYPE_CN / ICON_PREFIX
-│   │   ├── dao.py              查询函数（返回 dataclass）
-│   │   ├── schema.sql          22 表
-│   │   ├── views.sql           4 视图
-│   │   └── connection.py       连接 / WAL / 三个根的入口
-│   ├── calc/                   配装计算（纯数值）
-│   │   ├── core/               zones panel scaling build resources
-│   │   ├── sources/            buff_parse echo chain passive outro effects
-│   │   ├── analysis/           damage compare support team audit verify
-│   │   └── cli.py              命令行（唯一允许 calc → report 的地方）
-│   ├── axis/                   战斗轴
-│   │   ├── editor.py           排轴编辑器（单页 HTML）
-│   │   ├── serve.py            本地服务（127.0.0.1）
-│   │   ├── convert.py          编辑器格式 ⇄ 契约 ⇄ 运行时剧本
-│   │   └── timeline.py         只读时间轴预览
-│   ├── report/                 静态网页渲染（原 calc/render）
-│   └── hekili/                 连招提示（纯代码，不含数据）
+├── modules/                     【核心业务层】不依赖 app/，可脱离 Qt 独立单测
+│   ├── storage/                 唯一 SQL / 数据出口 + 跨模块契约
+│   │   ├── contracts.py         Routine / RoutineStep / ACTION_TYPES / TYPE_CN / SLOT_HINT / DEFAULT_DURATIONS_MS
+│   │   ├── dao.py               查询与写入函数（返回 dataclass，含 user_profiles / hit_resources）
+│   │   ├── raw_hits.py          官方 `_raw` skill.damage 命中协奏与基础回能读取器
+│   │   ├── connection.py        连接 / WAL / 数据目录与输出目录入口
+│   │   └── schema.sql / views.sql / user_schema.sql / seed_echo_stats.sql
+│   ├── calc/                    配装与伤害计算（纯数值）
+│   │   ├── core/                zones / panel / scaling / build / resources / tune_break
+│   │   ├── sources/             buff_parse / action_type / echo / chain / passive / outro / effects
+│   │   ├── analysis/            damage / compare / support / team / audit / verify
+│   │   └── cli.py               命令行入口
+│   ├── axis/                    战斗轴与排轴沙盘（不 import hekili / Qt）
+│   │   ├── catalog.py           角色动作树装配、图标池、按键推断与覆盖应用
+│   │   ├── buffs.py             自动提取角色延奏/大招/固有/链/武器/套装持续 Buff
+│   │   ├── editor.py            排轴编辑器页面组装与静态导出
+│   │   ├── admin.py             动作校正台后端逻辑与页面渲染
+│   │   ├── serve.py             本地 HTTP 服务（127.0.0.1）
+│   │   ├── convert.py           编辑器 JSON ⇄ Routine 契约转换
+│   │   ├── ledger.py            轴伤害账本核心计算
+│   │   ├── timeline.py          只读时间轴网页渲染
+│   │   └── web/                 前端模板与脚本（editor.{html,css,js} / admin.{html,css,js}）
+│   ├── report/                  静态 HTML 报表渲染（atlas / entry / outro_page / report）
+│   └── hekili/                  实时连招提示（纯代码包，不含运行期数据）
 │       ├── api.py / controller.py
-│       ├── core/               director script_parser
-│       ├── ui/                 overlay_window settings_window
-│       └── utils/              paths config input_listener asset_manager
+│       ├── core/                director / script_parser / routine_lint
+│       ├── ui/                  overlay_window / settings_window
+│       └── utils/               paths / config_manager / input_listener / asset_manager / character_meta / logger
 │
-├── pipelines/                  【数据生产】不参与日常运行
-│   ├── factory/                抓配表 → _raw → combat.db
-│   ├── kurobbs/                玩家账号 → user.db
-│   └── asset_factory/          素材工坊（隔离 cv2，单独入口）
+├── pipelines/                   【数据生产层】不参与日常运行，按职责分三类
+│   ├── combat/                  配表抓取、攻略采集与 combat.db 建库（含 db/*.json 映射表）
+│   ├── assets/                  官方图标抓取/索引与录像裁图素材工坊（window.py + factory_config.json）
+│   └── kurobbs/                 玩家账号数据同步（写 data/user.db）
 │
-├── data/                       【数据】全部运行期数据，与源码分离
-│   ├── combat.db               配表库（可重建，进版本库）
-│   ├── user.db                 玩家账号（gitignore）
-│   ├── config.json             用户配置（gitignore，首次启动生成）
-│   ├── configs/routines/       剧本（可分享，进版本库）
-│   ├── logs/                   运行日志（gitignore）
-│   ├── combat/                 _raw 原文 + 攻略档 + 人工维护的 JSON 补丁
-│   ├── icons/                  characters（旧，含 _general）+ skills（新扁平库）
-│   └── video/                  录像源（gitignore）
+├── tools/                       【开发与运维工装】
+│   ├── build/                   打包辅助（make_version / make_zip / size_report / pack_context）
+│   ├── checks/                  检查与压测（axis_ledger / check_input_ids / coverage / mem_bench / mem_probe / playbook_audit）
+│   ├── assets/                  预览底图（backdrop.jpg）
+│   └── open_axis_editor.py / preview_axis.py / preview_ui.py / scaffold.py
 │
-├── tests/                      【测试】按归属分目录，一条命令跑完
-│   ├── storage/  calc/  hekili/
-│   └── __init__.py             让 discover 能进子目录
+├── data/                        【运行期数据】与源码彻底分离
+│   ├── combat.db                配表库（可重建，进版本库）
+│   ├── user.db                  玩家账号库（gitignore）
+│   ├── config.json              用户配置（gitignore，首次运行生成）
+│   ├── configs/routines/        剧本 JSON
+│   ├── combat/                  _raw 原文、攻略档与人工维护的 JSON 配置
+│   ├── icons/                   skills（官方扁平图库）+ characters（头像与通用图）
+│   └── logs/ / video/           日志与录屏源（gitignore）
 │
-├── tools/                  开发工装（factory / checks / build）
-└── docs/                   文档（本目录）
+├── tests/                       【测试层】与 modules/ 严格镜像
+│   ├── storage/                 数据层测试
+│   ├── calc/                    配装与伤害计算测试
+│   ├── axis/                    轴转换、目录、账本、时间轴与本地服务测试
+│   ├── hekili/                  状态机、解析器与资源管理测试
+│   └── integration/             编辑器 → 契约 → 实战状态机端到端测试
+│
+├── out/                         【生成物统一出口】report/ / preview/ / context/（gitignore）
+└── docs/                        【现行文档】架构、公式、表结构与开发规范
 ```
 
 ## 依赖方向只能朝下
 
+```text
+app ──→ modules/{hekili, axis, calc, report} ──→ modules/storage ──→ sqlite3
+ └─→ app/ui（共享表现层，不依赖业务逻辑）
 ```
-shell ──→ 模块入口（calc.render / hekili.api）──→ 模块内部 ──→ storage ──→ sqlite3
-  └────→ ui（共享表现层，谁都能用，它不依赖任何人）
-```
 
-四条约定，改代码前值得知道：
+四条硬约定：
 
-1. **模块不认识外壳**：`hekili` / `calc` 里不许出现 `import shell`。需要"打开某个窗口/弹个提示"时
-   发信号或返回值，由外壳决定怎么做。
-2. **不用门面文件装样子**：外壳直接 import 模块里干活的函数
-   （`calc.render.report.write_character`、`hekili.api.list_routines`），不为了"对外"再包一层。
-   判据是**谁会因此改代码** —— 有外部消费者、契约不能变时才需要门面；自用项目只有一个调用点，
-   包一层只让改名要改两处。`calc/api.py` 原来那层就是纯转发，v3.6 已删。
-   `hekili/api.py` 留着是因为里面真有活（剧本路径解析、健康度汇总、导出临时文件）。
-3. **两个根别混**：`package_root()` 是 `hekili/`（assets/configs/logs 挂在这儿），
-   `repo_root()` 是仓库根（只有 `tools/` 和测试用）；数据一律走
-   `storage.connection.data_dir()` / `icons_dir()`。**不要用 `dirname` 数层数。**
-4. **改完跑测试**：`calc` 155 项 + `hekili` 89 项 + `storage` 7 项，见各自 `tests/README.md`。
-   覆盖率：`python tools/checks/coverage.py --html`。
-
-## 为什么 SQL 只写在 `storage/dao.py`
-
-散出去之后，换个库或改个口径要改多处，而且**必然改漏**。
-具体的坑是口径不一致：`v_action.effective = COALESCE(实测, 解包)` 这种取数规则
-如果在两个文件里各写一遍，一个写了 `COALESCE`、一个没写，结果差一截，但两边都能跑、都不报错。
-
-配套的两条：
-
-- **DAO 按问题分，不按表分**（`find_actions(...)` 而不是 `CharacterDAO`），返回 dataclass 不返回 dict。
-- **"独立模块" = 能单独启动、能单独测试、业务不互调**，不是"连公共库都不能用"。
-  各写一套的真正代价同样是语义漂移。
-
-## 素材取舍
-
-按「**默认通用、按需专属**」取舍，判据是「这张图会随角色变化吗」：
-
-- 普攻 / 重击按武器类型落到 `_general`（单手剑、迅刀、长刃……）
-- 技能 / 解放 / 头像 / 回路**必须专属**
-- 声骸 / 跳跃 / 闪避 / 协奏值**通用**
-
-图标来源是社区解包镜像（`static.nanoka.cc`），批量下载见 `python tools/factory/icon_fetcher.py`。
-查找是三级降级：角色专属 → 关键字匹配（`normal_2` / `skill_3` 这类）→ 通用。
-`modules/hekili/core/routine_lint.py` 能打印每一步素材到底从哪来（`explain_icon_path`）。
+1. **业务模块边界清晰**：`modules/` 下严禁 `import pipelines` 或 `import tools`；`hekili` 与 `axis` 互不 import；外壳 `app/` 负责页面与窗口的最终装配（包括按需打开 `pipelines/assets/window.py` 素材工坊）。
+2. **SQL 与契约收口在 `modules/storage/`**：所有 SQL 只写在 `modules/storage/dao.py`，跨模块轴数据与常量收口在 `modules/storage/contracts.py`。
+3. **路径根统一入口**：
+   - `modules.storage.connection.repo_root()` / `data_dir()` / `icons_dir()` / `out_dir()` / `report_out_dir()`
+   - `modules.hekili.utils.paths.repo_root()` / `data_root()` / `app_root()`
+   - 严禁靠数 `dirname` 层数定位根目录。
+4. **改完跑全量测试**：`python -m unittest discover -s tests -p "test_*.py"`。

@@ -22,7 +22,7 @@ exclude = [
     "data",
     "WuWa_Hekili_v2.3",
     ".workbuddy",
-    "pipelines/factory/db",
+    "pipelines/combat/db",
 ]
 
 [tool.ruff.lint]

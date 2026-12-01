@@ -21,7 +21,7 @@ from PySide6.QtCore import QProcess
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
 
 from app.page import Page
-from app.widgets import h1, hint, muted
+from app.ui.page_widgets import h1, hint, muted
 from modules.storage import dao
 from modules.storage.connection import repo_root
 from app.ui.card import Card

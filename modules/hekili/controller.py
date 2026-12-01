@@ -69,7 +69,6 @@ class HekiliController(QObject):
 
         # 子窗口：按需创建
         self.settings_win = None
-        self.factory_win = None
 
     # ============================================================ 懒加载窗口
 
@@ -79,27 +78,10 @@ class HekiliController(QObject):
             self.settings_win.config_saved.connect(self.on_config_reload)
         return self.settings_win
 
-    def _get_factory_win(self):
-        # 素材工坊只有做素材时才用，懒加载 —— 它要 import cv2 并扫一遍角色目录
-        if self.factory_win is None:
-            from pipelines.asset_factory.window import AssetFactoryWindow
-            self.factory_win = AssetFactoryWindow()
-            # 裁完图要让图标解析重新来过：`AssetManager` 按 `(角色, 槽位)` 缓存了
-            # 解析结果，不清的话新图不会出现（缓存里存的是上一次的 None 或旧路径）。
-            self.factory_win.icon_saved.connect(self._on_icon_saved)
-        return self.factory_win
-
-    def _on_icon_saved(self, _rel_path: str):
-        """素材工坊裁完一张图。清缓存 + 刷新悬浮窗。"""
+    def invalidate_icons(self):
+        """外部素材更新后（如素材工坊裁图入库），清图标解析缓存并刷新悬浮窗。"""
         if self.asset_mgr is not None:
             self.asset_mgr.clear_cache()
-        # Qt 的 `QPixmap` 缓存是**进程级**的，按路径存。素材工坊覆盖同一路径的 png 时，
-        # 只清 `AssetManager` 的解析缓存不够 —— 图还是旧那张。
-        try:
-            from app.ui.widgets import clear_pixmap_cache
-            clear_pixmap_cache()
-        except Exception:                        # 打包版 / 单测里可能没有 UI
-            pass
         if self.overlay is not None:
             self.refresh_ui(is_advance=False)
 
@@ -107,9 +89,6 @@ class HekiliController(QObject):
 
     def show_settings(self):
         self._get_settings_win().show()
-
-    def show_factory(self):
-        self._get_factory_win().show()
 
     # ================================================================ 生命周期
 

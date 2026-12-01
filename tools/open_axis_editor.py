@@ -52,15 +52,24 @@ def main() -> int:
     ap.add_argument("--no-open", action="store_true", help="不自动开浏览器")
     args = ap.parse_args()
 
+    from modules.hekili.core.director import read_durations
+    from modules.hekili.utils.config_manager import config
+    durations = read_durations(config)
+    char_durations = config.get("timing.character_durations", {}) or {}
+
     if args.static:
-        path = editor.write(OUT)
+        path = editor.write(OUT, durations=durations, char_durations=char_durations)
         print(path)
         if not args.no_open:
             webbrowser.open("file:///" + path.replace("\\", "/"))
         return 0
 
     from modules.axis import serve
-    srv = serve.EditorServer(on_saved=lambda n: print(f"[saved] {n}", flush=True))
+    srv = serve.EditorServer(
+        on_saved=lambda n: print(f"[saved] {n}", flush=True),
+        durations=durations,
+        char_durations=char_durations,
+    )
     url = srv.start()
     print(url, flush=True)
     if not args.no_open:

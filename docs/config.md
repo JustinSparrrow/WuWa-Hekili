@@ -1,6 +1,6 @@
 # 配置
 
-`config.json` 在项目根（打包后在 exe 旁边），首次运行自动生成。**不入版本库** ——
+`data/config.json` 在数据目录下（打包后在 exe 同级的 `data/`），首次运行自动生成。**不入版本库** ——
 每个人的按键映射、窗口位置、手感参数都不一样。
 
 ```jsonc
@@ -57,5 +57,4 @@
 3. 把数字填回 `durations_ms`，再把 `enabled` 打开。
 
 关闭时间轴时的间隔就是你的自然节奏，虽然混了反应时间，但比凭空猜准得多。
-这条流程目前还得手抄日志 —— 自动回写是
-[gaps-assessment.md](gaps-assessment.md) 里的"时长自标定"。
+这条流程目前还得手抄日志 —— 后续演进见 [known-issues.md](known-issues.md)。

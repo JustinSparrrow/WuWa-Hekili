@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>校正台 · 动作名与图标</title><style>__CSS__</style></head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">校正台</div>
+    <p class="hint">左边选角色。改的是<b>显示层</b>：左栏叫什么、归哪一组、用哪张图。
+      倍率、按键判定、导出的剧本字段都不动。</p>
+    <input id="q" type="search" placeholder="搜角色 / 英文名">
+    <div id="chars" class="chars"></div>
+  </aside>
+  <main>
+    <div class="bar">
+      <b id="title">选一个角色</b>
+      <span id="sub" class="hint"></span>
+      <label class="tog"><input id="showHidden" type="checkbox"> 连隐藏的一起看</label>
+      <span id="stat" class="stat"></span>
+      <a class="link" href="/" target="_blank">打开排轴编辑器 →</a>
+    </div>
+    <div id="body" class="body"></div>
+  </main>
+</div>
+<div id="mask" class="mask"><div class="modal">
+  <div class="modal-h"><b>选图标</b><span id="iconCount" class="hint"></span>
+    <input id="iq" type="search" placeholder="搜资源名，如 Zanni / F1">
+    <button id="mx" class="x">✕</button></div>
+  <div id="grid" class="grid"></div>
+</div></div>
+<script>__DATA__</script>
+<script>__DATA__</script>
+</body></html>

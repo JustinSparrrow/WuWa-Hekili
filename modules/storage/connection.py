@@ -1,18 +1,9 @@
 """
-数据库连接。
+数据库连接与统一目录出口。
 
-为什么这个包存在
-----------------
-三个模块（hekili / axis / calc）都要读同一份配表。如果每个模块自己写一套
-查询，最致命的问题不是代码量，是**语义漂移**：比如 axis 查协奏值走
-`COALESCE(实测, 解包)`，calc 忘了 COALESCE 直接取原值，两边算出来的轴评分
-差几个百分点，而看起来都"合理"，这种 bug 查三天都不一定查得出来。
-
-所以所有 SQL 只允许出现在 storage/ 里。这不是耦合 —— 它不含任何业务判断，
-不依赖任何模块，位置等同于 `import sqlite3`。
-
-依赖方向（只允许朝下）：
-    hekili / axis / calc  →  storage  →  sqlite3
+所有 SQL 读写经由 `modules/storage/dao.py` 执行，本文件提供：
+- 路径根：`repo_root()` / `data_dir()` / `db_path()` / `user_db_path()` / `icons_dir()` / `out_dir()` / `report_out_dir()`
+- 连接初始化：`connect()`（开启 WAL 与外键）、`connect_user()`（自动建表补列）、`ensure_schema()`、`recreate_views()`、`seed_static()`
 """
 
 from __future__ import annotations

@@ -102,7 +102,9 @@ def buffs_from(character: str) -> tuple[list[E.Effect], list[str]]:
     out = [
         E.Effect(zone=b.zone, value=b.value, source=f"{character}·{o.title}",
                  damage_type=b.damage_type, element=b.element,
-                 scope=b.scope, variant=b.variant, note=b.clause[:40])
+                 scope=b.scope, variant=b.variant,
+                 conditional=b.conditional, note=b.clause[:40],
+                 duration=b.duration, cooldown=b.cooldown, stacks=b.stacks)
         for b in o.gains
     ]
     notes = []
@@ -160,14 +162,14 @@ def compute_team(members: list[Member], main_index: int = 0, *,
     result = TeamResult(main=main.character, damage=full.total, solo=solo.total,
                         effects=len(all_effects), notes=notes)
 
-    # 留一法：去掉他之后掉多少。不依赖计算顺序，且天然带边际递减
+    # 留一法：去掉他之后掉多少（用未取整的 raw 计算，避免 0.1 舍入放大误差）
     for name, _ in groups:
         rest = [e for n, g in groups if n != name for e in g]
         without = D.compute(build, motion=motion, damage_type=damage_type,
                             enemy=enemy, extra_effects=rest)
-        if without is None or not without.total:
+        if without is None or not without.raw:
             continue
-        result.contributions.append((name, full.total / without.total - 1.0))
+        result.contributions.append((name, full.raw / without.raw - 1.0))
 
     result.contributions.sort(key=lambda x: -x[1])
     return result

@@ -32,8 +32,8 @@ import json
 import sys
 
 from modules.storage.contracts import (TYPE_CN, KNOWN_FLAGS, ActionRef, Routine,  # noqa: F401
-                               RoutineStep, _aliases_of, from_runtime,
-                               infer_next_char, missing_switch_steps,
+                               RoutineStep, _aliases_of, _resources_of,
+                               from_runtime, infer_next_char, missing_switch_steps,
                                to_runtime)  # noqa: F401
 
 
@@ -67,12 +67,16 @@ def from_editor(payload: dict) -> Routine:
                 # 不是段号。不转字符串会在写库时崩在 int('heavy') 上。
                 variant=str(item.get("variant") or ""),
                 motion=float(item.get("motion") or 0.0),
+                # 页签必须回读：沙盘按 `slot|动作名` 查实测参数，
+                # 丢了就"填了占场也不生效"，而且不报错。
+                slot=str(item.get("slot") or ""),
             ),
             desc=str(item.get("label") or item.get("desc") or TYPE_CN.get(atype, atype)),
             custom_icon=str(item.get("custom_icon") or ""),
             duration_ms=int(duration) if duration not in (None, "") else None,
             expected_events=tuple(item.get("expected_events") or ()),
             flags=frozenset(f for f in KNOWN_FLAGS if item.get(f)),
+            resources=_resources_of(item.get("resources")),
         ))
 
     team_index = {name: i for i, name in enumerate(team, start=1) if name}
@@ -94,6 +98,7 @@ def from_editor(payload: dict) -> Routine:
         loop_from=int(payload.get("loop_from") or 0),
         initial_char=int(payload.get("initial_char") or 1),
         aliases=_aliases_of(payload.get("aliases")),
+        sandbox=dict(payload.get("sandbox") or {}),
     )
 
 
@@ -138,6 +143,7 @@ def _editor_step(step, motions: dict, names: dict) -> dict:
     motion, bound = _motion_of(step, motions, names)
     return {
         "char": step.ref.character,
+        "slot": step.ref.slot,
         "type": step.ref.type,
         "action": step.ref.action,
         "motion": motion,
@@ -147,6 +153,7 @@ def _editor_step(step, motions: dict, names: dict) -> dict:
         "custom_icon": step.custom_icon,
         **({"duration_ms": step.duration_ms} if step.duration_ms is not None else {}),
         **({"expected_events": list(step.expected_events)} if step.expected_events else {}),
+        **({"resources": {n: v for n, v in step.resources}} if step.resources else {}),
         **{f: True for f in step.flags},
     }
 
@@ -169,6 +176,7 @@ def to_editor(routine: Routine) -> dict:
         "initial_char": routine.initial_char,
         "team_config": {str(i): n for i, n in enumerate(routine.team, start=1) if n},
         "aliases": {str(i): a for i, a in enumerate(routine.aliases, start=1) if a},
+        "sandbox": dict(routine.sandbox or {}),
         "steps": [_editor_step(s, motions, names) for s in routine.steps],
     }
 
@@ -193,7 +201,10 @@ def _with(routine: Routine, **kw) -> Routine:
     """改几个字段、其余照抄。`Routine` 是 frozen 的，不能就地改。"""
     base = dict(name=routine.name, team=routine.team, steps=routine.steps,
                 loop_from=routine.loop_from, initial_char=routine.initial_char,
-                aliases=routine.aliases)
+                aliases=routine.aliases,
+                # `sandbox` 必须带上：CLI 加 `--loop-from` 时用它重建 Routine，
+                # 漏一个字段就是"改个循环起点，充能效率和自定义资源全没了"。
+                sandbox=routine.sandbox)
     base.update(kw)
     return Routine(**base)
 

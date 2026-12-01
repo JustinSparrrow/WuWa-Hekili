@@ -70,7 +70,7 @@ def cmd_outro(only: str = "") -> None:
 
     items = O.load_all()
     if not items:
-        print("没有延奏数据，先跑：python -m pipelines.factory.wiki_outro_fetcher")
+        print("没有延奏数据，先跑：python -m pipelines.combat.wiki_outro_fetcher")
         return
 
     if only:

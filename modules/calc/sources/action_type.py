@@ -60,12 +60,12 @@ CATEGORIES = ("普攻", "重击", "共鸣技能", "共鸣解放",
 #: 第 3 类：**类型**。两组，性质完全不同：
 #:
 #: - **效应**（风蚀/虚湮/光噪/霜渐/聚爆…）：敌人身上的持续状态，吃对应加成，照常算
-#: - **偏谐**（震谐 / 集谐）：3.x 的「失谐体系」，走共鸣模态切换。
+#: - **偏谐**（震谐 / 集谐 / 骇破）：3.x 的「失谐体系」，走共鸣模态切换。
 #:   这类伤害**不吃攻击/增伤/加深/双暴**，公式是
 #:   `固定值(同处决) × 倍率 × 抗性 × 防御 × (1 + 谐度破坏增幅%)`，
 #:   只吃【最终伤害提升】。所以它不能套 `per100` 那套"面板 × 倍率 × 乘区"——
 #:   拿常规模型算会错得很离谱（既多算了面板，也多算了增伤）。
-PIXIE_TYPES = ("震谐", "集谐")
+PIXIE_TYPES = ("震谐", "集谐", "骇破")
 
 #: 宣告里出现这些词说明它指的是**类型**而不是类别
 _TYPE_WORDS = PIXIE_TYPES + ("效应",)
@@ -104,6 +104,22 @@ def _trim(dtype: str) -> str:
 #: 判断"这段描述讲的是哪一招"时要忽略的词。它们太泛，一出现就全段命中。
 _GENERIC_CORE = {"普攻", "重击", "空中", "闪避", "共鸣技能", "共鸣解放",
                  "变奏", "延奏", "声骸", "回路", "常态"}
+
+
+def _full_move_name(label: str) -> str:
+    """
+    去掉「伤害」和「第N段」后的完整招式名（如 `重斩·破晓伤害` → `重斩·破晓`）。
+
+    不用于以通用类别词（普攻/重击/空中/闪避…）开头的招式：这类词常作为前置条件
+    出现在其它招式的段落里（如「施放普攻·爱弥斯后可接重击」），误匹配会把普攻改错。
+    """
+    s = label[:-2] if label.endswith("伤害") else label
+    s = re.sub(r"第[一二三四五六七八九十\d]+段", "", s).strip("·・ ")
+    if len(s) < 3 or s in _GENERIC_CORE:
+        return ""
+    if any(s.startswith(prefix) for prefix in _GENERIC_CORE):
+        return ""
+    return s
 
 
 def _core_of(label: str) -> str:
@@ -170,11 +186,20 @@ def declared_types(character: str) -> dict[str, tuple[str, ...]]:
     for skill_name, labels in by_skill.items():
         matched = 0
         for label in labels:
-            # 两路匹配，**段首优先**：
+            # 三路匹配，**段首 > 完整招式名 > 唯一核心词**：
             #   ① 标签以段首开头（`重击·寒簇·常世身伤害` ← 「重击·寒簇·常世身」）
-            #   ② 否则看核心词有没有出现在这段正文里
-            #      （`施放集中压制造成衍射伤害…` 里就有「集中压制」）
+            #   ② 完整招式名（如 `重斩·破晓`）在段落正文中唯一命中，避免 2 字尾词被 _core_of 丢弃
+            #   ③ 否则看核心词有没有在段落正文里唯一出现（排除「替换为<核心词>」的转跳句）
             best_score, best_types = -1, []
+            full_name = _full_move_name(label)
+            if full_name == character or any(full_name == c for c in CATEGORIES):
+                full_name = ""
+            elif full_name:
+                fn_hits = [1 for _, para, _ts in paras.get(skill_name, [])
+                           if full_name in para]
+                if len(fn_hits) != 1:
+                    full_name = ""
+
             core = _core_of(label)
             # 核心词只在**这条技能里只出现一次**时才敢用。
             # 「普攻·爱弥斯第一段」的核心词是「爱弥斯」—— 它既是角色名，
@@ -183,13 +208,17 @@ def declared_types(character: str) -> dict[str, tuple[str, ...]]:
             if core == character:
                 core = ""
             elif core:
-                hits = [1 for _, para, _ts in paras.get(skill_name, []) if core in para]
+                hits = [1 for _, para, _ts in paras.get(skill_name, [])
+                        if core in para and f"替换为共鸣技能·{core}" not in para
+                        and f"替换为{core}" not in para]
                 if len(hits) != 1:
                     core = ""
             for heading, para, types in paras.get(skill_name, []):
                 if label.startswith(heading):
                     score = 10000 + len(heading)
-                elif core and core in para:
+                elif full_name and full_name in para:
+                    score = 5000 + len(full_name)
+                elif core and core in para and f"替换为共鸣技能·{core}" not in para and f"替换为{core}" not in para:
                     score = len(core)
                 else:
                     continue

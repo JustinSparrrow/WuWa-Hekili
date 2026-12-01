@@ -1,21 +1,9 @@
 """
-paths — 路径根的唯一定义
+paths — 路径根定义（区分仓库根、运行期数据根与界面资源根）。
 
-v3.50 目录重构之后，**资源不再跟着代码包走**，所以"根"按用途分成三个：
-
-    repo_root()   仓库根（含 main.py）      → tools/ tests/ docs/ 这些包外的东西
-    data_root()   运行期数据/配置/日志      → data/{combat.db,configs,logs,icons,...}
-    app_root()    界面资源                  → app/assets/input（按键图标）
-
-**为什么要拆**：以前只有一个 `package_root()` = `hekili/` 包目录，
-`assets / configs / logs / config.json` 全挂在代码包里。后果有三个：
-
-1. 用户写的剧本、产生的日志，和源码混在同一棵树里，删代码怕删到数据；
-2. 打包脚本要跨目录东拼西凑（`--add-data hekili/configs;hekili/configs`）；
-3. `package_root()` 和 `repo_root()` 两个根并存，谁该用哪个靠记。
-
-现在 `hekili/` 是纯代码包，数据全部在 `data/`，界面资源在 `app/assets/`。
-三个根各管一摊，不再有"这个文件到底算资源还是算代码"的纠结。
+- `repo_root()`：仓库根（开发期含 `main.py`，打包后等同 exe 目录）
+- `data_root()`：运行期数据与配置根（`data/`，打包后在 exe 同级 `data/`）
+- `app_root()` ：界面资源根（`app/`，打包后在 `_internal/app/`）
 """
 
 from __future__ import annotations

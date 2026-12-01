@@ -8,7 +8,7 @@
 而是给每一次按键配一个**和游戏时间线对齐的模型** —— 提示慢了半拍会拖节奏，
 快了会抢在角色前面，这两件事它都得能调。
 
-![演示](docs/demo_v1/demo_pic.png)
+![演示](docs/images/demo-v1.png)
 
 > 上图是 v1.0 的四格界面，现在的胶囊面板已经完全不一样了，留图只为说明形态。
 
@@ -38,19 +38,17 @@
 
 | 模块 | 状态 | 说明 |
 |---|---|---|
-| `hekili/` 实时连招提示 | **可用** | 悬浮窗、轴编辑器、设置、素材工坊。v2.3 起稳定 |
-| `calc/` 配装计算 | **可用** | 命令行算伤害链 + 网页拉表。v3.5 起接入主界面 |
-| `shell/` 主界面 | **可用** | v3.4 从 hekili 里抽出，模块各自挂一页 |
-| `storage/` 数据层 | **可用** | 22 表 6 视图 + 独立用户库，全项目唯一 SQL 出口 |
-| `axis/` 战斗轴 | **部分可用** | 抓取建库 / 时间轴网页 / 排轴编辑器 / 伤害账本都能跑；模拟器本体未写 |
-| `data/combat/playbook/` 攻略档 | 在建 | 攻略视频转文字 + 人工整理成"怎么玩"；只完成 21 / 64 部 |
+| `app/` 桌面外壳 | **可用** | 主窗口、导航、共享 UI 与模块装配，见 [app/README.md](app/README.md) |
+| `modules/hekili/` 实时连招提示 | **可用** | 悬浮窗、并行双轨、长短按与设置窗口，见 [hekili/README.md](modules/hekili/README.md) |
+| `modules/calc/` 配装计算 | **可用** | 十乘区伤害链、武器/套装对比与组队收益，见 [calc/README.md](modules/calc/README.md) |
+| `modules/axis/` 合轴沙盘 | **可用** | 双时钟排轴沙盘、官方解包协奏/回能、账号同步充能、Buff 覆盖轨、动作校正台与伤害账本，见 [axis/README.md](modules/axis/README.md) |
+| `modules/storage/` 数据层 | **可用** | `combat.db`（22 表 4 视图）+ 独立隐私库 `user.db` + 跨模块契约，见 [storage/README.md](modules/storage/README.md) |
+| `modules/report/` 静态报表 | **可用** | 交互式角色/图鉴/延奏 HTML 报表，见 [report/README.md](modules/report/README.md) |
+| `pipelines/` 数据管线 | **可用** | 配表抓取建库、图标素材工坊与库街区账号同步，见 [pipelines/README.md](pipelines/README.md) |
 
-- **发布版**：v2.3。仓库主干已经走到 v3.15（拆模块、接数据库、配装计算、组队收益、
-  轴伤害账本、攻略抓取、账号数据），
-  但**还没有重新出包** —— 想用配装计算那部分得从源码跑。
-- **测试**：371 项（calc 260 / hekili 99 / storage 12），打包前自动全跑。
-- **下一步**：见 [docs/gaps-assessment.md](docs/gaps-assessment.md)，
-  优先级最高的是攻略 → 轴的编译、模拟器的资源收支、暂停/重来、打错复盘。
+- **发布版**：v2.3（源码主干已完成模块化重构、配装计算精度修复与合轴沙盘升级，可从源码运行或执行 `build.bat` 打包）。
+- **测试**：444 项（`storage` / `calc` / `axis` / `hekili` / `integration`），见 [tests/README.md](tests/README.md)，打包前自动全跑。
+- **已知局限与下一步**：见 [docs/known-issues.md](docs/known-issues.md)。
 
 ---
 
@@ -109,15 +107,15 @@ python main.py
 | 想知道什么 | 去哪看 |
 |---|---|
 | 目录怎么分层、依赖方向、四条硬约定 | [docs/project-structure.md](docs/project-structure.md) |
-| `storage/` 怎么用（两个库、表/视图/DAO 分工） | [storage/README.md](storage/README.md) |
-| `axis/` 能干什么（时间轴、排轴编辑器、伤害账本） | [axis/README.md](axis/README.md) |
+| `storage/` 怎么用（两个库、表/视图/DAO 分工） | [storage/README.md](modules/storage/README.md) |
+| `axis/` 能干什么（合轴沙盘、校正台、伤害账本） | [axis/README.md](modules/axis/README.md) |
 | 轴怎么写（黑话语法、判定规则、时间轴原理） | [docs/routine-syntax.md](docs/routine-syntax.md) |
 | `config.json` 每个字段什么意思、时长怎么调准 | [docs/config.md](docs/config.md) |
 | 怎么打包、产物布局为什么不能改 | [docs/build.md](docs/build.md) |
 | 为什么不做读内存 / 屏幕识别 / 每角色一个类 | [docs/design-decisions.md](docs/design-decisions.md) |
-| 还有哪些没做、优先级怎么排 | [docs/gaps-assessment.md](docs/gaps-assessment.md) |
-| 每次改动为什么这么改 | [docs/changelog/](docs/changelog/README.md) |
+| 已知局限与后续演进方向 | [docs/known-issues.md](docs/known-issues.md) |
 | 伤害公式（增伤、加深、防御、抗性怎么乘） | [docs/damage-formula.md](docs/damage-formula.md) |
+| 数据库表与视图结构 | [docs/db-schema.md](docs/db-schema.md) |
 
 ---
 
@@ -133,7 +131,12 @@ python main.py
 - 技能图标：社区解包镜像 `static.nanoka.cc`
 - 角色资料：[鸣潮 WIKI](https://wiki.kurobbs.com/mc/home)
 
-**AI 协作**：本项目的设计讨论、代码实现与文档撰写由作者与 **DeepSeek** 协作完成。
+## 贡献者
+
+- **作者**：玩法设计、数据核对、真机验证
+- **[DeepSeek](https://github.com/deepseek-ai)**（AI 协作）：设计讨论、代码实现、文档撰写
+
+**AI 协作说明**：本项目的设计讨论、代码实现与文档撰写由作者与 DeepSeek 协作完成。
 GitHub 的 Contributors 面板只统计"提交作者"，所以协作关系写在这里 —— 它比头像更可信，
 也不会因为邮箱没绑定账号就消失。
 

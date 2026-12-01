@@ -118,7 +118,9 @@ def profile(character: str) -> SupportProfile:
         gains = tuple(
             E.Effect(zone=b.zone, value=b.value, source=f"延奏·{o.title}",
                      damage_type=b.damage_type, element=b.element,
-                     scope=b.scope, variant=b.variant, note=b.clause[:40])
+                     scope=b.scope, variant=b.variant,
+                     conditional=b.conditional, note=b.clause[:40],
+                     duration=b.duration, cooldown=b.cooldown, stacks=b.stacks)
             for b in o.gains
         )
         return SupportProfile(character=character, title=o.title,

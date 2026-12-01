@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QMessageBox, QPushButton,
 
 from modules.hekili import api as hekili_api
 from app.page import Page
-from app.widgets import AvatarRow, ModuleTile, h1, hint, muted
+from app.ui.page_widgets import AvatarRow, ModuleTile, h1, hint, muted
 from app.ui.card import Card
 
 

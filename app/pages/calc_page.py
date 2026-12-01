@@ -29,7 +29,7 @@ from modules.report.atlas import write as write_atlas
 from modules.report.report import write_character
 from modules.hekili.utils.logger import log
 from app.page import Page
-from app.widgets import h1, hint
+from app.ui.page_widgets import h1, hint
 from modules.storage import dao
 from app.ui.card import Card
 

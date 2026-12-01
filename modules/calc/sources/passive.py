@@ -51,9 +51,10 @@ SRC = os.path.join(str(data_dir()), "combat", "wiki_skills.json")
 _MARK = re.compile(r"分支强化\s*[：:]\s*(?:固有技能|固定技能)")
 
 # 一条固有技能：名字（冒号后到行尾）+ 空行 + 描述，到下一个名字或数据表为止
+# 同时兼容「固定技能」（丹瑾等角色在 wiki 里写的别名）
 _ENTRY = re.compile(
-    r"固有技能\s*[：:]\s*([^\n]+?)\s*\n+([\s\S]+?)"
-    r"(?=\n+\s*固有技能\s*[：:]|\Z)"
+    r"(?:固有技能|固定技能)\s*[：:]\s*([^\n]+?)\s*\n+([\s\S]+?)"
+    r"(?=\n+\s*(?:固有技能|固定技能)\s*[：:]|\Z)"
 )
 
 # 数据表的起点（描述到此为止）
@@ -143,11 +144,17 @@ def load_all(path: str | None = None) -> tuple[Passive, ...]:
         raw = json.load(f)
 
     out: list[Passive] = []
+    seen_chars: set[str] = set()
     for wiki_name, rec in raw.items():
+        char_name = _db_name(wiki_name)
+        # wiki 中漂泊者分男女两条，映射到同一个角色名；去重防止固有技能双倍叠加
+        if char_name in seen_chars:
+            continue
+        seen_chars.add(char_name)
         loop = (rec.get("tabs") or {}).get("共鸣回路") or ""
         for name, desc in extract_entries(loop):
             out.append(Passive(
-                character=_db_name(wiki_name),
+                character=char_name,
                 name=name,
                 text=desc,
                 buffs=tuple(bp.text_buffs(desc)),

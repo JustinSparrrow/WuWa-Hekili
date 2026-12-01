@@ -344,10 +344,6 @@ class TestHealVsPanelHP(unittest.TestCase):
         self.assertNotIn("hpPct", got)
 
 
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
 class TestRangeUpgrade(unittest.TestCase):
     """
     「由 A 提升至 B」要记成**补差 B-A**，而且必须标 `base`（累加）。
@@ -382,3 +378,56 @@ class TestRangeUpgrade(unittest.TestCase):
         out = bp.inline_buffs("攻击提升20%")
         self.assertEqual(out[0].value, 20.0)
         self.assertEqual(out[0].variant, "base")
+
+
+class TestParserAccuracyFixes(unittest.TestCase):
+    """覆盖解析准确度修复：模板截断、血量阈值、固定暴伤、减攻/减防、换算句、点数增幅、作用域。"""
+
+    def test_template_crit_dmg_not_truncated(self):
+        out = bp.parse_template("施放共鸣技能时，暴击伤害提升{0}", [["20%"]], refine=1)
+        self.assertEqual([(b.zone, b.value) for b in out], [("critDmg", 20.0)])
+
+    def test_template_hp_threshold_not_hp_buff(self):
+        out = bp.parse_template("生命高于{0}时攻击提升{1}，生命低于{2}时回复{3}生命",
+                                [["80%"], ["15%"], ["40%"], ["5%"]], refine=1)
+        zones = [b.zone for b in out]
+        self.assertNotIn("hpPct", zones)
+        self.assertIn("atkPct", zones)
+
+    def test_fixed_crit_dmg_not_stacked_or_extra_ratio(self):
+        out = bp.inline_buffs("暴击伤害固定为275%", extra_moves=True)
+        self.assertEqual(out, [])
+
+    def test_enemy_atk_down_ignored_and_def_down_mapped(self):
+        self.assertEqual(bp.inline_buffs("使目标攻击降低20%"), [])
+        out = bp.inline_buffs("使目标防御降低18%")
+        self.assertEqual([(b.zone, b.value) for b in out], [("defDown", 18.0)])
+
+    def test_flat_tune_break_points_parsed(self):
+        out = bp.inline_buffs("谐度破坏增幅提升20点")
+        self.assertEqual([(b.zone, b.value) for b in out], [("tuneBreakBoost", 20.0)])
+
+    def test_periodic_atk_buff_not_swallowed_as_interval(self):
+        out = bp.inline_buffs("自身攻击每1.5秒提升5%")
+        self.assertEqual([(b.zone, b.value) for b in out], [("atkPct", 5.0)])
+
+    def test_different_scope_same_value_not_deduped(self):
+        out = bp.inline_buffs("队伍中角色气动伤害提升15%，自身气动伤害额外提升15%")
+        self.assertEqual(len(out), 2)
+        self.assertEqual({b.scope for b in out}, {"team", "self"})
+
+    def test_conversion_clause_skipped(self):
+        out = bp.inline_buffs("每超过1%的共鸣效率使自身声骸技能伤害加成提升2%")
+        self.assertEqual(out, [])
+
+    def test_outro_damage_covers_variants(self):
+        d1 = bp.outro_damage("造成100%的衍射伤害。")
+        d2 = bp.outro_damage("造成总计菲比攻击528.41%的衍射伤害。")
+        self.assertIsNotNone(d1)
+        self.assertAlmostEqual(d1["multiplier"], 100.0)
+        self.assertIsNotNone(d2)
+        self.assertAlmostEqual(d2["multiplier"], 528.41)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

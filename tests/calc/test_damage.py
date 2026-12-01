@@ -274,9 +274,6 @@ class TestPanelRounding(unittest.TestCase):
         self.assertEqual(p.atk, p.base_atk, "没有百分比加成时面板 = 白值")
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
 class TestExtraRatioReachesDamage(unittest.TestCase):
     """
     「额外倍率」（extraRatio）必须加到**倍率**上，不是乘区。
@@ -332,6 +329,72 @@ class TestMultiplierZones(unittest.TestCase):
 
     def test_zone_cn_has_them(self):
         from modules.calc.sources import effects as EF
-        for zone in ("resPen", "extraRatio"):
+        for zone in ("resPen", "extraRatio", "defDown"):
             with self.subTest(zone=zone):
                 self.assertIn(zone, EF.ZONE_CN)
+
+
+class TestAccuracyRegressions(unittest.TestCase):
+    """覆盖准确度审计修复的全部 P0/P1 回归用例。"""
+
+    def test_elemental_trait_bonus_collected(self):
+        """散华技能树含 +12% 冷凝伤害加成，必须进入自身 bonusDmg。"""
+        effs = E.collect(Build(character="散华"))
+        trait_elem = [e for e in effs if e.source.startswith("技能树·") and e.zone == "bonusDmg"]
+        self.assertTrue(trait_elem)
+        self.assertAlmostEqual(sum(e.value for e in trait_elem), 12.0, places=2)
+
+    def test_rover_passive_not_duplicated(self):
+        """漂泊者男女同角色不该重复计算固有技能。"""
+        from modules.calc.sources import passive as PA
+        for name in ("漂泊者·衍射", "漂泊者·湮灭", "漂泊者·气动", "漂泊者·导电"):
+            ps = PA.for_character(name)
+            names = [p.name for p in ps]
+            self.assertEqual(len(names), len(set(names)), f"{name} 固有技能重复: {names}")
+
+    def test_danjin_fixed_passive_parsed(self):
+        """丹瑾的「固定技能：绯光」不能被漏掉。"""
+        from modules.calc.sources import passive as PA
+        names = [p.name for p in PA.for_character("丹瑾")]
+        self.assertIn("绯光", names)
+
+    def test_next_scope_excluded_from_self_damage(self):
+        """给下一位队友的 buff（scope='next'）不能算进自身伤害，但队友传入的 extra_effects 必须生效。"""
+        b = Build(character="散华")
+        base = D.compute(b, motion=100.0)
+        with_teammate = D.compute(
+            b, motion=100.0,
+            extra_effects=[E.Effect(zone="deepenDmg", value=50.0, source="队友延奏", scope="next")],
+        )
+        self.assertAlmostEqual(with_teammate.raw / base.raw, 1.5, places=4)
+
+    def test_defense_ignored_keeps_resist(self):
+        """defense_ignored=True 只跳过防御区，不能把抗性区也跳掉。"""
+        b = Build(character="散华")
+        r = D.compute(b, motion=100.0, enemy=D.Enemy(level=90, res=20), defense_ignored=True)
+        self.assertEqual(r.def_mult, 1.0)
+        self.assertAlmostEqual(r.res_mult, 0.8, places=4)
+
+    def test_haipo_routed_to_pixie(self):
+        """骇破属于偏谐体系，必须走偏谐公式。"""
+        from modules.calc.sources import action_type as AT
+        self.assertTrue(AT.is_pixie("骇破"))
+        r = D.compute(Build(character="露西"), motion=100.0, damage_type={"骇破"})
+        self.assertEqual(r.scaling, "pixie")
+
+    def test_zani_heavy_slash_keeps_spectro_frazzle(self):
+        """赞妮重斩同时视为【光噪效应】伤害，不能在兜底中丢弃双标签。"""
+        from modules.calc.sources import action_type as AT
+        decl = AT.declared_types("赞妮")
+        for move in ("重斩·破晓伤害", "重斩·将明伤害", "重斩·终夜伤害", "重斩·闪裂伤害"):
+            self.assertIn("光噪效应", decl.get(move, ()), f"{move} 丢失光噪效应标签: {decl.get(move)}")
+
+    def test_zani_conditional_outro_not_in_generic_support(self):
+        """赞妮延奏中 conditional=True 的易伤 10% 不能泄露进通用拐力推荐。"""
+        from modules.calc.analysis import support as S
+        names = [n for n, _, _ in S.team_gain_for("冷凝")]
+        self.assertNotIn("赞妮", names)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

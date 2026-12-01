@@ -12,8 +12,8 @@ configs/
 
 | 用途 | 代码位置 |
 |---|---|
-| 选择列表（主菜单 → 选择流程） | `ui/routine_selector.py` |
-| 保存编辑后的剧本 | `ui/routine_uploader.py` |
+| 选择列表（主菜单 → 选择流程） | `modules/storage/dao.list_routines()` |
+| 编辑 / 保存剧本 | 网页编辑器（`modules/axis/serve.py` 的 `POST /api/save`） |
 | 测试与压测 | `tests/`、`tools/checks/mem_bench.py` |
 
 > 注意：**`config.json` 不在这里**。那是程序设置（按键映射、手感参数），在项目根目录。

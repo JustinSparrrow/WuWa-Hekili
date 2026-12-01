@@ -62,7 +62,7 @@ SKIP_DIRS = {"__pycache__", ".git", ".workbuddy", "logs", "_private",
              "video", "_raw", "node_modules", ".venv", "venv"}
 
 #: 按仓库相对路径前缀跳过
-SKIP_PREFIX = ("data/", "calc/out/", "tools/_private/", ".workbuddy/")
+SKIP_PREFIX = ("data/", "tools/_private/", ".workbuddy/")
 
 #: 打包范围。键是 --group 的取值。
 #:

@@ -108,7 +108,8 @@ echo [3/6] 正在打包 (首次约 1-3 分钟)...
     -n "%APPNAME%" ^
     --version-file "build\version_info.txt" ^
     --add-data "app\assets\input;app\assets\input" ^
-    --add-data "tools\factory\factory_config.json;tools\factory" ^
+    --add-data "pipelines\assets\factory_config.json;pipelines\assets" ^
+    --add-data "modules\axis\web;modules\axis\web" ^
     --hidden-import modules.storage ^
     --exclude-module tkinter ^
     --exclude-module matplotlib ^
@@ -153,7 +154,8 @@ call :need_file "%OUTDIR%\%APPNAME%.exe"
 call :need_file "%OUTDIR%\data\combat.db"
 call :need_file "%OUTDIR%\data\icons\characters\Character_Occupation.txt"
 call :need_dir "%OUTDIR%\_internal\app\assets\input\keyboard"
-call :need_file "%OUTDIR%\_internal\tools\factory\factory_config.json"
+call :need_file "%OUTDIR%\_internal\pipelines\assets\factory_config.json"
+call :need_dir "%OUTDIR%\_internal\modules\axis\web"
 call :need_dir "%OUTDIR%\data\configs\routines"
 if "!MISSING!"=="1" (
     echo   [错误] 发布包缺少上面列出的文件

@@ -39,9 +39,9 @@ if _root not in sys.path:
 
 from modules.hekili.utils.paths import project_root, repo_root  # noqa: E402
 
-# 两个根都要：资源（configs/assets）跟着包走，而 docs/ 属于仓库、在包外
+# 两个根都要：资源（configs/assets）跟着 data 走，预览背景图在 tools/assets/，截图输出到 out/preview/
 ROOT = str(project_root())
-DOCS_UI = os.path.join(str(repo_root()), "docs", "ui")
+DOCS_UI = os.path.join(str(repo_root()), "out", "preview")
 
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPixmap
@@ -53,7 +53,7 @@ from modules.hekili.ui.overlay_window import (GEO_CUR, MARGIN, HekiliOverlay,
 from modules.hekili.utils.asset_manager import AssetManager
 
 DEFAULT_ROUTINE = os.path.join(ROOT, "configs", "routines", "爱琳莫轮椅轴.json")
-BACKDROP = os.path.join(DOCS_UI, "backdrop.jpg")
+BACKDROP = os.path.join(str(repo_root()), "tools", "assets", "backdrop.jpg")
 
 
 # ---------------------------------------------------------------- 数据

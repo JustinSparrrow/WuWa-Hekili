@@ -37,15 +37,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-from modules.axis import convert, editor
+from modules.axis import admin, catalog, convert, editor, ledger
 from modules.storage import dao
+from modules.storage.connection import data_dir
 from modules.storage.contracts import to_runtime
 
-#: 剧本目录。根查找只走 `package_root()`（唯一实现，别在这里数 dirname）：
-#: 开发期是 `hekili/`，打包后是 exe 同级，两边都对。
-from modules.hekili.utils.paths import package_root
-
-ROUTINES = package_root() / "configs" / "routines"
+#: 剧本目录。只走 `storage.connection.data_dir()`，避免 `axis` 越界 import `hekili`。
+ROUTINES = data_dir() / "configs" / "routines"
 
 #: 文件名里不能出现的字符（Windows 更严，直接按最严的来）。
 _BAD_NAME = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
@@ -69,6 +67,7 @@ class EditorServer:
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._html: str | None = None
+        self._lock = threading.Lock()
 
     # ------------------------------------------------------------ 生命周期
 
@@ -102,16 +101,18 @@ class EditorServer:
 
     def invalidate(self) -> None:
         """角色/动作数据变了（重抓过配表），下次请求重新生成页面。"""
-        self._html = None
+        with self._lock:
+            self._html = None
 
     # ------------------------------------------------------------ 页面
 
     def page(self) -> str:
-        if self._html is None:
-            self._html = editor.render(
-                editor.build_payload(self._durations, self._char_durations),
-                server=True)
-        return self._html
+        with self._lock:
+            if self._html is None:
+                self._html = editor.render(
+                    editor.build_payload(self._durations, self._char_durations),
+                    server=True)
+            return self._html
 
     # ------------------------------------------------------------ 业务
 
@@ -147,6 +148,79 @@ class EditorServer:
             "loop": len(routine.loop),
             "runtime": runtime,
         }
+
+    #: 沙盘允许从网页直接改的动作参数。**全部写进 `observed_value`** ——
+    #: 那张表不参与配表重建，所以"量一次，所有轴、以后每个版本都还在"。
+    _ACTION_FIELDS = ("cast_ms", "anim_ms", "can_quickswap", "energy")
+
+    def action_meta(self, payload: dict) -> dict:
+        """
+        网页点 ✎ 改一个动作的占场 / 动画 / 协奏 / 回能 → 写库并回读。
+
+        为什么必须落库：这些数字是玩家在游戏里数出来的（"这招 0.3 秒就能切人"），
+        只放内存里，刷新一下就得重填。
+        `value=None` 表示"清掉，回到解包值"，不是"设成 0"。
+        """
+        en = str(payload.get("char") or "")
+        ch = dao.get_character_by_en(en) if en else None
+        if ch is None:
+            raise ValueError(f"认不出角色 {en!r}")
+        explicit_key = str(payload.get("key") or "").strip()
+        if explicit_key and "|" in explicit_key:
+            key = explicit_key
+        else:
+            slot = str(payload.get("slot") or "").strip()
+            # 库内动作名优先，合成动作（声骸/跳跃）没有 action、只有原始名
+            label = str(payload.get("action") or payload.get("orig") or payload.get("label") or "").strip()
+            if not slot or not label:
+                raise ValueError("缺 slot / 动作名 —— 定位不到库里那一条")
+            key = f"{slot}|{label}"
+
+        def num(v):
+            if v is None or v == "":
+                return None
+            return float(v)
+
+        for f in self._ACTION_FIELDS:
+            if f in payload:
+                dao.set_observed(ch.name_cn, "skill", key, f, num(payload[f]))
+        # 协奏走 `param` 层：`v_action` 的 COALESCE 就是这个键，
+        # 写这里账本和沙盘读到的才是同一个数。
+        if "concert" in payload:
+            dao.set_observed(ch.name_cn, "param", key, "concert", num(payload["concert"]))
+
+        self.invalidate()                  # 下次刷新页面要看到新数值
+        obs = dao.find_observed(ch.name_cn)
+        params = dict(obs.get(("skill", key), {}))
+        params.update(obs.get(("param", key), {}))
+        return {"key": key, "params": params}
+
+    # ------------------------------------------------------------ 校正台
+
+    def override(self, payload: dict) -> dict:
+        """
+        改一个动作的显示名/分组/图标/排序/隐藏。
+
+        写完 `invalidate()`：编辑器那份 HTML 是缓存过的，
+        不失效的话"改完名字回去看还是老样子"，人会以为没保存。
+        """
+        r = admin.save(str(payload.get("char") or ""),
+                       str(payload.get("kind") or "action"),
+                       str(payload.get("key") or ""),
+                       str(payload.get("field") or ""),
+                       payload.get("value"))
+        self.invalidate()
+        return r
+
+    def reset_override(self, payload: dict) -> dict:
+        r = admin.reset(str(payload.get("char") or ""),
+                        str(payload.get("kind") or "action"),
+                        str(payload.get("key") or ""))
+        self.invalidate()
+        return r
+
+    def admin_char(self, name_en: str, include_hidden: bool) -> dict:
+        return admin.payload(name_en, include_hidden=include_hidden)
 
     def routines(self) -> list[dict]:
         out = []
@@ -208,6 +282,30 @@ def _make_handler(ctx: EditorServer):
             self.end_headers()
             self.wfile.write(body)
 
+        def _icon(self, rel: str) -> None:
+            """
+            发一张图标（校正台的图片选择器用）。
+
+            `rel` 来自网页，**必须锁在 icons 目录里**：允许 `..` 就等于把
+            整个磁盘读给任何能打开这个端口的人 —— 它只绑 127.0.0.1，
+            但同机的其它网页也能请求它。
+            """
+            rel = (rel or "").replace("\\", "/").lstrip("/")
+            parts = [p for p in rel.split("/") if p]
+            if not parts or ".." in parts or not parts[-1].lower().endswith(".png"):
+                return self._json(404, {"error": "路径不合法"})
+            path = os.path.join(catalog.ICON_ROOT, *parts)
+            if not os.path.isfile(path):
+                return self._json(404, {"error": "没有这张图"})
+            with open(path, "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            self.wfile.write(body)
+
         def _body(self) -> dict:
             n = int(self.headers.get("Content-Length") or 0)
             if n <= 0 or n > 8 * 1024 * 1024:
@@ -223,6 +321,20 @@ def _make_handler(ctx: EditorServer):
                 if u.path in ("/", "/index.html"):
                     return self._raw(200, ctx.page().encode("utf-8"),
                                      "text/html; charset=utf-8")
+                if u.path in ("/admin", "/admin/"):
+                    return self._raw(200, admin.render().encode("utf-8"),
+                                     "text/html; charset=utf-8")
+                if u.path == "/api/admin/characters":
+                    return self._json(200, {"characters": admin.characters()})
+                if u.path == "/api/admin/icons":
+                    return self._json(200, {"icons": admin.icon_files()})
+                if u.path == "/api/admin/char":
+                    q = parse_qs(u.query)
+                    name = (q.get("en") or [""])[0]
+                    hidden = (q.get("all") or ["0"])[0] in ("1", "true")
+                    return self._json(200, ctx.admin_char(name, hidden))
+                if u.path == "/api/icon":
+                    return self._icon((parse_qs(u.query).get("p") or [""])[0])
                 if u.path == "/api/routines":
                     return self._json(200, {"routines": ctx.routines()})
                 if u.path == "/api/routine":
@@ -245,6 +357,14 @@ def _make_handler(ctx: EditorServer):
                     return self._json(200, {k: r[k] for k in ("name", "opener", "loop")})
                 if u.path == "/api/runtime":
                     return self._json(200, ctx._save(payload, write=False))
+                if u.path == "/api/ledger":
+                    return self._json(200, ledger.ledger_for_editor(payload))
+                if u.path == "/api/action_meta":
+                    return self._json(200, ctx.action_meta(payload))
+                if u.path == "/api/admin/override":
+                    return self._json(200, ctx.override(payload))
+                if u.path == "/api/admin/reset":
+                    return self._json(200, ctx.reset_override(payload))
             except ValueError as e:
                 return self._json(400, {"error": str(e)})
             except Exception as e:                # noqa: BLE001
