@@ -202,9 +202,13 @@ class TestPixieRouting(unittest.TestCase):
         from modules.calc.core import zones as Z
         r = D.compute(Build(character="琳奈"), motion=100.0, damage_type={"震谐"})
         self.assertEqual(r.scaling, "pixie")
-        # 琳奈的谐度破坏增幅是 10（角色属性，见 tune_break.json）
+        # 琳奈的谐度破坏增幅是 10（角色属性，见 tune_break.json）。
+        # `enemy_level=None` = 不算防御和抗性，和 `compute(enemy=None)` 的口径一致。
+        # 以前这里传默认的 90 级，结果只算出裸伤的 45%，而明细写着"防御不计" ——
+        # 数字和明细互相骗，而且直伤那条分支是对的，两边不对称。
         self.assertAlmostEqual(
-            r.raw, Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 100.0, tune_break_boost=10.0),
+            r.raw, Z.pixie_damage(Z.PIXIE_COEFF["精英怪"], 100.0,
+                                  tune_break_boost=10.0, enemy_level=None),
             places=4)
         self.assertEqual(r.bonus, 0.0, "偏谐不吃增伤")
 

@@ -48,7 +48,7 @@ def data_root() -> Path:
 
     `combat.db` / `user.db` / `configs/` / `logs/` / `icons/` / `combat/` 都相对它。
     打包后是 **exe 同级的 `data/`** —— 不是 `_internal/data/`。
-    `build.bat` 用的是 `copy "data\combat.db*" "%OUTDIR%\data\"`，
+    `build.bat` 用的是 `copy "data\\combat.db*" "%OUTDIR%\\data\\"`，
     用户可以直接打开那个目录换库、加剧本，不用钻进 `_internal`。
     """
     if _frozen():

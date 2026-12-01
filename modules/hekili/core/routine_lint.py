@@ -70,6 +70,10 @@ SOURCE_LEVEL = {
     "heavy_fallback": "info",         # 借普攻，常见但要知道
     "general": "warning",             # 掉通用库，说明专属素材缺
     "loose:first": "warning",         # 随便一张，最可疑
+    # `skill_icon` 是**最权威**的一级（解包原文直接写着用哪张图）。
+    # 不给它登记的话会走 `get(source, "info")` —— 平时不报，但 `--strict`
+    # 会把所有 info 升级成 warning，于是"官方图命中"反而成了可疑项刷屏。
+    "skill_icon": None,
     "missing": "error",
 }
 
@@ -150,7 +154,11 @@ def _check_team(data, report, asset_mgr=None):
 
         # 角色名必须对应素材目录
         if asset_mgr is not None:
-            char_dir = os.path.join(asset_mgr.path, name)
+            # 多形态角色的 `name_en` 是 `Rover: Spectro` 这种带冒号的，
+            # 而目录只有 `Rover`（Windows 文件名不许冒号，根本建不出来）。
+            # 不剥的话队伍里放漂泊者就必报"没有对应目录"。
+            folder = (name or "").split(":")[0].strip()
+            char_dir = os.path.join(asset_mgr.path, folder)
             if not os.path.isdir(char_dir):
                 report.add("error", "", f"槽位 {key} 的角色 {name!r} 在 "
                                         f"data/icons/characters/ 下没有对应目录，"
@@ -234,10 +242,12 @@ def _check_action(action, where, team, current_char, report, asset_mgr, strict,
         return current_char, current_char
 
     display_char = current_char
-    if atype == "intro":
+    # `swap`（裸切）和 `intro` 一样会换人 —— 漏掉的话，裸切之后每一步
+    # 都按旧角色查图标和 action，报出一串**假错误**。
+    if atype in ("intro", "swap"):
         nxt = action.get("next_char")
         if nxt is None:
-            report.add("error", where, "intro 缺少 next_char（切到第几个槽位）")
+            report.add("error", where, f"{atype} 缺少 next_char（切到第几个槽位）")
         elif not isinstance(nxt, int) or nxt not in team:
             report.add("error", where,
                        f"next_char={nxt!r} 不在队伍里（只有 {sorted(team)}），"
@@ -285,13 +295,20 @@ def _check_action(action, where, team, current_char, report, asset_mgr, strict,
 
     # action：显式动作名。**只核对，不阻断** —— 库里查不到仍能跑（账本标 unmapped），
     # 但多半是拼错或抄了别的角色的招式，值得报出来。
+    #: 库里**没有对应招式**的类型：声骸看装备、跳跃/闪避没有倍率条目、
+    #: 裸切是切人本身。它们本来就不该填 action，填了也查不到。
+    no_lookup = ("echo", "jump", "dodge", "swap", "intro")
     explicit = action.get("action")
-    if explicit is not None:
-        if not isinstance(explicit, str) or not explicit.strip():
-            report.add("error", where, "action 要写成库里的动作名字符串，不能为空")
+    if explicit and isinstance(explicit, str) and explicit.strip():
+        if atype in no_lookup:
+            # 填了当提示（多半是从别处抄过来的），不当错误
+            report.add("info", where,
+                       f"{atype} 在库里没有对应招式，action={explicit.strip()!r} 不会生效")
         else:
             _check_action_name(explicit.strip(), atype, team.get(display_char),
                                where, report)
+    elif explicit is not None and not isinstance(explicit, str):
+        report.add("error", where, "action 要写成库里的动作名字符串")
 
     # 并行标记只汇总，不逐条报（这是有意配置，不是错误）
     if action.get("parallel"):
@@ -372,6 +389,11 @@ def _audit_icon(action, where, char_name, char_id, report, asset_mgr, strict,
     report.source_stats[source] = report.source_stats.get(source, 0) + 1
 
     level = SOURCE_LEVEL.get(source, "info")
+    # `echo` / `jump` / `dodge` 在配表里没有图标来源（声骸看装备、跳跃闪避
+    # 游戏里压根没画技能图）。它们缺图是**素材没做**，不是剧本写错 ——
+    # 判 error 会把这四种动作整个堵死：拖一个声骸就弹红框开不了实战。
+    if atype in ("echo", "jump", "dodge") and level == "error":
+        level = "warning"
     if level is None:
         return
     if strict and level == "info":

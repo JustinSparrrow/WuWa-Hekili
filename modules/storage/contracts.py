@@ -307,8 +307,17 @@ def to_runtime(routine: Routine) -> dict:
         out: dict = {
             "type": s.ref.type,
             "desc": s.desc or TYPE_CN.get(s.ref.type, s.ref.type),
-            "custom_icon": s.icon,
         }
+        # **只写用户真选过的图**，不兜底成 `icon_for()`，也没有就不写这个键。
+        #
+        # 兜底会把每一步都塞一个"猜出来的文件名"（`normal.png` / `dodge.png`），
+        # 那是旧图库时代按后缀猜的，多半不存在。后果有两层：
+        #   ① 运行时 `AssetManager` 看到 custom_icon 非空就**跳过 skill.icon**，
+        #      于是官方图（`SP_IconAimisiB1`）永远用不上，退回猜名字；
+        #   ② 体检报"custom_icon 不存在"，把一条好轴判成坏轴。
+        # 空着不写，运行时按 type 去查 `skill.icon` 才是对的。
+        if s.custom_icon:
+            out["custom_icon"] = s.custom_icon
         if s.ref.action:
             out["action"] = s.ref.action
         if s.ref.variant:

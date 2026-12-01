@@ -77,8 +77,11 @@ sys.path.insert(0, _root)
 sys.path.insert(0, HERE)
 # 网络层、版本探测、文本清洗都复用角色抓取器，不重复实现
 from combat_fetcher import WEAPON_MAP, clean_text                           # noqa: E402
-from .netfetch import detect_version                                          # noqa: E402
-from netfetch import CDN, fetch_batch, fetch_json                # noqa: E402
+# 这批 factory 脚本都是"裸名互相导入 + sys.path.insert(0, HERE)"的写法，
+# 只有这一行用了相对导入 —— 于是 `python pipelines/factory/weapon_fetcher.py`
+# 一跑就 ImportError: attempted relative import with no known parent package。
+# `combat_fetcher` 早就踩过一次，这里漏了。全部并进下一行的裸名导入。
+from netfetch import CDN, detect_version, fetch_batch, fetch_json   # noqa: E402
 from modules.storage import data_dir as db_data_dir, render_template as render_effect  # noqa: E402
 
 OUT_DIR = os.path.join(str(db_data_dir()), "combat")

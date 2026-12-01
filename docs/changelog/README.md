@@ -87,6 +87,7 @@ v<主>.<次>-<一句话概括>.md
 | [v3.50](v3.50-目录大重构.md) | 根目录收敛成 app / modules / pipelines + data / tests；四个根拆开（repo / data / app / package） | "我同意他的做法，按他的目录进行大更改" | 全仓库（6 批 git mv，96 文件改 import） |
 | [v3.51](v3.51-修切人语义断裂与打包脱节.md) | 切人步 `next_char` 挂错位置导致实战卡死；`from_runtime` 角色归错；补端到端测试；build.bat 跟上重构；体检器搬进 modules | 第三方审查报告 | `modules/storage/contracts.py`、`modules/axis/convert.py`、`build.bat`、`tests/integration/`（新） |
 | [v3.52](v3.52-六项专项.md) | 映射表原子替换、复合键名、素材工坊入库、编辑器注入真实时长、报表收口 `out/report/`；**顺带修了新图库运行时从未生效** | 专项报告 6 项 | `input_listener.py`、`dao.py`、`asset_factory/window.py`、`axis/{editor,serve}.py`、`report/*` |
+| [v3.53](v3.53-编辑器拖声骸开不了实战.md) | 四层叠加：SYNTHETIC 写错 action / 空串撞检查 / 缺图判 error / **to_runtime 给每步塞猜出来的 custom_icon 挡死官方图标**；偏谐 enemy=None 口径 | 专项报告 | `editor.py`、`contracts.py`、`routine_lint.py`、`damage.py`、`zones.py` |
 
 ## 每份记录必含的六段
 

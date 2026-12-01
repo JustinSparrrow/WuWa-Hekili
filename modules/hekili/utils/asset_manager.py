@@ -305,7 +305,10 @@ class AssetManager:
         #
         # `custom_icon` 存在时让位（作者手选的比规范重要）；
         # `force_general` 存在时也让位（"别用专属图"是明确指令）。
-        if not custom_icon and not force_general:
+        # `variant` 存在时也跳过：`skill.icon` 每个槽位只有**一张**主图，
+        # 而带 variant 的步要的是"第 N 段"的图（素材工坊裁的 `skill_2.png`）。
+        # 不让位的话，玩家手工裁的变体图永远显示不出来，而他不知道为什么。
+        if not custom_icon and not force_general and not variant:
             hit = self._skill_icon_path(char_name, action_type)
             if hit:
                 return {"path": hit, "source": "skill_icon",

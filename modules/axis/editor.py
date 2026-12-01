@@ -363,8 +363,12 @@ def build_payload(durations: dict | None = None,
                 # 以前这里直接拼 `<角色>/echo/echo.png`，缺图的角色（61 个里
                 # 有 16 个没有 echo 目录）必然拿到空，声骸技能就成了文字块。
                 icon = _icon_for(pool, icon_en, action_type, label, c.weapon_type)
+                # **`action` 必须留空**：它是"库里那一招的名字"，用来对倍率；
+                # 而声骸/跳跃/闪避/裸切在库里根本没有对应条目。
+                # 以前把展示文字塞进 `action`，导出后体检拿它去 `v_action` 里查，
+                # 查不到就报 error 拦下剧本 —— 拖个声骸都开不了实战。
                 cats.append({"label": label, "items": [{
-                    "action": label, "label": label, "type": action_type,
+                    "label": label, "type": action_type,
                     "motion": 0.0, "icon": icon, "concert": 0.0}]})
 
             characters.append({
@@ -808,7 +812,7 @@ function render(){
     b.style.width = Math.max(0.6, (r.end - r.start) / total * 100) + '%';
     b.style.height = (HEIGHT[r.s.type] || 40) + '%';
     b.style.background = COLORS[r.s.char % 3];
-    b.title = `${i + 1}. ${r.s.label} · ${dur(r.s.type)}ms · ${(r.start/1000).toFixed(2)}s`;
+    b.title = `${i + 1}. ${r.s.label} · ${dur(r.s)}ms · ${(r.start/1000).toFixed(2)}s`;
     b.addEventListener('click', () => select(i, true));
     b.addEventListener('dragstart', e => {
       e.dataTransfer.setData('text/plain', JSON.stringify({kind: 'move', from: i}));

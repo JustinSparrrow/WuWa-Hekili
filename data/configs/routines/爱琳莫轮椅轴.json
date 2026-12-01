@@ -1,536 +1,446 @@
 {
-    "name": "爱琳莫轮椅轴",
-    "team_config": {
-        "1": "Aemeath",
-        "2": "Lynae",
-        "3": "Mornye"
+  "name": "爱琳莫轮椅轴",
+  "team_config": {
+    "1": "Aemeath",
+    "2": "Lynae",
+    "3": "Mornye"
+  },
+  "team_aliases": {
+    "1": "爱",
+    "2": "琳",
+    "3": "莫"
+  },
+  "original_opener": "爱aaaa莫[技能伤害]aaaz[重击·位势转换伤害]r2a2a2a2e2[分布式阵列伤害]z2[重击·反演伤害]q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱[以旋律穿越长空伤害]aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱[以旋律穿越长空伤害]aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·爱弥斯·二段蓄力伤害]r2aaaa",
+  "original_loop": "莫[技能伤害]r2a2a2a2e2[分布式阵列伤害]z2[重击·反演伤害]q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱[以旋律穿越长空伤害]aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱[以旋律穿越长空伤害]aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·爱弥斯·二段蓄力伤害]r2aaaa",
+  "opener_script": [
+    {
+      "type": "basic",
+      "desc": "普攻"
     },
-    "team_aliases": {
-        "1": "爱",
-        "2": "琳",
-        "3": "莫"
+    {
+      "type": "basic",
+      "desc": "普攻"
     },
-    "original_opener": "爱aaaa莫[技能伤害]aaaz[重击·位势转换伤害]r2a2a2a2e2[分布式阵列伤害]z2[重击·反演伤害]q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱[以旋律穿越长空伤害]aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱[以旋律穿越长空伤害]aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·爱弥斯·二段蓄力伤害]r2aaaa",
-    "original_loop": "莫[技能伤害]r2a2a2a2e2[分布式阵列伤害]z2[重击·反演伤害]q琳[来点儿颜色瞧瞧！伤害]e[琳奈式创想伤害]爱[以旋律穿越长空伤害]aaaa琳[来点儿颜色瞧瞧！伤害]rz[绮彩巡游·地面重击伤害]q跳跳跳a2爱[以旋律穿越长空伤害]aaf[光翼共奏·登台伤害]qre3[合击·突刺·启明之音伤害]aaaae4[合击·突刺·兵装融合伤害]z2[重击·爱弥斯·二段蓄力伤害]r2aaaa",
-    "opener_script": [
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 3,
-            "desc": "切-Mornye",
-            "custom_icon": "avatar.png",
-            "action": "技能伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击",
-            "variant": "heavy",
-            "custom_icon": "normal_2.png",
-            "action": "重击·位势转换伤害"
-        },
-        {
-            "type": "ult",
-            "desc": "解放2",
-            "variant": "2",
-            "custom_icon": "liberation_2.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "skill",
-            "desc": "技能2",
-            "variant": "2",
-            "custom_icon": "skill_2.png",
-            "action": "分布式阵列伤害"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击2",
-            "variant": "heavy",
-            "custom_icon": "normal_4.png",
-            "action": "重击·反演伤害"
-        },
-        {
-            "type": "echo",
-            "desc": "声骸",
-            "custom_icon": "echo.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 2,
-            "desc": "切-Lynae",
-            "custom_icon": "avatar.png",
-            "action": "来点儿颜色瞧瞧！伤害"
-        },
-        {
-            "type": "skill",
-            "desc": "技能",
-            "custom_icon": "skill.png",
-            "action": "琳奈式创想伤害"
-        },
-        {
-            "type": "intro",
-            "next_char": 1,
-            "desc": "切-Aemeath",
-            "custom_icon": "avatar.png",
-            "action": "以旋律穿越长空伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 2,
-            "desc": "切-Lynae",
-            "custom_icon": "avatar.png",
-            "action": "来点儿颜色瞧瞧！伤害"
-        },
-        {
-            "type": "ult",
-            "desc": "解放",
-            "custom_icon": "liberation.png"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击",
-            "variant": "heavy",
-            "custom_icon": "normal_2.png",
-            "action": "绮彩巡游·地面重击伤害"
-        },
-        {
-            "type": "echo",
-            "desc": "声骸·蓄力中",
-            "custom_icon": "echo.png",
-            "parallel": true
-        },
-        {
-            "type": "jump",
-            "desc": "跳跃",
-            "custom_icon": "jump_2.png"
-        },
-        {
-            "type": "jump",
-            "desc": "跳跃",
-            "custom_icon": "jump_2.png"
-        },
-        {
-            "type": "jump",
-            "desc": "跳跃",
-            "custom_icon": "jump_2.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 1,
-            "desc": "切-Aemeath",
-            "custom_icon": "avatar.png",
-            "action": "以旋律穿越长空伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "execution",
-            "desc": "处决",
-            "variant": "forte",
-            "custom_icon": "skill.png",
-            "action": "光翼共奏·登台伤害"
-        },
-        {
-            "type": "echo",
-            "desc": "声骸",
-            "custom_icon": "echo.png"
-        },
-        {
-            "type": "ult",
-            "desc": "解放",
-            "custom_icon": "liberation.png"
-        },
-        {
-            "type": "skill",
-            "desc": "技能3",
-            "variant": "3",
-            "custom_icon": "skill_3.png",
-            "action": "合击·突刺·启明之音伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "skill",
-            "desc": "技能4",
-            "variant": "4",
-            "custom_icon": "skill_4.png",
-            "action": "合击·突刺·兵装融合伤害"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击2",
-            "variant": "heavy",
-            "custom_icon": "normal_2.png",
-            "action": "重击·爱弥斯·二段蓄力伤害"
-        },
-        {
-            "type": "ult",
-            "desc": "解放2",
-            "variant": "2",
-            "custom_icon": "liberation_2.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        }
-    ],
-    "loop_script": [
-        {
-            "type": "intro",
-            "next_char": 3,
-            "desc": "切-Mornye",
-            "custom_icon": "avatar.png",
-            "action": "技能伤害"
-        },
-        {
-            "type": "ult",
-            "desc": "解放2",
-            "variant": "2",
-            "custom_icon": "liberation_2.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "skill",
-            "desc": "技能2",
-            "variant": "2",
-            "custom_icon": "skill_2.png",
-            "action": "分布式阵列伤害"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击2",
-            "variant": "heavy",
-            "custom_icon": "normal_4.png",
-            "action": "重击·反演伤害"
-        },
-        {
-            "type": "echo",
-            "desc": "声骸",
-            "custom_icon": "echo.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 2,
-            "desc": "切-Lynae",
-            "custom_icon": "avatar.png",
-            "action": "来点儿颜色瞧瞧！伤害"
-        },
-        {
-            "type": "skill",
-            "desc": "技能",
-            "custom_icon": "skill.png",
-            "action": "琳奈式创想伤害"
-        },
-        {
-            "type": "intro",
-            "next_char": 1,
-            "desc": "切-Aemeath",
-            "custom_icon": "avatar.png",
-            "action": "以旋律穿越长空伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 2,
-            "desc": "切-Lynae",
-            "custom_icon": "avatar.png",
-            "action": "来点儿颜色瞧瞧！伤害"
-        },
-        {
-            "type": "ult",
-            "desc": "解放",
-            "custom_icon": "liberation.png"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击",
-            "variant": "heavy",
-            "custom_icon": "normal_2.png",
-            "action": "绮彩巡游·地面重击伤害"
-        },
-        {
-            "type": "echo",
-            "desc": "声骸·蓄力中",
-            "custom_icon": "echo.png",
-            "parallel": true
-        },
-        {
-            "type": "jump",
-            "desc": "跳跃",
-            "custom_icon": "jump_2.png"
-        },
-        {
-            "type": "jump",
-            "desc": "跳跃",
-            "custom_icon": "jump_2.png"
-        },
-        {
-            "type": "jump",
-            "desc": "跳跃",
-            "custom_icon": "jump_2.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻2",
-            "variant": "2",
-            "custom_icon": "normal_3.png"
-        },
-        {
-            "type": "intro",
-            "next_char": 1,
-            "desc": "切-Aemeath",
-            "custom_icon": "avatar.png",
-            "action": "以旋律穿越长空伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "execution",
-            "desc": "处决",
-            "variant": "forte",
-            "custom_icon": "skill.png",
-            "action": "光翼共奏·登台伤害"
-        },
-        {
-            "type": "echo",
-            "desc": "声骸",
-            "custom_icon": "echo.png"
-        },
-        {
-            "type": "ult",
-            "desc": "解放",
-            "custom_icon": "liberation.png"
-        },
-        {
-            "type": "skill",
-            "desc": "技能3",
-            "variant": "3",
-            "custom_icon": "skill_3.png",
-            "action": "合击·突刺·启明之音伤害"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "skill",
-            "desc": "技能4",
-            "variant": "4",
-            "custom_icon": "skill_4.png",
-            "action": "合击·突刺·兵装融合伤害"
-        },
-        {
-            "type": "heavy",
-            "desc": "重击2",
-            "variant": "heavy",
-            "custom_icon": "normal_2.png",
-            "action": "重击·爱弥斯·二段蓄力伤害"
-        },
-        {
-            "type": "ult",
-            "desc": "解放2",
-            "variant": "2",
-            "custom_icon": "liberation_2.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        },
-        {
-            "type": "basic",
-            "desc": "普攻",
-            "custom_icon": "normal.png"
-        }
-    ],
-    "initial_char_index": 1
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "intro",
+      "next_char": 3,
+      "desc": "切-Mornye",
+      "action": "技能伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击",
+      "variant": "heavy",
+      "action": "重击·位势转换伤害"
+    },
+    {
+      "type": "ult",
+      "desc": "解放2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "skill",
+      "desc": "技能2",
+      "variant": "2",
+      "action": "分布式阵列伤害"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击2",
+      "variant": "heavy",
+      "action": "重击·反演伤害"
+    },
+    {
+      "type": "echo",
+      "desc": "声骸"
+    },
+    {
+      "type": "intro",
+      "next_char": 2,
+      "desc": "切-Lynae",
+      "action": "来点儿颜色瞧瞧！伤害"
+    },
+    {
+      "type": "skill",
+      "desc": "技能",
+      "action": "琳奈式创想伤害"
+    },
+    {
+      "type": "intro",
+      "next_char": 1,
+      "desc": "切-Aemeath",
+      "action": "以旋律穿越长空伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "intro",
+      "next_char": 2,
+      "desc": "切-Lynae",
+      "action": "来点儿颜色瞧瞧！伤害"
+    },
+    {
+      "type": "ult",
+      "desc": "解放"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击",
+      "variant": "heavy",
+      "action": "绮彩巡游·地面重击伤害"
+    },
+    {
+      "type": "echo",
+      "desc": "声骸·蓄力中",
+      "parallel": true
+    },
+    {
+      "type": "jump",
+      "desc": "跳跃"
+    },
+    {
+      "type": "jump",
+      "desc": "跳跃"
+    },
+    {
+      "type": "jump",
+      "desc": "跳跃"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "intro",
+      "next_char": 1,
+      "desc": "切-Aemeath",
+      "action": "以旋律穿越长空伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "execution",
+      "desc": "处决",
+      "variant": "forte",
+      "action": "光翼共奏·登台伤害"
+    },
+    {
+      "type": "echo",
+      "desc": "声骸"
+    },
+    {
+      "type": "ult",
+      "desc": "解放"
+    },
+    {
+      "type": "skill",
+      "desc": "技能3",
+      "variant": "3",
+      "action": "合击·突刺·启明之音伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "skill",
+      "desc": "技能4",
+      "variant": "4",
+      "action": "合击·突刺·兵装融合伤害"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击2",
+      "variant": "heavy",
+      "action": "重击·爱弥斯·二段蓄力伤害"
+    },
+    {
+      "type": "ult",
+      "desc": "解放2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    }
+  ],
+  "loop_script": [
+    {
+      "type": "intro",
+      "next_char": 3,
+      "desc": "切-Mornye",
+      "action": "技能伤害"
+    },
+    {
+      "type": "ult",
+      "desc": "解放2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "skill",
+      "desc": "技能2",
+      "variant": "2",
+      "action": "分布式阵列伤害"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击2",
+      "variant": "heavy",
+      "action": "重击·反演伤害"
+    },
+    {
+      "type": "echo",
+      "desc": "声骸"
+    },
+    {
+      "type": "intro",
+      "next_char": 2,
+      "desc": "切-Lynae",
+      "action": "来点儿颜色瞧瞧！伤害"
+    },
+    {
+      "type": "skill",
+      "desc": "技能",
+      "action": "琳奈式创想伤害"
+    },
+    {
+      "type": "intro",
+      "next_char": 1,
+      "desc": "切-Aemeath",
+      "action": "以旋律穿越长空伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "intro",
+      "next_char": 2,
+      "desc": "切-Lynae",
+      "action": "来点儿颜色瞧瞧！伤害"
+    },
+    {
+      "type": "ult",
+      "desc": "解放"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击",
+      "variant": "heavy",
+      "action": "绮彩巡游·地面重击伤害"
+    },
+    {
+      "type": "echo",
+      "desc": "声骸·蓄力中",
+      "parallel": true
+    },
+    {
+      "type": "jump",
+      "desc": "跳跃"
+    },
+    {
+      "type": "jump",
+      "desc": "跳跃"
+    },
+    {
+      "type": "jump",
+      "desc": "跳跃"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻2",
+      "variant": "2"
+    },
+    {
+      "type": "intro",
+      "next_char": 1,
+      "desc": "切-Aemeath",
+      "action": "以旋律穿越长空伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "execution",
+      "desc": "处决",
+      "variant": "forte",
+      "action": "光翼共奏·登台伤害"
+    },
+    {
+      "type": "echo",
+      "desc": "声骸"
+    },
+    {
+      "type": "ult",
+      "desc": "解放"
+    },
+    {
+      "type": "skill",
+      "desc": "技能3",
+      "variant": "3",
+      "action": "合击·突刺·启明之音伤害"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "skill",
+      "desc": "技能4",
+      "variant": "4",
+      "action": "合击·突刺·兵装融合伤害"
+    },
+    {
+      "type": "heavy",
+      "desc": "重击2",
+      "variant": "heavy",
+      "action": "重击·爱弥斯·二段蓄力伤害"
+    },
+    {
+      "type": "ult",
+      "desc": "解放2",
+      "variant": "2"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    },
+    {
+      "type": "basic",
+      "desc": "普攻"
+    }
+  ],
+  "initial_char_index": 1
 }

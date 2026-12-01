@@ -147,7 +147,8 @@ def pixie_damage(coefficient: float, motion: float, *, extra_ratio: float = 0.0,
                  deepen: float = 0.0,
                  dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
                  enemy_reduction: float = 0.0,
-                 enemy_level: int = 90, char_level: int = 90, enemy_res: float = 10.0,
+                 enemy_level: int | None = 90, char_level: int = 90,
+                 enemy_res: float = 10.0,
                  def_down: float = 0.0, def_pen: float = 0.0,
                  res_pen: float = 0.0, res_down: float = 0.0,
                  tune_break_boost: float = 0.0, tune_strain_layers: float = 0.0,
@@ -176,8 +177,13 @@ def pixie_damage(coefficient: float, motion: float, *, extra_ratio: float = 0.0,
     d = coefficient * ((motion + extra_ratio * max(hits, 1)) / 100)
     d *= deepen_multiplier(deepen)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
-    d *= resist_multiplier(enemy_res, res_pen, res_down)
-    d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
+    # `enemy_level=None` = 不算防御和抗性（和 `damage()` 同一约定）。
+    # 以前这里没有这个判断，固定按 90 级 10% 抗性算 —— 于是调用方传
+    # `enemy=None`「只看相对」时，明细写着"防御不计""抗性不计"，
+    # 实际结果只有裸伤的 45%：数字和明细互相骗。
+    if enemy_level is not None:
+        d *= resist_multiplier(enemy_res, res_pen, res_down)
+        d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
     d *= tune_strain_multiplier(tune_break_boost, tune_strain_layers)
     d *= tune_break_multiplier(tune_break_boost)
     d *= unison_multiplier(unison_layers)
@@ -234,7 +240,8 @@ def effect_damage(value: float, *, extra_ratio: float = 0.0, hits: int = 1,
                   round_base: bool = True, deepen: float = 0.0,
                   dmg_taken_inc: float = 0.0, dmg_red_pen: float = 0.0,
                   enemy_reduction: float = 0.0,
-                  enemy_level: int = 90, char_level: int = 90, enemy_res: float = 10.0,
+                  enemy_level: int | None = 90, char_level: int = 90,
+                 enemy_res: float = 10.0,
                   def_down: float = 0.0, def_pen: float = 0.0,
                   res_pen: float = 0.0, res_down: float = 0.0,
                   tune_break_boost: float = 0.0, tune_strain_layers: float = 0.0,
@@ -255,8 +262,13 @@ def effect_damage(value: float, *, extra_ratio: float = 0.0, hits: int = 1,
     d = base
     d *= deepen_multiplier(deepen)
     d *= vuln_multiplier(dmg_taken_inc, dmg_red_pen, enemy_reduction)
-    d *= resist_multiplier(enemy_res, res_pen, res_down)
-    d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
+    # `enemy_level=None` = 不算防御和抗性（和 `damage()` 同一约定）。
+    # 以前这里没有这个判断，固定按 90 级 10% 抗性算 —— 于是调用方传
+    # `enemy=None`「只看相对」时，明细写着"防御不计""抗性不计"，
+    # 实际结果只有裸伤的 45%：数字和明细互相骗。
+    if enemy_level is not None:
+        d *= resist_multiplier(enemy_res, res_pen, res_down)
+        d *= defense_multiplier(enemy_defense(enemy_level), char_level, def_down, def_pen)
     d *= tune_strain_multiplier(tune_break_boost, tune_strain_layers)
     d *= tune_break_multiplier(tune_break_boost)
     d *= unison_multiplier(unison_layers)

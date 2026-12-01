@@ -93,6 +93,13 @@ class HekiliController(QObject):
         """素材工坊裁完一张图。清缓存 + 刷新悬浮窗。"""
         if self.asset_mgr is not None:
             self.asset_mgr.clear_cache()
+        # Qt 的 `QPixmap` 缓存是**进程级**的，按路径存。素材工坊覆盖同一路径的 png 时，
+        # 只清 `AssetManager` 的解析缓存不够 —— 图还是旧那张。
+        try:
+            from app.ui.widgets import clear_pixmap_cache
+            clear_pixmap_cache()
+        except Exception:                        # 打包版 / 单测里可能没有 UI
+            pass
         if self.overlay is not None:
             self.refresh_ui(is_advance=False)
 

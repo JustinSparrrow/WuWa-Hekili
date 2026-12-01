@@ -266,7 +266,10 @@ def _compute_pixie(build: Build, panel, zones: dict, *, motion: float,
     from modules.calc.core import zones as Z
 
     coeff = Z.PIXIE_COEFF.get(enemy_kind, Z.PIXIE_COEFF[Z.PIXIE_COEFF_DEFAULT])
-    level = enemy.level if enemy else 90
+    # `enemy=None` 时必须把 level 也传 None —— 传 90 的话会被当成
+    # "有一个 90 级怪"，防御抗性照样乘上去，和下面 `dm = rm = 1.0`
+    # 以及 steps 里那句"不计（只看相对）"直接打架。
+    level = enemy.level if enemy else None
     res = enemy.res if enemy else 10.0
     # 这两个因子 `pixie_damage()` 内部算了，但以前没回填到返回值 ——
     # `DamageResult` 上写着 def_mult=1.0 / res_mult=1.0，排查时看到的是

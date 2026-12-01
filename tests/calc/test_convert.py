@@ -167,7 +167,9 @@ class TestRuntimeRoundTrip(unittest.TestCase):
         ours = self.back["opener_script"] + self.back["loop_script"]
         for i, (a, b) in enumerate(zip(theirs, ours)):
             self.assertEqual(a["type"], b["type"], f"第 {i} 步类型")
-            self.assertEqual(a.get("custom_icon"), b["custom_icon"], f"第 {i} 步图标")
+            # 没有 `custom_icon` 就**不写这个键**（写了会让运行时跳过 skill.icon）
+            self.assertEqual(a.get("custom_icon") or "", b.get("custom_icon") or "",
+                             f"第 {i} 步图标")
 
     def test_next_char_kept(self):
         theirs = self.raw["opener_script"] + self.raw["loop_script"]
