@@ -40,8 +40,13 @@ coverage.xml
 /data/icons/characters_temp
 # 图标重建的临时目录（先建后删，验证完整体替换 data/icons/characters/）
 /data/icons/_rebuild/
-# 外来按键提示素材原始包
-/hekili/assets/kenney_input-prompts_1.4.1
+# 外来按键提示素材原始包（17MB，成品已提取到 app/assets/input/）
+# **写成通配符不带路径前缀**：这条规则原本是 `/hekili/assets/kenney_input-prompts_1.4.1`，
+# v3.50 把 assets 挪到 app/、又把整个 hekili/ 挪进 modules/ 之后，
+# 前缀对不上了 —— 规则静默失效，`git add -A` 一口气吞了 4019 个文件 17MB。
+# 这是**第二次**栽在同一件事上（v3.0 挪 assets 那次是 2.6G 录像）。
+# 结论：这类"外部素材包"的规则不要带路径前缀，认目录名就够了。
+kenney_input-prompts*/
 
 # ============================================================ 攻略转写原文
 # `playbook/_raw/*.txt` 是 B 站攻略视频的逐字稿（ASR / 官方字幕），不是代码：
