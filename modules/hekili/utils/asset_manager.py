@@ -215,7 +215,13 @@ class AssetManager:
             if char_name:
                 from modules.hekili.utils.character_meta import name_cn
                 key = name_cn(char_name) or char_name
-            return index.get(key, {}).get(category, [])
+            hit = index.get(key, {}).get(category, [])
+            if hit:
+                return hit
+            # **索引里没有这一项时也要扫盘**。
+            # 以前是"表非空就完全信表" —— 一条脏数据（哪怕只是测试写进去的一行）
+            # 就能让所有磁盘图集体失效，日志刷一屏"图标缺失"，而图明明在。
+            # 一个索引的局部缺失不该升级成全局失效。
         return self._scan_dir(char_name, category)
 
     def _scan_dir(self, char_name, category) -> list[tuple[str, str]]:
@@ -305,10 +311,16 @@ class AssetManager:
         #
         # `custom_icon` 存在时让位（作者手选的比规范重要）；
         # `force_general` 存在时也让位（"别用专属图"是明确指令）。
-        # `variant` 存在时也跳过：`skill.icon` 每个槽位只有**一张**主图，
-        # 而带 variant 的步要的是"第 N 段"的图（素材工坊裁的 `skill_2.png`）。
-        # 不让位的话，玩家手工裁的变体图永远显示不出来，而他不知道为什么。
-        if not custom_icon and not force_general and not variant:
+        # **`variant` 不让位**（v3.53 试过，改回来了）。
+        #
+        # 曾经的想法：`skill.icon` 每槽只有一张，带 variant 的步应该去旧图库取
+        # `skill_3.png`。实际跑起来发现旧图库的 `skill_3.png` 是当年**猜后缀**
+        # 猜出来的，根本不是"第 3 段"的图；而官方图（`SP_IconAimisiB1`）是确定的。
+        # 让位等于用"来路不明的图"换掉"确定的图"，而且日志上看着还挺正常。
+        #
+        # 素材工坊裁变体图的需求是真的，但解法不该是让位给一个不可靠的图库 ——
+        # 那是"给素材工坊的图加更高优先级"要解决的事，另开一轮。
+        if not custom_icon and not force_general:
             hit = self._skill_icon_path(char_name, action_type)
             if hit:
                 return {"path": hit, "source": "skill_icon",

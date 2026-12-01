@@ -767,10 +767,24 @@ def window_qss() -> str:
     scroll = qa("#FFFFFF", 0.16) if dark else qa("#0F1A26", 0.16)
     pane_border = qa("#FFFFFF", 0.07) if dark else qa("#0F1A26", 0.10)
 
+    # 对话框（QMessageBox / QFileDialog 这些）**自己管背景**。
+    # 全局 `QWidget { color: 浅色 }` 加上"系统默认浅色背景" = 白底白字，
+    # 弹窗内容一个字看不见，而标题栏还在 —— 表现是"弹了个空白窗"。
+    # 体检失败时弹的就是它，所以这个问题一直藏着没被发现。
+    dlg_bg = qa("#121A24", 1.0) if dark else "#F7F9FC"
+    dlg_text = text if dark else "#0F1A26"
+
     return f"""
     QWidget {{
         color: {text};
         font-size: 12px;
+    }}
+    QMessageBox, QFileDialog, QInputDialog {{
+        background: {dlg_bg};
+    }}
+    QMessageBox QLabel, QFileDialog QLabel, QInputDialog QLabel {{
+        color: {dlg_text};
+        background: transparent;
     }}
     QLabel {{ background: transparent; }}
     QLabel#H1 {{ font-size: 17px; font-weight: 600; }}
