@@ -6,12 +6,6 @@
 -- 核心约定：v_action.effective = COALESCE(实测, 解包)。
 -- 上层只认 effective 这一列，不需要知道数据是量出来的还是解出来的。
 
-DROP VIEW IF EXISTS v_action;
-DROP VIEW IF EXISTS v_concert;
-DROP VIEW IF EXISTS v_cooldown;
-DROP VIEW IF EXISTS v_weapon;
-DROP VIEW IF EXISTS v_echo;
-DROP VIEW IF EXISTS v_echo_set;
 
 -- 动作级明细：一行 = 一个技能参数
 CREATE VIEW v_action AS
@@ -44,25 +38,6 @@ WHERE c.dataset_id = (SELECT MAX(id) FROM dataset);
 CREATE VIEW v_concert AS
 SELECT character, slot, label, hits, effective AS concert
 FROM v_action WHERE kind = 'concert';
-
-CREATE VIEW v_cooldown AS
-SELECT character, slot, label, effective AS cd_seconds
-FROM v_action WHERE kind = 'cd';
-
--- 武器速查：副属性值已按 is_percent 换算成人和游戏里看到的数字
-CREATE VIEW v_weapon AS
-SELECT w.name_cn, w.name_en, w.rarity,
-       wt.name_cn AS type,
-       w.max_atk,
-       w.sub_stat,
-       w.sub_value_max,
-       CASE WHEN w.sub_is_percent = 1 THEN 'percent' ELSE 'flat' END AS sub_kind,
-       w.effect_name,
-       w.effect_text,
-       w.is_cosmetic
-FROM weapon w
-LEFT JOIN weapon_type wt ON wt.id = w.weapon_type_id
-WHERE w.dataset_id = (SELECT MAX(id) FROM dataset);
 
 -- 声骸速查：把所属套装拼成一列，免得每次查都要手写 GROUP_CONCAT
 CREATE VIEW v_echo AS

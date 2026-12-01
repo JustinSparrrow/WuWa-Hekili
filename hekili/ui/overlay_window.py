@@ -205,7 +205,7 @@ class ParallelTrackWindow(QWidget):
     def _display_desc(self):
         slot = self._slot
         desc = slot.get("desc", "") or ""
-        if slot.get("type") == "intro":
+        if slot.get("type") in ("intro", "swap"):
             target = name_cn(slot.get("char_name", ""))
             if target:
                 return f"切 · {target}"
@@ -719,7 +719,7 @@ class HekiliOverlay(QMainWindow):
         界面上应该显示"切 · 莫宁"。
         """
         desc = slot.get("desc", "") or ""
-        if slot.get("type") == "intro":
+        if slot.get("type") in ("intro", "swap"):
             target = name_cn(slot.get("char_name", ""))
             if target:
                 return f"切 · {target}"
@@ -741,7 +741,7 @@ class HekiliOverlay(QMainWindow):
             return "长按", theme.AMBER
         if mode == "tap":
             return "轻点", theme.TEXT_DIM
-        if slot.get("type") in ("intro", "dodge", "jump"):
+        if slot.get("type") in ("intro", "swap", "dodge", "jump"):
             return "立即", theme.TEXT_DIM
         return "—", theme.TEXT_FAINT
 

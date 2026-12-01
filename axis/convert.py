@@ -31,9 +31,9 @@ import argparse
 import json
 import sys
 
-from storage.contracts import (TYPE_CN, ActionRef, Routine, RoutineStep,  # noqa: F401
-                               _aliases_of, from_runtime, infer_next_char,
-                               to_runtime)  # noqa: F401
+from storage.contracts import (TYPE_CN, KNOWN_FLAGS, ActionRef, Routine,  # noqa: F401
+                               RoutineStep, _aliases_of, from_runtime,
+                               infer_next_char, to_runtime)  # noqa: F401
 
 
 def from_editor(payload: dict) -> Routine:
@@ -56,15 +56,22 @@ def from_editor(payload: dict) -> Routine:
     steps: list[RoutineStep] = []
     for item in payload.get("steps") or []:
         atype = item.get("type") or "basic"
+        duration = item.get("duration_ms")
         steps.append(RoutineStep(
             ref=ActionRef(
                 character=str(item.get("char") or ""),
                 action=str(item.get("action") or ""),
                 type=atype,
+                # `variant` 是"选哪套动作表"（`"2"` / `"heavy"` / `"forte"`），
+                # 不是段号。不转字符串会在写库时崩在 int('heavy') 上。
+                variant=str(item.get("variant") or ""),
                 motion=float(item.get("motion") or 0.0),
             ),
             desc=str(item.get("label") or item.get("desc") or TYPE_CN.get(atype, atype)),
             custom_icon=str(item.get("custom_icon") or ""),
+            duration_ms=int(duration) if duration not in (None, "") else None,
+            expected_events=tuple(item.get("expected_events") or ()),
+            flags=frozenset(f for f in KNOWN_FLAGS if item.get(f)),
         ))
 
     team_index = {name: i for i, name in enumerate(team, start=1) if name}
@@ -80,25 +87,79 @@ def from_editor(payload: dict) -> Routine:
     )
 
 
+def _motion_of(step, motions: dict, names: dict) -> tuple[float, bool]:
+    """
+    这一步的倍率 **和它到底绑没绑上库里的动作**。
+
+    查库要用**中文名** —— 库里的 `v_action.character` 是 `爱弥斯`，
+    而编辑器/剧本里存的是 `Aemeath`。直接拿英文名查会静默返回空，
+    表现为"倍率全是 0"，看起来像数据没导进去。
+
+    第二个返回值是"绑没绑上"。黑话时代的轴只存 `action="技能伤害"` 这种
+    废话，库里查不到 —— 这时候倍率 0 **不是**"这招没伤害"，而是"不知道是哪招"。
+    编辑器要把这两种情况分开显示，否则用户会以为资源/伤害算漏了。
+    """
+    if step.ref.motion:
+        return step.ref.motion, True       # 编辑器拖出来的，一定绑上了
+    if not step.ref.action or not step.ref.character:
+        return 0.0, False
+    if not names:
+        try:
+            from storage import dao
+            names.update({c.name_en: c.name_cn for c in dao.list_characters() if c.name_en})
+        except Exception:                     # noqa: BLE001
+            pass
+    cn = names.get(step.ref.character)
+    if not cn:
+        return 0.0, False
+    if cn not in motions:
+        try:
+            from storage import dao
+            motions[cn] = {a.label: round(a.effective, 2)
+                           for a in dao.find_actions(cn, kind="dmg") if a.effective}
+        except Exception:                     # noqa: BLE001
+            motions[cn] = {}                  # 库读不到不影响导出，只是没有倍率
+    if step.ref.action in motions[cn]:
+        return motions[cn][step.ref.action], True
+    return 0.0, False
+
+
+def _editor_step(step, motions: dict, names: dict) -> dict:
+    motion, bound = _motion_of(step, motions, names)
+    return {
+        "char": step.ref.character,
+        "type": step.ref.type,
+        "action": step.ref.action,
+        "motion": motion,
+        "bound": bound,
+        "label": step.desc,
+        **({"variant": step.ref.variant} if step.ref.variant else {}),
+        "custom_icon": step.custom_icon,
+        **({"duration_ms": step.duration_ms} if step.duration_ms is not None else {}),
+        **({"expected_events": list(step.expected_events)} if step.expected_events else {}),
+        **{f: True for f in step.flags},
+    }
+
+
 def to_editor(routine: Routine) -> dict:
-    """Routine → 编辑器能读回来的 JSON（`from_editor` 的逆）。"""
+    """
+    Routine → 编辑器能读回来的 JSON（`from_editor` 的逆）。
+
+    **必须逐字段写全**。少写一个，打开老轴再保存就会静默丢掉它：
+    丢 `parallel` 会让运行时的第二条时间轴整个关掉、提示变慢；
+    丢 `variant` 会让图标退回通用图；丢 `aliases` 会让悬浮窗显示槽位号
+    而不是"爱/琳/莫"。这三种都不报错，只是打起来不对劲。
+    """
+    motions: dict = {}
+    names: dict = {}
     return {
         "editor": 1,
         "name": routine.name,
         "loop_from": routine.loop_from,
         "initial_char": routine.initial_char,
         "team_config": {str(i): n for i, n in enumerate(routine.team, start=1) if n},
-        "steps": [
-            {
-                "char": s.ref.character,
-                "type": s.ref.type,
-                "action": s.ref.action,
-                "motion": s.ref.motion,
-                "label": s.desc,
-                **({"custom_icon": s.custom_icon} if s.custom_icon else {}),
-            }
-            for s in routine.steps
-        ],
+        "aliases": {str(i): a for i, a in enumerate(routine.aliases, start=1) if a},
+        "steps": [_editor_step(s, motions, names) for s in routine.steps],
     }
 
 

@@ -202,7 +202,12 @@ def compute(build: Build, *, motion: float = 100.0,
     sc = SC.of(build.character, dt)
     base = SC.base_value(panel, sc)
 
-    d = base * (motion / 100)
+    # 「额外倍率」(extraRatio) 是**加到倍率上**，不是乘区。
+    # 以前这里写死 `base * motion / 100`，把解析出来的 extraRatio 静默丢了 ——
+    # 偏谐分支（_compute_pixie）传了，直伤链路漏了，两边口径不一致还没人发现。
+    extra_ratio = zones.get("extraRatio", 0.0)
+    eff_motion = motion + extra_ratio * max(hits, 1)
+    d = base * (eff_motion / 100)
     d *= deepen_multiplier(deepen)
     d *= bonus_multiplier(bonus)
     d *= vuln_multiplier(dmg_taken_inc)
@@ -225,7 +230,8 @@ def compute(build: Build, *, motion: float = 100.0,
 
     steps = [
         (SC.SCALING_CN.get(sc, "攻击"), f"{base:g}"),
-        ("倍率", f"{motion:g}%"),
+        ("倍率", f"{motion:g}%" + (f" + 额外 {extra_ratio:g}%×{max(hits, 1)}"
+                                    if extra_ratio else "")),
         ("增伤", f"+{bonus:g}% → ×{bonus_multiplier(bonus):.3f}"),
         ("加深", f"+{deepen:g}% → ×{deepen_multiplier(deepen):.3f}"),
         ("易伤", f"+{dmg_taken_inc:g}%"),

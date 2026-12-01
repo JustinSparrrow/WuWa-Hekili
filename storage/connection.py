@@ -154,8 +154,22 @@ def _add_missing_columns(conn: sqlite3.Connection) -> None:
 
 
 def recreate_views(conn: sqlite3.Connection) -> None:
-    """重建视图（DROP + CREATE）。表结构没变但口径变了时调这个。"""
+    """
+    重建视图（DROP + CREATE）。表结构没变但口径变了时调这个。
+
+    **先统一删掉库里所有视图，再执行 views.sql**。
+    以前依赖每个视图自己在文件里写一句 `DROP VIEW IF EXISTS`，
+    结果删视图时那两句跟着一起被删了 —— 视图就永远留在库里，
+    `views.sql` 里也搜不到它，成了谁都发现不了的僵尸。
+
+    现在 `views.sql` 只写 CREATE：想废弃一个视图，删掉它的 CREATE 就行，
+    下次重建时这里会把它清掉。
+    """
+    for (name,) in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'view'").fetchall():
+        conn.execute(f'DROP VIEW IF EXISTS "{name}"')
     conn.executescript(VIEWS_SQL.read_text(encoding="utf-8"))
+    conn.commit()
 
 
 def seed_static(conn: sqlite3.Connection) -> None:

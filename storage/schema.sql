@@ -94,6 +94,18 @@ CREATE TABLE IF NOT EXISTS skill (
   type_cn      TEXT,
   name         TEXT,
   desc         TEXT,
+  -- 图库内的相对路径（`SkillIconAimisi/SP_IconAimisiB1` / `SkillIconNor/SP_IconNorKnife`），
+  -- 从解包原文 `skill_trees[].skill.icon` 里提取。
+  -- **这是"哪张图属于哪个技能"的唯一答案。**
+  --
+  -- 存完整相对路径而不是光存资源名：目录反推不出来 ——
+  -- `SP_IconNorKnife` 和 `SP_IconWeakPointBreakKnife` 都在 `SkillIconNor/` 下，
+  -- 而 `SP_IconAimisiB1` 在 `SkillIconAimisi/` 下，没有规律。
+  --
+  -- 以前没有这一列，图标靠目录名约定（`normal_attack` ↔ `basic`）去猜，
+  -- 而约定本身是猜的 —— `SP_Icon<代号>A1..A4` 被当成"普攻 1~4 段"用了很久，
+  -- 实际那四张是别的图，普攻在游戏里只有一张按武器的通用图。
+  icon         TEXT,
   UNIQUE(character_id, node)
 );
 

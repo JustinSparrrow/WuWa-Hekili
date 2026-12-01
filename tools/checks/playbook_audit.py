@@ -29,7 +29,7 @@
 用法
 ----
     python tools/checks/playbook_audit.py            # 控制台摘要
-    python tools/checks/playbook_audit.py --write    # 另存 calc/out/playbook_audit.md
+    python tools/checks/playbook_audit.py --write    # 另存 out/playbook_audit.md
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ from storage import dao                                          # noqa: E402
 PLAYBOOK = os.path.join(ROOT, "data", "combat", "playbook")
 META = os.path.join(PLAYBOOK, "_meta.json")
 INDEX = os.path.join(PLAYBOOK, "_index.json")
-OUT = os.path.join(ROOT, "calc", "out", "playbook_audit.md")
+OUT = os.path.join(ROOT, "out", "playbook_audit.md")
 
 #: 标题里带这些词才当成"攻略"参与缺口统计（其余是活动/杂谈/演示）
 GUIDE_HINTS = ("攻略", "解析", "养成", "手法", "教学", "配队")
@@ -230,7 +230,7 @@ def render(data: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--write", action="store_true", help="另存 calc/out/playbook_audit.md")
+    ap.add_argument("--write", action="store_true", help="另存 out/playbook_audit.md")
     args = ap.parse_args()
 
     data = collect()

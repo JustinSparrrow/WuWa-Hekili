@@ -127,7 +127,7 @@ class TestRuntimeRoundTrip(unittest.TestCase):
     #: 剧本里可能出现的全部字段。少比一个，就可能丢一个 ——
     #: 第一版只比了 4 个，`parallel` 丢了都不知道（并行轨会被静默关掉）。
     FIELDS = ("type", "desc", "custom_icon", "next_char", "action", "variant",
-              "parallel", "hold", "uncancellable", "force_general")
+              "parallel", "hold", "uncancellable", "force_general", "motion")
 
     def test_no_field_drift(self):
         """逐字段比：90 步 × 10 个字段，一个都不能差。"""
@@ -205,20 +205,134 @@ class TestEditorRoundTrip(unittest.TestCase):
         self.assertEqual([s["action"] for s in back["steps"]],
                          [s["action"] for s in payload["steps"]])
 
-    def test_editor_has_no_loop_info(self):
+    def test_editor_can_carry_loop_from(self):
         """
-        编辑器导出的 JSON 里没有"从哪循环"，所以默认 `loop_from=0`。
+        编辑器现在能表达"从第几步开始循环"（时间轴上右键方块设）。
 
-        这是**已知缺口**：一条轴排完，循环点只能事后指定。
-        测试钉住这个默认值，免得哪天悄悄变了没人发现。
+        不传时仍然是 0（整条都循环）—— 这个默认值要钉住：
+        改成别的会让没有循环点的老轴被当成"全都是启动轴"，而运行时不会报错，
+        只是打完一遍不会回到开头。
         """
         r = C.from_editor({"team_config": {}, "steps": [{"char": "A", "type": "basic"}]})
         self.assertEqual(r.loop_from, 0)
         self.assertEqual(len(r.loop), 1, "loop_from=0 表示整条都是循环")
 
+        r2 = C.from_editor({"loop_from": 1, "team_config": {}, "steps": [
+            {"char": "A", "type": "basic"}, {"char": "A", "type": "basic"}]})
+        self.assertEqual(r2.loop_from, 1)
+        self.assertEqual(len(r2.opener), 1)
+        self.assertEqual(len(r2.loop), 1)
+
+    def test_motion_survives_runtime_round_trip(self):
+        """
+        倍率要能穿过运行时剧本再回来。
+
+        运行时**不读** `motion`（它只管按键和图标），所以第一版转换直接把它扔了。
+        后果是"用网页打开一条轴、改两个格子、保存"之后，剩下 88 步的倍率全变 0 ——
+        账本从此算 0 伤害，界面上一切正常。踩过一次。
+        """
+        payload = {"editor": 1, "name": "m", "loop_from": 1,
+                   "team_config": {"1": "Aemeath"},
+                   "steps": [{"char": "Aemeath", "type": "basic",
+                              "action": "普攻·爱弥斯第一段伤害", "motion": 88.3}]}
+        runtime = K.to_runtime(C.from_editor(payload))
+        self.assertEqual(runtime["opener_script"][0]["motion"], 88.3)
+
+        back = K.from_runtime(runtime)
+        self.assertEqual(back.steps[0].ref.motion, 88.3)
+
     def test_desc_falls_back_to_type_name(self):
         r = C.from_editor({"team_config": {}, "steps": [{"char": "A", "type": "ult"}]})
         self.assertEqual(r.steps[0].desc, "共鸣解放")
+
+
+class TestEditorKeepsEverything(unittest.TestCase):
+    """
+    编辑器格式必须装得下运行时剧本的**每一个**字段。
+
+    这条是拿真实剧本跑的：`from_runtime → to_editor → from_editor → to_runtime`
+    之后逐字段比。少写一个字段不会有任何报错，只是保存之后：
+      - `parallel` 丢了 → 并行轨整个关掉，提示变慢
+      - `variant` 丢了  → 图标退回通用图，重击看起来像普攻
+      - `aliases` 丢了  → 悬浮窗显示槽位号（"1"）而不是简称（"爱"）
+    这三种都踩过，所以钉在测试里而不是靠人眼。
+    """
+
+    FIELDS = ("type", "desc", "custom_icon", "next_char", "action", "variant",
+              "parallel", "hold", "uncancellable", "force_general",
+              "duration_ms", "expected_events")
+
+    @classmethod
+    def setUpClass(cls):
+        with open(ROUTINE, encoding="utf-8") as f:
+            cls.raw = json.load(f)
+        cls.editor = C.to_editor(C.from_runtime(cls.raw))
+        cls.back = K.to_runtime(C.from_editor(cls.editor))
+
+    def test_every_field_survives(self):
+        theirs = self.raw["opener_script"] + self.raw["loop_script"]
+        ours = self.back["opener_script"] + self.back["loop_script"]
+        diffs = [f"{i}.{f}: {a.get(f)!r}->{b.get(f)!r}"
+                 for i, (a, b) in enumerate(zip(theirs, ours))
+                 for f in self.FIELDS if a.get(f) != b.get(f)]
+        self.assertEqual(diffs, [])
+
+    def test_aliases_survive(self):
+        self.assertEqual(self.back["team_aliases"], self.raw["team_aliases"])
+
+    def test_parallel_is_marked(self):
+        """单独钉一次：`parallel` 只有 2/90 步，混在 900 个值里最容易被放过去。"""
+        steps = self.editor["steps"]
+        marked = [i for i, s in enumerate(steps) if s.get("parallel")]
+        self.assertEqual(marked, [26, 67])
+
+    def test_bound_flag(self):
+        """
+        `bound` 区分"这招没伤害"和"不知道是哪招"。
+
+        黑话时代的轴只存 `action="技能伤害"`，库里查不到 —— 这时候倍率 0
+        不是真的 0，是没绑上。编辑器要能分开说，否则用户以为算漏了。
+        """
+        steps = self.editor["steps"]
+        bound = sum(1 for s in steps if s.get("bound"))
+        self.assertEqual(bound, 17, "这条轴只有 17 步能对上库里的动作")
+        self.assertEqual(len(steps) - bound, 73)
+
+
+class TestSwapVsIntro(unittest.TestCase):
+    """
+    `swap`（裸切）和 `intro`（协奏切人）是同一颗键上的两种语义。
+
+    区别只在协奏账本：
+        intro  前人打延奏(-100) + 本人变奏(+10)
+        swap   不耗不回
+
+    **物理上必须是同一个键**（`intro_2`）—— 玩家只按一下，拆成两步会让
+    提示要求连推两格，实战跟不上。所以它们共享图标前缀和按键查找，
+    只在类型名上分开。
+    """
+
+    def test_swap_is_an_action_type(self):
+        self.assertIn("swap", K.ACTION_TYPES)
+        self.assertEqual(K.TYPE_CN["swap"], "切人")
+
+    def test_swap_uses_avatar_icon(self):
+        self.assertEqual(K.icon_for("swap"), "avatar.png")
+        self.assertEqual(K.icon_for("intro"), "avatar.png")
+
+    def test_swap_survives_runtime_round_trip(self):
+        """裸切存进运行时剧本再读回来，type 不能变成 intro。"""
+        raw = {"name": "t", "team_config": {"1": "A", "2": "B"},
+               "initial_char_index": 1,
+               "opener_script": [{"type": "swap", "desc": "切人", "next_char": 2}],
+               "loop_script": []}
+        back = K.to_runtime(K.from_runtime(raw))
+        self.assertEqual(back["opener_script"][0]["type"], "swap")
+
+    def test_editor_keeps_swap(self):
+        ed = {"name": "t", "team_config": {"1": "A", "2": "B"}, "loop_from": 0,
+              "steps": [{"char": "A", "type": "swap", "label": "裸切"}]}
+        self.assertEqual(C.from_editor(ed).steps[0].ref.type, "swap")
 
 
 class TestRoutineGuards(unittest.TestCase):

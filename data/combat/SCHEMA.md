@@ -1,6 +1,6 @@
 # data/combat — 角色战斗数据库
 
-由 `tools/factory/combat_fetcher.py` 生成。**不要手改这里的 JSON**，
+由 `factory/combat_fetcher.py` 生成。**不要手改这里的 JSON**，
 `--rebuild` 会整个覆盖。要调结构就改抓取器里的 `extract()`，然后重抽。
 
 ## 来源
@@ -89,9 +89,9 @@ _raw/<数字id>.json        原始 JSON 缓存，可删（删了 --rebuild 就�
 ## 更新
 
 ```bash
-python tools/factory/combat_fetcher.py            # 全量，已缓存跳过
-python tools/factory/combat_fetcher.py --overwrite # 版本更新后重抓
-python tools/factory/combat_fetcher.py --rebuild   # 改了抽取逻辑，本地重抽
+python factory/combat_fetcher.py            # 全量，已缓存跳过
+python factory/combat_fetcher.py --overwrite # 版本更新后重抓
+python factory/combat_fetcher.py --rebuild   # 改了抽取逻辑，本地重抽
 ```
 
 版本号自动从站点页面探测，不用手动改。

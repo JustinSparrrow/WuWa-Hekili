@@ -214,7 +214,7 @@ defMulti = max(charTerm / (defEff + charTerm), 0.01)       // 封底 1%
 v2.4 当时的结论是：解包出来的 `skill.desc` 是自然语言（`使下一位登场角色的
 普攻伤害加深38%`），`params` 是空数组，**配表里确实没有数**。
 
-后来走的是**库街区 wiki**（`axis/factory/wiki_outro_fetcher.py`）：
+后来走的是**库街区 wiki**（`factory/wiki_outro_fetcher.py`）：
 wiki 的延奏/固有技能描述是编辑手填的，数值直接内联在句子里。
 抓下来存成 `data/combat/wiki_skills.json`（65 条，延奏 65/65 全有），
 再用 `calc/sources/buff_parse.py` 的 `inline_buffs()` 解析 —— 和武器特效走同一条路径。

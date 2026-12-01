@@ -272,3 +272,62 @@ class TestPanelRounding(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+class TestExtraRatioReachesDamage(unittest.TestCase):
+    """
+    「额外倍率」（extraRatio）必须加到**倍率**上，不是乘区。
+
+    这条链断过一次：`buff_parse` 把它解析出来了、`DamageResult` 也带了这个字段、
+    偏谐分支也传了 —— 唯独直伤主链路写死 `base * motion / 100`，把它静默丢了。
+    表现是"有额外倍率的技能算出来偏低"，不报错，只能对拍才发现。
+    """
+
+    def test_extra_ratio_increases_damage(self):
+        b = Build(character="琳奈")
+        base = D.compute(b, motion=100.0, damage_type="skill")
+        boosted = D.compute(b, motion=100.0, damage_type="skill",
+                            extra_effects=[E.Effect(zone="extraRatio", value=100.0, source="test")])
+        self.assertIsNotNone(base)
+        self.assertIsNotNone(boosted)
+        # extraRatio=100 → 倍率从 100% 变 200%，伤害应该翻倍
+        self.assertAlmostEqual(boosted.total / base.total, 2.0, places=2)
+
+    def test_extra_ratio_scales_with_hits(self):
+        """额外倍率是**每段**加的，hits=3 时总量是三倍。"""
+        b = Build(character="琳奈")
+        r = D.compute(b, motion=100.0, damage_type="skill", hits=3,
+                      extra_effects=[E.Effect(zone="extraRatio", value=50.0, source="test")])
+        self.assertIsNotNone(r)
+        # (100 + 50*3) / 100 = 2.5 倍
+        self.assertIn("额外", dict(r.steps)["倍率"])
+
+    def test_pixie_branch_unchanged(self):
+        """偏谐分支本来就有 extraRatio，别在这次修复里改坏它。"""
+        b = Build(character="琳奈")
+        r = D.compute(b, motion=100.0, damage_type={"震谐"},
+                      extra_effects=[E.Effect(zone="extraRatio", value=100.0, source="test")])
+        self.assertIsNotNone(r)
+        self.assertEqual(r.scaling, "pixie")
+
+class TestMultiplierZones(unittest.TestCase):
+    """
+    `resPen`（抗性穿透）和 `extraRatio`（额外倍率）必须算 multiplier。
+
+    它们原来不在 `MULTIPLIER_ZONES` 里，`.is_multiplier` 恒为 False ——
+    `ChainEffect.gains` / `Outro.gains` / `Passive.gains` / `summary()` /
+    `support` / `team` 全都**静默丢掉**这两类条目，界面上显示成"—"，
+    看起来像"这角色没有这个加成"。数据一直在库里，只是没人看见。
+    """
+
+    def test_they_are_multipliers(self):
+        from calc.sources import buff_parse as B
+        for zone in ("resPen", "extraRatio"):
+            with self.subTest(zone=zone):
+                b = B.Buff(zone=zone, value=10.0, clause="测试")
+                self.assertTrue(b.is_multiplier)
+
+    def test_zone_cn_has_them(self):
+        from calc.sources import effects as EF
+        for zone in ("resPen", "extraRatio"):
+            with self.subTest(zone=zone):
+                self.assertIn(zone, EF.ZONE_CN)

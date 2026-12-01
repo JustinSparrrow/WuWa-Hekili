@@ -41,8 +41,10 @@ from PySide6.QtWidgets import QApplication                        # noqa: E402
 
 import ui.theme as theme                                          # noqa: E402
 from hekili.controller import HekiliController                    # noqa: E402
+from hekili import api as hekili_api                             # noqa: E402
 from hekili.utils.config_manager import config                    # noqa: E402
 from hekili.utils.logger import log                               # noqa: E402
+from shell import axis_editor                                     # noqa: E402
 from shell.main_window import MainWindow                          # noqa: E402
 from shell.pages.account_page import AccountPage                  # noqa: E402
 from shell.pages.calc_page import CalcPage                        # noqa: E402
@@ -86,16 +88,32 @@ def main() -> int:
     home.start_routine.connect(start_from_home)
     hekili_page.start_routine.connect(controller.start)
 
+    def on_axis_saved(name: str) -> None:
+        """
+        网页里保存了一条轴 → 列表立刻刷新。
+
+        不刷新就是"保存成功但列表里没有"，用户会重复保存、或以为程序坏了。
+        这个回调从 http 线程发过来，Qt 已经排队到主线程，直接动界面是安全的。
+        """
+        log.info(f"网页编辑器保存了轴：{name}")
+        hekili_page.on_show()
+
+    axis_editor.on_saved(on_axis_saved)
+
     # 战斗期间主窗口让位；结束后回来（不然用户找不到程序）
     controller.started.connect(win.hide)
     controller.stopped.connect(win.show)
     controller.stopped.connect(lambda: win.navigate("hekili"))
+
+    # 先把磁盘上的剧本同步进库索引 —— 首页"上次的轴"和列表页都读库
+    hekili_api.sync_routines()
 
     log.info("============== 启动 ==============")
     win.show()
 
     ret = app.exec()
     controller.shutdown()
+    axis_editor.shutdown()
     return ret
 
 

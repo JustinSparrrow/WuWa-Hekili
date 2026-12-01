@@ -347,3 +347,38 @@ class TestHealVsPanelHP(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+class TestRangeUpgrade(unittest.TestCase):
+    """
+    「由 A 提升至 B」要记成**补差 B-A**，而且必须标 `base`（累加）。
+
+    踩过两个坑，都在同一段里：
+    1. `value *= count` 写在区间比对**之前** → 带次数的句子和 A/B 都对不上，
+       整条悄悄走 else，既不跳过也不改写成补差。
+    2. 补差恰好等于 A（`B == 2A`）时，`forced` 用**改写后**的值和 A 比，
+       判成 `upgraded` → `summary()` 取 max 而不是相加，
+       「由 200% 提升至 400%」算出来还是 200%。
+    """
+
+    def test_b_equals_2a_is_base_not_upgraded(self):
+        out = bp.inline_buffs("共鸣解放倍率由200%提升至400%")
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0].value, 200.0)          # 补差 = 400 - 200
+        self.assertEqual(out[0].variant, "base")       # 累加项，不能取 max
+
+    def test_count_only_applies_to_extra_ratio(self):
+        """
+        次数只对 `extraRatio` 生效（「造成 X% 攻击的伤害，最多 2 次」）。
+
+        顺带记一个**没被测试覆盖**的修法：`value *= count` 原来写在区间比对
+        之前，带次数的区间句会因此和 A/B 都对不上。已经挪到之后，
+        但真实语料里「由 A 提升至 B」和「最多 N 次」几乎不同时出现，
+        构造不出自然的用例 —— 这里只钉住"普通乘区不乘次数"。
+        """
+        out = bp.inline_buffs("技能倍率由50%提升至100%，最多可触发2次")
+        self.assertEqual(out[0].value, 50.0)           # multBoost 不吃次数
+
+    def test_plain_value_still_works(self):
+        out = bp.inline_buffs("攻击提升20%")
+        self.assertEqual(out[0].value, 20.0)
+        self.assertEqual(out[0].variant, "base")

@@ -247,4 +247,4 @@ if __name__ == "__main__":            # 手工调试用：给了路径就直接�
         raw = json.load(f)
     print(write(raw, {"basic": 290, "heavy": 700, "skill": 520, "ult": 1100,
                       "echo": 520, "execution": 600, "jump": 280, "intro": 500},
-                os.path.join("calc", "out", "axis.html")))
+                os.path.join("out", "axis.html")))

@@ -28,7 +28,7 @@ from hekili.core.director import read_durations                  # noqa: E402
 from storage import dao                                          # noqa: E402
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                       "calc", "out")
+                       "out")
 
 
 def load_durations() -> dict:

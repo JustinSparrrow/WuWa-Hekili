@@ -216,6 +216,10 @@ class InputListener(QThread):
             return
 
         log.info(f"检测到输入源切换: {current} -> {device_name}")
+        # 这里跑在**手柄/鼠标轮询线程**，而 `save()` 是整文件覆写。
+        # 主线程同时在改窗口位置，两个线程各写一半 -> 文件损坏，下次启动读不出来。
+        # `ConfigManager.save()` 里加了 `_WRITE_LOCK`，所以直接写是安全的；
+        # 内存里 dict 的竞争由 GIL 兜着，最坏是某个设置值被覆盖一次，不会崩。
         config.update_setting("settings.current_device", device_name)
         self.device_switched.emit(device_name)
         self.last_device_switch_time = now

@@ -14,7 +14,11 @@
  "gender": "女",
  "birthplace": "未知",
  "wiki_url": "https://wiki.kurobbs.com/mc/item/1242103196649603072",
- "assets": {},
- "asset_source": "none",
+ "assets": {
+  "character": [
+   "avatar.png"
+  ]
+ },
+ "asset_source": "nanoka",
  "scraped_at": "2026-10-25T05:39:56"
 }

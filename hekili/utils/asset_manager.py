@@ -4,6 +4,18 @@ import sys
 from hekili.utils.config_manager import config
 from hekili.utils.logger import log
 
+#: 运行时动作类型 → `skill` 表的槽位。查不到 `skill.icon` 时走老的目录扫。
+#:
+#: `heavy` 归 `basic`（游戏里重击和普攻是同一个技能的不同分支）、
+#: `execution` 归 `forte`（剧本叫"处决"，库里叫"共鸣回路"）。
+#: `echo` / `jump` / `dodge` 不在表里 —— 它们不是技能，用通用图。
+SLOT_OF_TYPE = {
+    "basic": "basic", "heavy": "basic",
+    "skill": "skill", "ult": "ult",
+    "execution": "forte",
+    "intro": "intro", "swap": "intro",
+}
+
 # 用于区分「缓存里存了 None」和「缓存里还没有这个 key」的哨兵对象
 _MISS = object()
 
@@ -54,6 +66,10 @@ class AssetManager:
         # 不能再从 self.path 上一级推 —— icons 和 assets 已经不同父了。
         self.ui_path = self._ui_root()
 
+        # 新图库：`data/icons/skills/<资源名>.png`，按 `skill_icon`/`skill.icon`
+        # 直接定位。和旧的 `characters/<英文名>/<分类>/` 并存，新图优先。
+        self.skill_path = os.path.join(os.path.dirname(self.path), "skills")
+
         self.weapon_map = {}
         self.load_mapping()
         self.folder_map = config.get("assets.folder_mapping", {})
@@ -61,6 +77,8 @@ class AssetManager:
         # 解析结果缓存（见类文档）
         self._icon_cache = {}
         self._button_cache = {}
+        #: {(角色中文名, 槽位): 路径或 None}，查 `skill.icon` 用
+        self._skill_cache = {}
         # 图标索引：{character_id | None: {category: [(file_name, rel_path)]}}
         # None = 通用库（_general）。懒加载，见 `_icon_index()`
         self._index_cache = None
@@ -133,6 +151,9 @@ class AssetManager:
         """素材目录发生变化（如用素材工厂新增了图标）后调用，强制下次重新加载。"""
         self._icon_cache.clear()
         self._button_cache.clear()
+        # `_skill_cache` 也要清：素材工坊换完图或重建库之后，
+        # 之前查过（可能是 None）的结果会一直命中，新图永远不出现。
+        self._skill_cache.clear()
         self._index_cache = None
 
     # -------------------------------------------------------------- 图标索引
@@ -269,6 +290,22 @@ class AssetManager:
                           missing           完全没有
                  detail : 人话说明
         """
+        # ① `skill.icon`：唯一权威来源
+        #
+        # 解包原文里每个技能都写着用哪张图（`SkillIconAimisi/SP_IconAimisiB1`），
+        # 建库时落进了 `skill.icon`。以前靠目录名约定去猜，猜错了一大片：
+        # `SP_Icon<代号>A1..A4` 被当成"普攻 1~4 段"，实际那四张是别的图，
+        # 而普攻在游戏里只有一张按武器的通用图（`SkillIconNor/SP_IconNorKnife`）。
+        #
+        # `custom_icon` 存在时让位（作者手选的比规范重要）；
+        # `force_general` 存在时也让位（"别用专属图"是明确指令）。
+        if not custom_icon and not force_general:
+            hit = self._skill_icon_path(char_name, action_type)
+            if hit:
+                return {"path": hit, "source": "skill_icon",
+                        "detail": f"{char_name} 的 {action_type}: 按 skill.icon 命中 "
+                                  f"{os.path.basename(hit)}"}
+
         folder_name = self.folder_map.get(action_type, action_type)
         keyword = config.get(f"assets.default_filename.{action_type}", action_type)
 
@@ -283,6 +320,37 @@ class AssetManager:
         path, source = cached
         return {"path": path, "source": source,
                 "detail": self._explain_source(char_name, action_type, variant, source, path)}
+
+    def _skill_icon_path(self, char_name, action_type):
+        """
+        按 `skill.icon` 查扁平图库，返回绝对路径或 None。
+
+        图库是 `data/icons/skills/<资源名>.png`，和旧的
+        `characters/<英文名>/<分类>/` 并存 —— 新图优先，查不到（图还没抓、
+        或者这个动作不是技能）时返回 None，交给老逻辑兜底。
+        """
+        slot = SLOT_OF_TYPE.get(action_type)
+        if not slot or not char_name:
+            return None
+
+        key = (char_name, slot)
+        if key in self._skill_cache:
+            return self._skill_cache[key]
+
+        path = None
+        if self.use_db:
+            try:
+                from storage import dao
+                ref = dao.skill_icon(char_name, slot)
+                if ref:
+                    cand = os.path.join(self.skill_path, ref.rsplit("/", 1)[-1] + ".png")
+                    if os.path.isfile(cand):
+                        path = cand
+            except Exception as e:                    # noqa: BLE001
+                log.warning(f"按 skill.icon 查图失败（退回目录扫描）: {e}")
+
+        self._skill_cache[key] = path
+        return path
 
     @staticmethod
     def _explain_source(char_name, action_type, variant, source, path):
@@ -373,7 +441,9 @@ class AssetManager:
         device = config.get("settings.current_device", "xbox")
 
         lookup_key = action_type
-        if action_type == "intro" and target_index is not None:
+        # 裸切(swap)和协奏切人(intro)在界面上是同一件事：显示"切到的那个人"。
+        # 按键图也只有一套（intro_1/2/3），没有 swap_N。
+        if action_type in ("intro", "swap") and target_index is not None:
             lookup_key = f"intro_{target_index}"
 
         # 先按精细 key 取，取不到再退回动作类型本身

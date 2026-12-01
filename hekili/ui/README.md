@@ -20,7 +20,7 @@
 |---|---|
 | `overlay_window.py` | 主悬浮窗（技能格、元素弧、按键提示） |
 | `routine_selector.py` | 剧本选择（独立窗口，可从页面或悬浮窗唤起） |
-| `routine_uploader.py` | 剧本编辑器（黑话 → 预览 → 保存） |
+| `routine_uploader.py` | **已废弃**：旧剧本编辑器（黑话 → 预览 → 保存）。入口已被网页排轴编辑器取代（`shell/axis_editor.py`），代码留到 `RoutineSelector` 也换掉再删 |
 | `settings_window.py` | 设置（按键映射 + 外观） |
 | `asset_factory.py` | **开发工具**，不是运行时界面（切图标用） |
 

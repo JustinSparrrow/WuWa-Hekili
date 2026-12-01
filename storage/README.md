@@ -7,8 +7,8 @@
 
 | 文件 | 是什么 | 进版本库吗 | 怎么来 |
 |---|---|---|---|
-| `data/combat.db` | 配表快照：角色 / 技能 / 武器 / 声骸 / 剧本索引 / 攻略索引 | **进**（可重建） | `axis/factory/build_combat_db.py` 从 `data/combat/_raw/` 灌 |
-| `data/user.db` | 你自己的号：UID / 角色 / 共鸣链 / 武器 / 声骸 | **不进**（gitignore） | `axis/kurobbs/sync.py` 从库街区拉 |
+| `data/combat.db` | 配表快照：角色 / 技能 / 武器 / 声骸 / 剧本索引 / 攻略索引 | **进**（可重建） | `factory/build_combat_db.py` 从 `data/combat/_raw/` 灌 |
+| `data/user.db` | 你自己的号：UID / 角色 / 共鸣链 / 武器 / 声骸 | **不进**（gitignore） | `kurobbs/sync.py` 从库街区拉 |
 
 为什么拆开：`combat.db` 是"游戏里有什么"，`user.db` 是"你号上有什么"。
 前者进版本库所有人共用，后者有 UID 属隐私 —— **靠文件边界而不是靠自觉**。

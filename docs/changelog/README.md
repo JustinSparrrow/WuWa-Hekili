@@ -73,6 +73,17 @@ v<主>.<次>-<一句话概括>.md
 | [v3.36](v3.36-四张结构图.md) | 四张结构图：产品流程 / 模块分层 / 表关系 / 类图 | "帮我做几张图" | `docs/diagrams/`（product-flow、module-layers、db-schema、calc-classes） |
 | [v3.37](v3.37-轴契约层与转换器.md) | 轴契约层 Routine/ActionRef + 四向转换器（D1 打通） | "架构审视与演进建议" | `storage/contracts.py`（新）、`axis/convert.py`（新）、`calc/tests/test_convert.py`（新） |
 | [v3.38](v3.38-闭环打通与帧数据调查.md) | `--loop-from` + Director 接契约 + 转换丢字段的 bug；wuwalab 有帧数据但无许可 | "①和②一起做；wuwalab 没有帧数表吗" | `storage/contracts.py`、`axis/convert.py`、`hekili/core/director.py`、`hekili/controller.py` |
+| [v3.39](v3.39-网页编辑器接管编辑轴.md) | 网页编辑器接管「新建轴 / 编辑这条轴」+ 导出运行时剧本 + 循环起点；页面 18 MB → 2.95 MB | "实际运行起来编辑轴还是老一套，网页编辑器没运用到项目里" | `axis/serve.py`（新）、`shell/axis_editor.py`（新）、`axis/editor.py`、`storage/contracts.py`、`shell/pages/hekili_page.py` |
+| [v3.40](v3.40-外部AI上下文包.md) | 把仓库压成 2 个 md 喂给外部 AI；落点从 `calc/out/` 改到根级 `out/` | "怎么给我看你的整体项目？" | `tools/build/pack_context.py`（新）、`.gitignore` |
+| [v3.41](v3.41-编辑器修复与纵表.md) | 修"打开老轴再保存丢 parallel/variant/简称"；横轴改节奏色块 + 纵表；图标段号匹配 + 回退链 | 第三方对 `core.md` 的通读分析（作者转来） | `axis/convert.py`、`axis/editor.py`、`calc/tests/test_convert.py` |
+| [v3.42](v3.42-图标认祖归宗.md) | 图标抓错源的根因：普攻是武器通用图，不是每段一张；补通用库 + 角标区分 | "技能图标完全对不上" | `axis/editor.py`、`data/icons/characters/_general/` |
+| [v3.43](v3.43-结构归位与问题清单.md) | 跨模块产物从 `calc/out/` 挪到 `out/`；新增 `docs/known-issues.md` | "calc/out 能不能移到 data；整理代码结构；问题总结成 md" | `docs/known-issues.md`（新）、`tools/{preview_axis,open_axis_editor,checks/playbook_audit}.py`、`axis/timeline.py` |
+| [v3.44](v3.44-裸切与协奏切人分开.md) | T1：新增 `type:'swap'`（裸切），和 `intro` 共用同一颗键、只在协奏账本分开 | 架构收口任务单 T1 | `storage/contracts.py`、`hekili/core/director.py`、`hekili/ui/overlay_window.py`、`axis/editor.py` |
+| [v3.45](v3.45-T2轻量收口.md) | T2 轻量：删 2 个死视图 + `dao.action_time()`；视图重建改成统一先删；剧本磁盘→库单向同步 | "T2 只做轻量化收口，立刻转 T3" | `storage/views.sql`、`storage/connection.py`、`storage/dao.py`、`hekili/api.py` |
+| [v3.46](v3.46-T3图标落库与扁平图库.md) | T3：`skill.icon` 落库（549/549）+ 扁平图库 437 张；缺图 31.7% → 7.9% | 架构收口任务单 T3 | `storage/schema.sql`、`axis/factory/{combat_fetcher,build_combat_db}.py`、`tools/factory/icon_refetch.py`（新）、`hekili/utils/asset_manager.py`、`axis/editor.py` |
+| [v3.47](v3.47-axis职责归位.md) | `axis/factory` → 顶层 `factory/`、`axis/kurobbs` → 顶层 `kurobbs/`；axis 只剩编辑器 + 转换 + 预览 | "axis 里面很大一部分和 axis 没关系" | `axis/`、`factory/`、`kurobbs/`、`shell/pages/account_page.py`、`tools/build/pack_context.py` |
+| [v3.48](v3.48-修静默算错与清废弃链路.md) | 修 `extraRatio` 漏乘（直伤链）、`MULTIPLIER_ZONES` 漏两项、两处前几轮引入的回归；删 uploader/selector 废弃链路 | 第三方审查报告 | `calc/analysis/damage.py`、`calc/sources/{buff_parse,effects}.py`、`hekili/{controller,core/script_parser}.py` |
+| [v3.49](v3.49-六个小bug.md) | 区间提升 `b==2a` 误标 upgraded、两份回填合一、config 补默认键 + 写盘加锁、`on_tick` 兜底、头像路径剥冒号 | v3.48 的待办清单 | `calc/sources/buff_parse.py`、`hekili/utils/{config_manager,input_listener}.py`、`hekili/controller.py`、`shell/widgets.py` |
 
 ## 每份记录必含的六段
 

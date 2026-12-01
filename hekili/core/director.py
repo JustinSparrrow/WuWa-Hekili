@@ -157,6 +157,7 @@ DEFAULT_DURATIONS_MS = {
     "dodge": 320,       # 闪避
     "jump": 280,        # 跳跃
     "intro": 500,       # 变奏出场（切人动画）
+    "swap": 500,        # 裸切：同一个切人动画
 }
 
 
@@ -213,7 +214,15 @@ class Director:
     PARALLEL_LOOKAHEAD = 3           # 并行插入最多往后看几步
 
     # 无需等待松手的动作：按下就推进
-    INSTANT_TYPES = ("intro", "dodge", "jump")
+    INSTANT_TYPES = ("intro", "swap", "dodge", "jump")
+
+    #: 两种切人。`intro` = 协奏切人（延奏 -100 + 变奏 +10），
+    #: `swap` = 裸切（协奏不满时直接换人，不耗不回）。
+    #:
+    #: **运行时对它们一视同仁** —— 物理上是同一颗切人键，走同一条
+    #: 匹配 / 闸门 / 头像 / 按钮路径。区别只在账本（协奏收支）和剧本语义。
+    #: 所以这里的改动不是"加一个类型"，是"把写死 intro 的地方改成这个集合"。
+    SWITCH_TYPES = ("intro", "swap")
 
     # 共用同一个物理键的动作族：族内可以互相触发，最终由"按压时长"裁决。
     # config.json 的 keymaps 里 basic 绑的是鼠标左键 / 手柄 B 键，没有单独的
@@ -579,7 +588,7 @@ class Director:
         """
         expected_type = expected_action.get("type")
 
-        if expected_type == "intro":
+        if expected_type in self.SWITCH_TYPES:
             return input_action == f"intro_{expected_action.get('next_char')}"
 
         if input_action == expected_type:
@@ -602,7 +611,7 @@ class Director:
         action_type = action.get("type")
         if action_type in ("basic", "heavy"):
             return "attack"
-        if action_type == "intro":
+        if action_type in cls.SWITCH_TYPES:
             return f"intro_{action.get('next_char')}"
         return action_type
 
@@ -656,7 +665,7 @@ class Director:
 
                 # 历史动作若是切人，应该显示"切过去的那个角色"的头像，
                 # 而不是切换前的角色（h_char 是推进前的槽位）。
-                if prev_action.get("type") == "intro" and prev_action.get("next_char"):
+                if prev_action.get("type") in self.SWITCH_TYPES and prev_action.get("next_char"):
                     display_char_idx = prev_action["next_char"]
                 else:
                     display_char_idx = h_char
@@ -700,7 +709,7 @@ class Director:
 
             display_char_idx = virtual_char_idx
 
-            if action["type"] == "intro":
+            if action["type"] in self.SWITCH_TYPES:
                 next_c = action.get("next_char")
                 if next_c:
                     # 切人后，屏幕上该显示新角色的头像
@@ -732,7 +741,7 @@ class Director:
         分开写迟早会漏字段。
         """
         char_name = self.team.get(char_idx, "Unknown")
-        target_idx = action.get("next_char") if action["type"] == "intro" else None
+        target_idx = action.get("next_char") if action["type"] in self.SWITCH_TYPES else None
 
         icon_path = self.asset_mgr.get_icon_path(
             char_name, action["type"], action.get("variant"),
@@ -1019,7 +1028,7 @@ class Director:
     def _can_parallel(self, current, candidate):
         """某一步能不能在当前步进行中被提前按下。"""
         # 切人会改变在场角色，和别的时间线纠缠太深，一律不允许并行
-        if candidate.get("type") == "intro":
+        if candidate.get("type") in self.SWITCH_TYPES:
             return False
         return self._pair_is_parallel(current, candidate)
 
@@ -1134,7 +1143,8 @@ class Director:
 
         action = current_script[self.step_index]
         # 这一步由谁打？切人动作算"切过去的那个角色"的动画更合理。
-        actor_idx = action.get("next_char") if action.get("type") == "intro" else self.current_char_idx
+        actor_idx = (action.get("next_char")
+                     if action.get("type") in self.SWITCH_TYPES else self.current_char_idx)
         actor = self.team.get(actor_idx) if actor_idx else None
         occupy = self._duration_of(action, actor)
 
@@ -1146,7 +1156,7 @@ class Director:
             self._record_timing_sample(action, now - self._step_started_at)
 
         # 3. 应用本步的副作用：切人动作要更新在场角色
-        if action.get("type") == "intro":
+        if action.get("type") in self.SWITCH_TYPES:
             next_char = action.get("next_char")
             if next_char:
                 self.current_char_idx = next_char

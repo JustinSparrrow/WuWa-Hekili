@@ -10,6 +10,7 @@
 | [config.md](config.md) | 要调手感参数，或者疑惑"提示总是慢半拍" |
 | [build.md](build.md) | 要打包，或者打包出来的东西跑不起来 |
 | [design-decisions.md](design-decisions.md) | 想提"能不能读内存 / 识别屏幕 / 每个角色一个类" |
+| [known-issues.md](known-issues.md) | **想知道现在哪儿坏了**：现象 / 根因 / 方案 / 代价，按影响排 |
 | [gaps-assessment.md](gaps-assessment.md) | 想知道还差什么、下一步该做哪个（活文档，带状态） |
 | [damage-formula.md](damage-formula.md) | 想核对伤害怎么算出来的 |
 | [combat-db-design.md](combat-db-design.md) | 要改表结构或加字段 |
@@ -20,9 +21,10 @@
 
 这两类东西用途完全不同，不要混着写：
 
-| | `changelog/` | `gaps-assessment.md` | `open-questions.md` |
-|---|---|---|---|
-| 性质 | **已发生的事实** | **还没做的事** | **要问别人的事** |
+| | `changelog/` | `known-issues.md` | `gaps-assessment.md` | `open-questions.md` |
+|---|---|---|---|---|
+| 性质 | **已发生的事实** | **知道坏了、还没修** | **还没做的事** | **要问别人的事** |
+| 有没有方案 | — | 有，带代价 | 通常有 | 等着别人答 |
 | 更新方式 | 只增不改，写错了新开一份 | 随进度更新状态 | 问到了就划掉 |
 | 读它的时机 | "这行为什么是这样" | "下一步该做什么" | "这个我查不到，能问谁" |
 | 单位 | 一次可交付的改动 | 一个能力缺口 | 一个需要外部信息的问题 |

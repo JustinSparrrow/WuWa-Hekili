@@ -30,8 +30,17 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 #: 剧本里允许的动作类型。和 `hekili` 的判定逻辑一一对应。
+#:
+#: `intro` / `swap` 都是切人，区别在**协奏能量**：
+#:
+#:     intro  协奏切人：满 100 协奏时按切人键，前人打延奏（-100）+ 本人变奏（+10）
+#:     swap   裸切    ：协奏不满时按切人键，没有延奏也没有变奏，不耗不回
+#:
+#: 两者**物理上是同一个键**（`intro_2`），所以一次按键只推进一格 ——
+#: 这正是不能把切人拆成 `outro` + `intro` 两步的原因：玩家只按了一下，
+#: 拆成两步会让提示要求连推两格，实战根本跟不上。
 ACTION_TYPES = ("basic", "heavy", "skill", "ult", "echo",
-                "jump", "dodge", "execution", "intro")
+                "jump", "dodge", "execution", "intro", "swap")
 
 #: 类型的默认图标前缀（运行时要 `{prefix}.png` 或 `{prefix}_{variant}.png`）。
 #:
@@ -50,6 +59,7 @@ ICON_PREFIX = {
     "ult": "liberation",
     "echo": "echo",
     "intro": "avatar",
+    "swap": "avatar",       # 裸切也是"切到谁"，图标同样是头像
     "jump": "jump",
     "dodge": "dodge",
 }
@@ -75,6 +85,7 @@ CONFIG_DEFAULT_FILENAME = {
     "dodge": "dodge",
     "execution": "skill",
     "intro": "avatar",
+    "swap": "avatar",
     "echo": "echo",
 }
 
@@ -220,6 +231,7 @@ TYPE_CN = {
     "dodge": "闪避",
     "execution": "处决",
     "intro": "变奏",
+    "swap": "切人",
 }
 
 
@@ -268,6 +280,11 @@ def to_runtime(routine: Routine) -> dict:
             out["action"] = s.ref.action
         if s.ref.variant:
             out["variant"] = s.ref.variant
+        # `motion` 运行时**不读**（它只管按键和图标），存在这里纯粹为了往返保真：
+        # 编辑器打开一条轴再存回去，倍率不能悄悄清零 —— 账本会算成 0 伤害，
+        # 而界面上一切正常。
+        if s.ref.motion:
+            out["motion"] = s.ref.motion
         if s.next_char is not None:
             out["next_char"] = s.next_char
         if s.duration_ms is not None:
@@ -318,7 +335,8 @@ def from_runtime(payload: dict) -> Routine:
             out.append(RoutineStep(
                 ref=ActionRef(character="", type=atype,
                               action=str(item.get("action") or ""),
-                              variant=str(item.get("variant") or "")),
+                              variant=str(item.get("variant") or ""),
+                              motion=float(item.get("motion") or 0.0)),
                 desc=str(item.get("desc") or TYPE_CN.get(atype, atype)),
                 next_char=item.get("next_char"),
                 custom_icon=str(item.get("custom_icon") or ""),

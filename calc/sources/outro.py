@@ -13,7 +13,7 @@
 
 数据从哪来
 ----------
-`data/combat/wiki_skills.json`（`axis/factory/wiki_outro_fetcher.py` 抓的）。
+`data/combat/wiki_skills.json`（`factory/wiki_outro_fetcher.py` 抓的）。
 解包源的延奏 `params` 是空数组，数值只能从 wiki 来 —— wiki 是编辑者照游戏填的，
 数值直接内联在句子里。
 

@@ -46,16 +46,26 @@ WuWa_Hekili/
 │   └── out/                生成物落点（gitignore）
 │
 ├── axis/                   【模块三】战斗轴（判断"打得出来吗、打多少"）
-│   ├── factory/            抓取与建库脚本（nanoka / wiki → _raw → combat.db）
-│   ├── kurobbs/            账号数据（登录 / 同步）→ data/user.db
-│   ├── timeline.py         剧本 + 时长表 → 时间轴网页
-│   └── editor.py           单页排轴编辑器（配队 / 拖拽 / 导出 JSON）
+│   ├── editor.py           排轴编辑器（单页 HTML，配队 / 拖动作 / 设循环点）
+│   ├── serve.py            编辑器的本地服务（127.0.0.1，"保存到项目"走它）
+│   ├── convert.py          编辑器格式 ⇄ 契约 ⇄ 运行时剧本
+│   └── timeline.py         剧本 + 时长表 → 时间轴网页（只读预览）
+│
+├── factory/                【数据生产】把游戏数据抓进来、建成 combat.db
+│   ├── netfetch.py         下载层（curl 子进程 + 并发，urllib 会被限速）
+│   ├── combat_fetcher.py   角色技能数值 → _raw JSON
+│   ├── weapon_fetcher.py   武器数值与特效
+│   ├── echo_fetcher.py     声骸本体 / 套装 / 所属关系
+│   ├── wiki_outro_fetcher.py  库街区 wiki 文本（补"有模板没数值"的缺口）
+│   └── build_combat_db.py  _raw → data/combat.db
+│
+├── kurobbs/                【数据生产】玩家账号（登录 / 同步）→ data/user.db
 │
 ├── storage/                【数据层】唯一 SQL 出口
 │   ├── connection.py       连接 / 建库 / WAL / icons_dir()
 │   ├── dao.py              查询函数（返回 dataclass）
 │   ├── schema.sql          表结构（22 表）
-│   ├── views.sql           查询口径（6 视图）
+│   ├── views.sql           查询口径（4 视图）
 │   ├── user_schema.sql     用户库（3 表，落 data/user.db，gitignore）
 │   └── tests/              12 项数据层测试（步数口径 / 用户库拆分）
 │

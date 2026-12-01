@@ -661,7 +661,11 @@ class ScriptWriter:
         char_names = char_names or {}
         parts = []
         for act in script:
-            if act.get("type") == "intro":
+            # `swap`（裸切）也走切人分支。黑话语法里区分不了"裸切"和"协奏切人"
+            # （都是直接写角色名），但**至少不能把这一步悄悄丢掉** ——
+            # 以前 LETTERS 里没有 swap，整步被 `continue` 跳过，导出的黑话
+            # 比实际轴少一步，而且不报错。
+            if act.get("type") in ("intro", "swap"):
                 nid = act.get("next_char")
                 name = char_names.get(nid) or _name_from_desc(act.get("desc", ""))
                 if not name:

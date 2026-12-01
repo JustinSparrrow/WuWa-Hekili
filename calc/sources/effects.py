@@ -95,7 +95,11 @@ ZONE_CN = {
     "bonusDmg": "增伤", "deepenDmg": "加深", "multBoost": "倍率",
     "defPen": "无视防御", "resDown": "减抗",
     "dmgTakenInc": "易伤", "finalDmg": "最终伤害",
-    "specialFinal1": "特殊乘区", "tuneBreakBoost": "谐度破坏增幅",
+    "specialFinal1": "特殊乘区",
+    # 这两个原来漏了：`buff_parse` 能解析出来，但界面上没有中文名，
+    # 汇总表里直接消失（连同 gains 里那一项）。
+    "resPen": "抗性穿透",
+    "extraRatio": "额外倍率", "tuneBreakBoost": "谐度破坏增幅",
     "tuneStrainLayer": "集谐干涉层数", "unisonBoonLayer": "同奏增益层数",
     "healBonus": "治疗加成", "heal": "治疗量",
     "duration": "持续", "stacks": "层数",

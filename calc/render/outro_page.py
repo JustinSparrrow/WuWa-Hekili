@@ -136,7 +136,7 @@ def render() -> str:
   <b>怎么读这张表</b> —— 「给下一位 / 给全队 / 给队友」才是组队时能吃到的东西；
   「仅自身」那 13 条是延奏技能自己打出的伤害，倍率是攻击力百分比。<br>
   <b>强化</b> 表示「提升至 X%」，是覆盖不是叠加，所以不能和基础值相加。<br>
-  数据源：<code>axis/factory/wiki_outro_fetcher.py</code> 抓库街区 wiki 的延奏页签；
+  数据源：<code>factory/wiki_outro_fetcher.py</code> 抓库街区 wiki 的延奏页签；
   解包源（nanoka）里延奏的 <code>params</code> 是空数组，数值只能从这里补。
 </div>
 

@@ -1,7 +1,28 @@
 import json
 import os
+import threading
 
 from hekili.utils.logger import log
+
+
+#: 写 config.json 的锁。键盘钩子线程和 UI 线程都会写，见 `save()` 的注释。
+_WRITE_LOCK = threading.Lock()
+
+
+def _fill_missing(defaults: dict, loaded: dict) -> dict:
+    """
+    递归补默认键：`defaults` 里有、`loaded` 里没有的，用默认值填上。
+
+    **不覆盖已有值** —— 用户调过的手感参数比默认值重要。
+    嵌套 dict 递归，其它类型（数字/字符串/列表）直接取 `loaded` 的。
+    """
+    out = dict(loaded)
+    for key, dflt in defaults.items():
+        if key not in out:
+            out[key] = dflt
+        elif isinstance(dflt, dict) and isinstance(out[key], dict):
+            out[key] = _fill_missing(dflt, out[key])
+    return out
 
 
 class ConfigManager:
@@ -54,14 +75,32 @@ class ConfigManager:
                 self.data = json.load(f)
         except Exception as e:
             log.warning(f"配置文件损坏: {e}")
+            self.data = self._defaults()
+            return
+
+        # 补齐新增的键（不覆盖用户改过的值）。
+        #
+        # 不加这一步的话，老 config.json 缺 `timing.durations_ms.swap`，
+        # `config.get("timing.durations_ms.swap", "swap")` 会返回**字符串**
+        # 当成毫秒数用；缺 `assets.folder_mapping.swap` 则裸切找不到图标。
+        # 两种都不报错，只是表现怪。
+        self.data = _fill_missing(self._defaults(), self.data)
+
+    # -------------------------------------------------------------- 写盘
 
     def save(self):
-        """把内存中的配置写回磁盘（整个文件覆写，调用方自行控制频率）。"""
-        try:
-            with open(self.config_path, 'w', encoding='utf-8') as f:
-                json.dump(self.data, f, indent=2, ensure_ascii=False)
-        except Exception as e:
-            log.error(f"保存配置失败: {e}")
+        """把内存中的配置写回磁盘（整个文件覆写，调用方自行控制频率）。
+
+        加锁是因为 `InputListener` 的键盘钩子跑在 **keyboard 自己的线程**，
+        而窗口位置、透明度这些在主线程写 —— 两个线程同时 open(w) 会互相
+        截断，写出来的 JSON 一半是新的、一半是旧的，下次启动直接读不出来。
+        """
+        with _WRITE_LOCK:
+            try:
+                with open(self.config_path, 'w', encoding='utf-8') as f:
+                    json.dump(self.data, f, indent=2, ensure_ascii=False)
+            except Exception as e:
+                log.error(f"保存配置失败: {e}")
 
     # ================================================================ 访问
 
@@ -119,6 +158,11 @@ class ConfigManager:
 
     def create_default(self):
         """生成默认 config.json（文件损坏或首次运行时使用）。"""
+        self.data = self._defaults()
+        self.save()
+
+    def _defaults(self) -> dict:
+        """默认配置的纯数据，不落盘 —— `create_default()` 和 `load()` 的补全都用它。"""
         default_config = {
             "settings": {
                 "current_device": "xbox",
@@ -156,7 +200,9 @@ class ConfigManager:
                     "execution": 600,
                     "dodge": 320,
                     "jump": 280,
-                    "intro": 500
+                    "intro": 500,
+                    # 裸切和协奏切人是同一个动画，时长一样
+                    "swap": 500
                 },
                 "character_durations": {}
             },
@@ -194,7 +240,8 @@ class ConfigManager:
                     "jump": "jump",
                     "dodge": "dodge",
                     "echo": "echo",
-                    "intro": "character"
+                    "intro": "character",
+                    "swap": "character"
                 },
                 "default_filename": {
                     "basic": "normal",
@@ -208,6 +255,7 @@ class ConfigManager:
                     "dodge": "dodge",
                     "execution": "skill",
                     "intro": "avatar",
+                    "swap": "avatar",
                     "echo": "echo"
                 }
             },
@@ -245,13 +293,7 @@ class ConfigManager:
             }
         }
 
-        try:
-            with open(self.config_path, 'w', encoding='utf-8') as f:
-                json.dump(default_config, f, indent=2, ensure_ascii=False)
-        except Exception as e:
-            log.error(f"写入默认配置失败: {e}")
-
-        self.data = default_config
+        return default_config
 
 
 # 全局导出：其它模块直接 `from utils.config_manager import config`

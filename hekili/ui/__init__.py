@@ -7,10 +7,14 @@ hekili/ui — 这个模块自己的窗口。
 这里是 **hekili 专属的窗口**，跟着模块状态走：
 
     overlay_window.py    战斗悬浮窗 + 并行轨小窗（胶囊面板、头像、环形进度、格子池）
-    routine_selector.py  剧本选择（独立窗口，可从页面或悬浮窗唤起）
-    routine_uploader.py  剧本编辑器（黑话 → 预览 → 保存）
     settings_window.py   按键映射设置（带按键小图预览）
     asset_factory.py     素材工坊（录像框选 → 裁切技能图标）
+
+编辑轴已经改走网页（`shell/axis_editor.py` → `axis.serve` + `axis/editor.py`）：
+那边拖的是库里的**具体动作**，带倍率，导出的直接是运行时剧本。
+`routine_uploader.py` / `routine_selector.py` 已在 v3.48 删除：
+剧本的列表、详情、编辑全在 `shell/pages/hekili_page.py` + 网页编辑器里，
+那两个独立弹窗没有任何入口调用了。
 
 **主界面和「连招提示」页面不在这里** —— 挪到 `shell/` 了。
 判据是"这个窗口的生死跟着谁"：跟着模块内部状态的（悬浮窗必须和 director

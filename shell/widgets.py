@@ -49,12 +49,16 @@ def avatar_pixmap(char_name: str, size: int):
     """
     取角色头像并裁成圆片。取不到返回 None。
 
-    图标目录在 `data/icons/characters/<英文名>/character/avatar.png`，
-    英文名和目录名不一致（罗马音 vs 拼音），由 `icons_dir()` 那一层的
-    命名约定兜着 —— 这里只管按名字拼路径。
+    图标目录在 `data/icons/characters/<英文名>/character/avatar.png`。
+
+    **必须先把名字规范化**：库里的多形态角色叫 `Rover: Spectro` / `Rover: Havoc`，
+    而目录只有 `Rover`（冒号在 Windows 文件名里非法，根本建不出这种目录）。
+    直接拼的话 `os.path.join` 不报错，只是 `QFile.exists` 恒 False ——
+    表现是"这几个角色永远没有头像"，不报错，也没人会去查。
     """
     from storage.connection import icons_dir
-    path = os.path.join(str(icons_dir()), char_name, "character", "avatar.png")
+    folder = (char_name or "").split(":")[0].strip()
+    path = os.path.join(str(icons_dir()), folder, "character", "avatar.png")
     pm = get_cached_pixmap(path)
     if pm is None or pm.isNull():
         return None

@@ -65,6 +65,11 @@ MULTIPLIER_ZONES = frozenset({
     # 所以算 multiplier（会出现在 gains 里），但不进 effects.DAMAGE_ZONES
     # （不能按 1+sum 相加，那是给增伤用的算法）。
     "multBoost",
+    # `resPen`（抗性穿透）和 `extraRatio`（额外倍率）原来不在这张表里，
+    # 于是 `.is_multiplier` 恒为 False —— ChainEffect.gains / Outro.gains /
+    # Passive.gains / summary() / support / team 全都会**静默丢掉**这两类条目，
+    # 界面上显示成"—"，看起来像"这角色没这个加成"。
+    "resPen", "extraRatio",
 })
 # 不是乘区，但写轴时有用：持续时间、层数、触发间隔、回复量、上限
 META_ZONES = frozenset({"duration", "stacks", "interval", "restore", "cap", "heal"})
@@ -495,7 +500,7 @@ def _to_float(text: str) -> float | None:
         return None
 
 
-def _attach_timing(parsed: list[tuple]) -> list[Buff]:
+def _attach_timing(parsed: list[tuple], *, use_forced: bool = False) -> list[Buff]:
     """
     把时效（持续/冷却/层数）回填到它修饰的那组效果上。
 
@@ -509,7 +514,8 @@ def _attach_timing(parsed: list[tuple]) -> list[Buff]:
     """
     timing_by_sent: dict[int, dict[str, float]] = {}
     has_main: set[int] = set()
-    for si, zone, _v, _dt, _el, _cl, _sc, _cd, is_t in parsed:
+    for row in parsed:                    # 内联路径是 10 元组（多一个 forced）
+        si, zone, _v, _dt, _el, _cl, _sc, _cd, is_t = row[:9]
         if is_t:
             timing_by_sent.setdefault(si, {})[zone] = _v
         else:
@@ -517,7 +523,8 @@ def _attach_timing(parsed: list[tuple]) -> list[Buff]:
 
     out: list[Buff] = []
     seen: set[tuple] = set()
-    for si, zone, value, dtype, elem, clause, scope, cond, is_t in parsed:
+    for row in parsed:
+        si, zone, value, dtype, elem, clause, scope, cond, is_t = row[:9]
         if is_t:
             continue                      # 时效已回填，不单独出 buff
         t = timing_by_sent.get(si)
@@ -525,8 +532,13 @@ def _attach_timing(parsed: list[tuple]) -> list[Buff]:
             t = timing_by_sent.get(si + 1)
         t = t or {}
 
-        variant = "upgraded" if _is_upgrade(clause) else "base"
-        key = (zone, dtype, elem, value, variant, clause)
+        # 内联路径能给出 forced（"提升至"改写后的补差必须标 base，不能取 max）
+        forced = row[9] if use_forced and len(row) > 9 else None
+        variant = forced or ("upgraded" if _is_upgrade(clause) else "base")
+        # **去重 key 里不放 clause**：两个句子复述同一个效果时（很常见），
+        # 放 clause 会当成两条累加，虚高。虚高比偏低危险 —— 偏低会被
+        # "怎么这么弱"发现，虚高会被当真。
+        key = (zone, dtype, elem, value, variant)
         if key in seen:                    # 同一句有时会把效果复述两遍
             continue
         seen.add(key)
@@ -623,6 +635,10 @@ def _zone_of_inline(text: str) -> str | None:
     """
     内联文本的乘区判定。和 `_zone_of` 的区别：先剥掉「每3秒」「3次」这类
     频率片段，否则「每3秒回复白芷1.54%生命上限」会被判成 interval 而不是 heal。
+
+    **目前没有调用点**（`inline_buffs()` 直接用了 `_zone_of(clause)`）。
+    留着是因为这个剥离逻辑是对的，等内联路径统一走它的时候直接用；
+    删掉的话下次还得再想一遍"为什么不能直接用 _zone_of"。
     """
     return _zone_of(_FREQ_RE.sub("", text))
 
@@ -791,57 +807,32 @@ def inline_buffs(desc: str | None, scope: str | None = None, *,
                 value = _to_float(m.group(1))
                 if value is None:
                     continue
-                value *= count
-                # 「由 A 提升至 B」：A 是**技能原本就有的**倍率提升，链只负责补差。
+
+                # 「由 A 提升至 B」：A 是**技能原本就有的**倍率提升，链只负责补差 B-A。
                 # 参考实现只记 B-A 一条；我们以前 A、B 都记 —— A 是重复计算。
+                #
+                # **必须在 `value *= count` 之前做**：带次数的句子（「…提升至 400%，
+                # 最多 2 次」）先乘次数就和 A/B 都对不上了，整条悄悄走 else。
+                forced = None
                 if rng and ("提升至" in clause or "变为" in clause or "提高到" in clause):
                     a, b = float(rng.group(1)), float(rng.group(2))
                     if abs(value - a) < 1e-6:
-                        continue
+                        continue                       # 这条就是原本的 A，不重复记
                     if abs(value - b) < 1e-6:
                         value = round(b - a, 4)
                         if value <= 0:
                             continue
-                forced = None
-                if rng and ("提升至" in clause or "变为" in clause):
-                    a = float(rng.group(1))
-                    forced = "upgraded" if abs(value - a) < 1e-6 else "base"
+                        # 补差是**累加项**（base），不能标 upgraded。
+                        # 标了 upgraded 的话 `summary()` 会取 max 而不是相加：
+                        # 「由 200% 提升至 400%」补差 200%，max(200, 200) 还是 200，
+                        # 而正确结果应该是 200(基础) + 200(补差) = 400。
+                        forced = "base"
+
+                value *= count
                 parsed.append((si, zone, value, dtype, elem, clause.strip(),
                                sent_scope, cond, False, forced))
 
-    # ---------------------------------------------------------- 第二遍：回填
-    timing_by_sent: dict[int, dict[str, float]] = {}
-    has_main: set[int] = set()
-    for si, zone, value, _dt, _el, _cl, _sc, _cd, is_t, _fv in parsed:
-        if is_t:
-            timing_by_sent.setdefault(si, {})[zone] = value
-        else:
-            has_main.add(si)
-
-    out: list[Buff] = []
-    seen: set[tuple] = set()
-    for si, zone, value, dtype, elem, clause, sent_scope, cond, is_t, forced in parsed:
-        if is_t:
-            continue                          # 时效已回填，不单独出 buff
-        t = timing_by_sent.get(si)
-        if not t and (si + 1) not in has_main:
-            t = timing_by_sent.get(si + 1)     # 纯时效句，属于前一句
-        t = t or {}
-
-        variant = forced or ("upgraded" if _is_upgrade(clause) else "base")
-        key = (zone, dtype, elem, value, variant)
-        if key in seen:                        # 同一句有时会把效果复述两遍
-            continue
-        seen.add(key)
-        out.append(Buff(
-            zone=zone, value=value, clause=clause,
-            damage_type=dtype, element=elem, scope=sent_scope,
-            variant=variant, conditional=cond,
-            duration=t.get("duration"),
-            cooldown=t.get("interval") or t.get("cooldown"),
-            stacks=max(int(t.get("stacks", 1)), 1),
-        ))
-    return out
+    return _attach_timing(parsed, use_forced=True)
 
 
 def weapon_buffs(weapon: dao.Weapon, refine: int = 1) -> list[Buff]:

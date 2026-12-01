@@ -39,7 +39,7 @@ def _credential_state() -> str:
     解析走 `client.load_token_info()`，不在这里另写一份 `json.load` ——
     凭据文件的形状只有那个模块说了算。
     """
-    from axis.kurobbs.client import TOKEN_FILE, load_token_info
+    from kurobbs.client import TOKEN_FILE, load_token_info
 
     d = load_token_info()
     if d is None:
@@ -207,7 +207,7 @@ class AccountPage(Page):
         proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         proc.setWorkingDirectory(str(repo_root()))
         proc.setProgram(py)
-        proc.setArguments(["-m", "axis.kurobbs.login", "--check"])
+        proc.setArguments(["-m", "kurobbs.login", "--check"])
         proc.finished.connect(self._on_verify_done)
         proc.start()
         self._verify = proc
@@ -253,10 +253,10 @@ class AccountPage(Page):
             if len(code) != 6 or not code.isdigit():
                 self._append("验证码要 6 位数字。")
                 return
-            args = ["-m", "axis.kurobbs.login",
+            args = ["-m", "kurobbs.login",
                     "--phone", phone, "--code", code]
         else:
-            args = ["-m", "axis.kurobbs.sync"]
+            args = ["-m", "kurobbs.sync"]
 
         self._mode = mode
         self._append(f"\n$ python {' '.join(args[:3])} …")
@@ -264,7 +264,7 @@ class AccountPage(Page):
 
         proc = QProcess(self)
         proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-        # 子进程要能 `import axis.kurobbs`，工作目录必须是仓库根
+        # 子进程要能 `import kurobbs`，工作目录必须是仓库根
         proc.setWorkingDirectory(str(repo_root()))
         env = proc.processEnvironment()
         env.insert("PYTHONIOENCODING", "utf-8")     # 否则中文日志在 GBK 控制台下是乱码

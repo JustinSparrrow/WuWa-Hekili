@@ -24,6 +24,25 @@ ROUTINES_DIR = os.path.join(str(package_root()), "configs", "routines")
 
 # ---------------------------------------------------------------- 剧本查询
 
+def sync_routines() -> None:
+    """
+    磁盘 JSON → 库索引（单向）。
+
+    剧本的**唯一事实源是磁盘**，库只是给列表页 / 首页用的索引缓存。
+    启动时和每次打开「连招提示」页时跑一次，把两边追平 ——
+    不然会出现"改了文件但列表还是旧的"或者"库里有、文件没了"，两种都不报错。
+
+    失败只记日志：同步是锦上添花，不能因为它挂了就让列表打不开。
+    """
+    try:
+        from storage import dao
+        added, updated, removed = dao.sync_routines_from_dir(ROUTINES_DIR)
+        if added or updated or removed:
+            log.info(f"剧本同步：新增 {added} / 更新 {updated} / 清理 {removed}")
+    except Exception as e:                        # noqa: BLE001
+        log.warning(f"剧本同步失败（不影响已有列表）: {e}")
+
+
 def list_routines() -> list:
     """
     剧本列表，最近改过的在前。

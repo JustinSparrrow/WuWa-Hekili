@@ -21,6 +21,7 @@ import json
 import re
 import sqlite3
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .connection import connect
 
@@ -696,35 +697,6 @@ def list_skill_icons(character: str | None = None,
 
 
 
-def action_time(character: str, action_type: str | None = None,
-                conn: sqlite3.Connection | None = None) -> dict[str, int]:
-    """
-    动作时长（毫秒）。`{动作类型: 时长}`，同一类型有多段时取 variant 最小的。
-
-    **这张表默认是空的**，数据只能人工实测 —— wiki 不写、解包没有帧数字段。
-    查不到返回空 dict，调用方自己决定用什么默认值。
-    """
-    close = conn is None
-    conn = conn or connect(readonly=True)
-    sql = ["""SELECT a.action_type, a.variant, a.duration_ms
-              FROM action_time a JOIN character c ON c.id = a.character_id
-              WHERE c.name_cn = ?
-                AND c.dataset_id = (SELECT MAX(id) FROM dataset)"""]
-    args: list = [character]
-    if action_type:
-        sql.append("AND a.action_type = ?")
-        args.append(action_type)
-    sql.append("ORDER BY a.action_type, a.variant")
-    try:
-        out: dict[str, int] = {}
-        for t, _v, ms in conn.execute(" ".join(sql), args):
-            out.setdefault(t, ms)      # 只留第一条（variant 最小的那段）
-        return out
-    finally:
-        if close:
-            conn.close()
-
-
 # ---------------------------------------------------------------- 剧本
 
 @dataclass(frozen=True)
@@ -905,6 +877,99 @@ def save_routine(name: str, raw: dict, *, file_name: str | None = None,
     finally:
         if close:
             conn.close()
+
+
+def skill_icon(character: str, slot: str,
+               conn: sqlite3.Connection | None = None) -> str:
+    """
+    某个角色某个技能槽的图标**相对路径**（`SkillIconAimisi/SP_IconAimisiY`）。
+
+    这是"哪张图属于哪个技能"的唯一答案，来自解包原文
+    `skill_trees[].skill.icon`，不是从目录名猜的。
+
+    同一槽位可能有多条（`passive` 就有 2~3 条），取 `node` 最小的那条 ——
+    那是游戏技能面板里排在最上面的，也是 UI 上代表这个槽位的那张。
+
+    查不到返回空串：空比猜一张强。猜出来的错图不会报错，
+    只是打起来发现"这招的图标怎么是别的招"。
+    """
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        row = conn.execute(
+            """SELECT s.icon FROM skill s JOIN character c ON c.id = s.character_id
+               WHERE c.name_cn = ? AND s.slot = ? AND s.icon != ''
+                 AND c.dataset_id = (SELECT MAX(id) FROM dataset)
+               ORDER BY CAST(s.node AS INTEGER), s.node LIMIT 1""",
+            (character, slot)).fetchone()
+        return (row["icon"] if row else "") or ""
+    finally:
+        if close:
+            conn.close()
+
+
+def sync_routines_from_dir(
+        directory: str | os.PathLike,
+        conn: sqlite3.Connection | None = None) -> tuple[int, int, int]:
+    """
+    磁盘 → 库的**单向**同步。返回 `(新增, 更新, 删除)`。
+
+    为什么需要
+    ----------
+    剧本有两个可能的地方：`hekili/configs/routines/*.json` 和 `routine` 表。
+    双写必然漂移 —— 表现是"改了文件但列表还是旧的"或者"库里有、文件没了"，
+    而且两种都不报错。
+
+    所以定死一条规矩：**磁盘 JSON 是唯一事实源，库只是索引缓存**。
+    想改轴/删轴/分享轴，只动文件；这个函数负责把库追平。
+
+    为什么**不比较 mtime**
+    ----------------------
+    比 mtime 要在 `routine` 表加一列存文件时间戳，而那意味着又一次删库重建。
+    现在的量级是几条轴、每个几百 KB，全量重读一遍是毫秒级 ——
+    与其为省这点开销多一列和维护成本，不如每次都读。
+
+    `is_active` 不会被覆盖：`save_routine` 的 `ON CONFLICT DO UPDATE`
+    SET 列表里没有它，用户勾的"停用"能留住。
+
+    孤儿只在 `source='local'` 里清 —— 从别处导入的轴（`source` 不是 local）
+    没有对应文件是正常的，不能因为磁盘上没有就删掉。
+    """
+    root = Path(directory)
+    files = sorted(root.glob("*.json")) if root.is_dir() else []
+
+    close = conn is None
+    conn = conn or connect()
+    added = updated = removed = 0
+    try:
+        existing = {row["file_name"] for row in
+                    conn.execute("SELECT file_name FROM routine WHERE source = 'local'")}
+        for path in files:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    raw = json.load(f)
+            except (OSError, json.JSONDecodeError) as e:
+                print(f"[dao] 剧本 {path.name} 读不了，跳过：{e}")
+                continue
+            name = str(raw.get("name") or path.stem)
+            # save_routine 自己 commit；传 conn 就不会另开连接
+            save_routine(name, raw, file_name=path.name, source="local", conn=conn)
+            if path.name in existing:
+                updated += 1
+            else:
+                added += 1
+
+        on_disk = {p.name for p in files}
+        for file_name in existing - on_disk:
+            conn.execute(
+                "DELETE FROM routine WHERE source = 'local' AND file_name = ?",
+                (file_name,))
+            removed += 1
+        conn.commit()
+    finally:
+        if close:
+            conn.close()
+    return added, updated, removed
 
 
 def count_axes(raw: dict) -> tuple[int, int]:

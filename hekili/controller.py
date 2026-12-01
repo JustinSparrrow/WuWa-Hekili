@@ -23,8 +23,6 @@ from PySide6.QtWidgets import QMessageBox
 from hekili.core.director import Director
 from storage.contracts import from_runtime
 from hekili.ui.overlay_window import HekiliOverlay
-from hekili.ui.routine_selector import RoutineSelector
-from hekili.ui.routine_uploader import RoutineUploaderWindow
 from hekili.ui.settings_window import SettingsWindow
 from hekili.utils.asset_manager import AssetManager
 from hekili.utils.input_listener import InputListener
@@ -57,6 +55,8 @@ class HekiliController(QObject):
 
         self.overlay = None
         self.director = None
+        #: 心跳异常只记一次（30Hz 的槽，刷屏比不记更糟）
+        self._tick_failed = False
         self.input_thread = None
         self.asset_mgr = None
 
@@ -69,8 +69,6 @@ class HekiliController(QObject):
 
         # 子窗口：按需创建
         self.settings_win = None
-        self.uploader_win = None
-        self.selector_win = None
         self.factory_win = None
 
     # ============================================================ 懒加载窗口
@@ -80,21 +78,6 @@ class HekiliController(QObject):
             self.settings_win = SettingsWindow()
             self.settings_win.config_saved.connect(self.on_config_reload)
         return self.settings_win
-
-    def _get_uploader_win(self):
-        if self.uploader_win is None:
-            self.uploader_win = RoutineUploaderWindow()
-            # 保存后立刻刷新库里的列表 —— 不刷新的表现是"保存成功但列表里没有"
-            self.uploader_win.routine_saved.connect(self._on_routine_saved)
-        return self.uploader_win
-
-    def _get_selector_win(self):
-        if self.selector_win is None:
-            self.selector_win = RoutineSelector()
-            self.selector_win.routine_selected.connect(self.start)
-            self.selector_win.edit_requested.connect(
-                lambda path: self._get_uploader_win().load_existing_routine(path))
-        return self.selector_win
 
     def _get_factory_win(self):
         # 素材工坊只有做素材时才用，懒加载 —— 它要 import cv2 并扫一遍角色目录
@@ -108,22 +91,8 @@ class HekiliController(QObject):
     def show_settings(self):
         self._get_settings_win().show()
 
-    def show_uploader(self):
-        self._get_uploader_win().show()
-
-    def show_selector(self):
-        self._get_selector_win().show()
-
     def show_factory(self):
         self._get_factory_win().show()
-
-    def edit_routine(self, path: str):
-        """打开编辑器并载入某条轴。"""
-        self._get_uploader_win().load_existing_routine(path)
-
-    def _on_routine_saved(self, path: str):
-        """编辑器保存后的回调。列表由页面在 `on_show` 里刷新，这里只记日志。"""
-        log.info(f"剧本已保存: {path}")
 
     # ================================================================ 生命周期
 
@@ -333,7 +302,19 @@ class HekiliController(QObject):
 
         按键事件不会在动作刚好结束的那一帧到来，所以必须有一个轻量心跳，
         在闸门打开的瞬间去看缓冲里还有没有有效输入。
+
+        **异常必须在这里吞掉**：这是 30Hz 的 Qt 定时器槽。
+        `-w` 无控制台打包版里，槽函数抛异常会直接把进程带走；
+        而如果改成每次弹窗，30 次/秒 能把界面淹掉。所以只记第一次。
         """
+        try:
+            self._tick()
+        except Exception as e:                    # noqa: BLE001
+            if not self._tick_failed:
+                self._tick_failed = True
+                log.exception(f"心跳异常（后续同类不再记录）: {e}")
+
+    def _tick(self):
         if not self.is_active or self.director is None or self.overlay is None:
             return
 

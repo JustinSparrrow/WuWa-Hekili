@@ -4,7 +4,12 @@
 页面负责"挑哪条轴、看它的状态"，真正的战斗链路在 `hekili.controller`。
 两者用信号解耦：页面只喊"要打这个"，起不起、什么时候起由外壳决定。
 
-独立的窗口（悬浮窗 / 编辑器 / 按键设置 / 素材工坊）仍然留在 `hekili/ui/`：
+**编辑轴走网页**（`shell.axis_editor` → `axis.serve`）：本地起一个只监听
+127.0.0.1 的服务，浏览器里排轴、存回 `configs/routines/`，存完这个页面刷新。
+以前那个黑话对话框（`hekili/ui/routine_uploader.py`）已经不用了 ——
+它只能敲字母，看不到倍率，也表达不了"具体是哪一招"。
+
+剩下的独立窗口（悬浮窗 / 按键设置 / 素材工坊）仍然留在 `hekili/ui/`：
 它们的显示时机跟着模块内部状态走，屏幕位置也是固定的，
 塞进这个页面反而会挤变形。
 """
@@ -17,6 +22,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget,
 
 from hekili import api as hekili_api
 from hekili.controller import HekiliController
+from shell import axis_editor
 from shell.page import Page
 from shell.widgets import h1, hint, muted
 from ui.card import Card
@@ -56,7 +62,7 @@ class HekiliPage(Page):
         head = QHBoxLayout()
         head.addWidget(h1("我的轴"))
         head.addStretch(1)
-        self._btn_new = QPushButton("新建")
+        self._btn_new = QPushButton("新建轴")
         self._btn_new.clicked.connect(self._on_new)
         head.addWidget(self._btn_new)
         left.body.addLayout(head)
@@ -90,6 +96,8 @@ class HekiliPage(Page):
         self._btn_edit = QPushButton("编辑这条轴")
         self._btn_edit.clicked.connect(self._on_edit)
         right.body.addWidget(self._btn_edit)
+        right.body.addWidget(hint("编辑在浏览器里进行：拖具体动作、看得见倍率，"
+                                  "存完自动回到这个列表"))
 
         self._btn_toggle = QPushButton("停用")
         self._btn_toggle.clicked.connect(self._on_toggle)
@@ -113,7 +121,13 @@ class HekiliPage(Page):
     # ------------------------------------------------------------ 刷新
 
     def on_show(self) -> None:
-        """每次切进来重新读库 —— 可能刚在编辑器里存了一条新轴。"""
+        """
+        每次切进来重新读库 —— 可能刚在编辑器里存了一条新轴。
+
+        先跑一次磁盘 → 库的同步：用户可能在资源管理器里直接删/改了 JSON，
+        那才是剧本的唯一事实源，库只是索引。
+        """
+        hekili_api.sync_routines()
         current = self._current_name()
         self._routines = hekili_api.list_routines()
         self._list.blockSignals(True)
@@ -202,12 +216,12 @@ class HekiliPage(Page):
         r = self._current()
         if r is None:
             return
-        path = hekili_api.resolve_routine_path(r.name)
-        if path:
-            self._controller.edit_routine(path)
+        # 用网页排轴编辑器，不是老的黑话对话框：
+        # 那里能拖具体动作、看得见倍率和循环起点，导出的就是运行时剧本。
+        axis_editor.open_editor(r.name)
 
     def _on_new(self):
-        self._controller.show_uploader()
+        axis_editor.open_editor()
 
     def _on_toggle(self):
         r = self._current()

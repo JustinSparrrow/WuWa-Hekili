@@ -104,3 +104,74 @@ class TestCheckRoutineEmpty(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+class TestSyncRoutines(unittest.TestCase):
+    """
+    磁盘 → 库的单向同步。
+
+    剧本的唯一事实源是 `configs/routines/*.json`，`routine` 表只是索引缓存。
+    这两个方向都不能错：
+      - 磁盘上加了/改了文件，库里要跟上（不然列表里看不到新轴）
+      - 磁盘上删了文件，库里要清掉（不然点开是"文件不存在"）
+    两个方向都不会报错，只是列表默默不对。
+    """
+
+    def setUp(self):
+        import json
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self._json = json
+
+    def _write(self, stem, name):
+        path = os.path.join(self.tmp, f"{stem}.json")
+        with open(path, "w", encoding="utf-8") as f:
+            self._json.dump({"name": name, "opener_script": [], "loop_script": []}, f)
+
+    def test_add_update_delete(self):
+        from storage import dao
+
+        # 空目录：把 local 孤儿全清掉（先记条数，测完恢复）
+        n_before = len(dao.list_routines())
+        added, _updated, removed = dao.sync_routines_from_dir(self.tmp)
+        self.assertEqual((added, removed), (0, n_before))
+        self.assertEqual(len(dao.list_routines()), 0)
+
+        self._write("x", "测试轴X")
+        self._write("y", "测试轴Y")
+        added, updated, removed = dao.sync_routines_from_dir(self.tmp)
+        self.assertEqual((added, updated, removed), (2, 0, 0))
+
+        # 再跑一次：同样的文件应该是"更新"而不是"新增"
+        added, updated, removed = dao.sync_routines_from_dir(self.tmp)
+        self.assertEqual((added, updated, removed), (0, 2, 0))
+
+        os.remove(os.path.join(self.tmp, "x.json"))
+        added, updated, removed = dao.sync_routines_from_dir(self.tmp)
+        self.assertEqual((added, updated, removed), (0, 1, 1))
+        self.assertEqual([r.name for r in dao.list_routines()], ["测试轴Y"])
+
+        # 恢复真实剧本目录，别把开发者的轴留在测试库里
+        self.addCleanup(dao.sync_routines_from_dir,
+                        os.path.join(_root, "hekili", "configs", "routines"))
+        dao.sync_routines_from_dir(os.path.join(_root, "hekili", "configs", "routines"))
+
+class TestConfigDefaults(unittest.TestCase):
+    """
+    老 `config.json` 缺新增的键时，`load()` 要补上**但不覆盖用户改过的值**。
+
+    不加这一步的后果：缺 `timing.durations_ms.swap` 时
+    `config.get(..., "swap")` 返回**字符串**当成毫秒数；缺
+    `assets.folder_mapping.swap` 则裸切找不到图标。两种都不报错。
+    """
+
+    def test_fill_missing(self):
+        from hekili.utils.config_manager import _fill_missing
+        defaults = {"a": 1, "b": {"c": 2, "d": 3}, "e": "x"}
+        loaded = {"b": {"c": 99}, "f": "用户自己加的"}
+        out = _fill_missing(defaults, loaded)
+        self.assertEqual(out["a"], 1)             # 缺的补上
+        self.assertEqual(out["b"]["c"], 99)       # 用户改过的不覆盖
+        self.assertEqual(out["b"]["d"], 3)        # 嵌套里缺的也补
+        self.assertEqual(out["e"], "x")
+        self.assertEqual(out["f"], "用户自己加的")  # 多出来的保留
