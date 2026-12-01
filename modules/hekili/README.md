@@ -18,6 +18,6 @@
 ## 数据与规范
 
 - 运行期配置与剧本位于 `data/config.json` 与 `data/configs/routines/`；
-- 角色技能图标优先读 `data/icons/skills/`（官方扁平库）与 `data/icons/characters/`（头像与通用库）；
+- 角色技能与头像图标统一位于 `data/icons/{skills,avatars,general}/`；
 - 剧本语法与判定规则见 [docs/routine-syntax.md](../../docs/routine-syntax.md)；
 - 单元测试：`python -m unittest discover -s tests/hekili -p "test_*.py"`。

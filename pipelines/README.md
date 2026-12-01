@@ -24,7 +24,7 @@
 |---|---|
 | `icon_refetch.py` | 按 `combat.db` 的 `skill.icon` 批量下载官方扁平技能图标至 `data/icons/skills/` |
 | `icon_indexer.py` | 扫描 `data/icons/` 建立 `skill_icon` 索引与覆盖报告 |
-| `avatar_fetcher.py` | 从库街区 Wiki 下载角色头像至 `data/icons/characters/<英文名>/character/avatar.png` |
+| `avatar_fetcher.py` | 从库街区 Wiki 下载角色头像至 `data/icons/avatars/<英文名>.png` |
 | `window.py` | 素材工坊 GUI（隔离 `cv2` 依赖，从录像框选 8 个 ROI 按 `1~8` 裁切入库；由外壳 `app/pages/hekili_page.py` 按需打开） |
 | `factory_config.json` | 素材工坊 ROI 坐标与基准分辨率配置 |
 

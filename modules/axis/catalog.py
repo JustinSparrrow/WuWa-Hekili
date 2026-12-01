@@ -19,12 +19,20 @@ import re
 
 from modules.axis import buffs as B
 from modules.storage import dao
-from modules.storage.connection import connect, icons_dir
+from modules.storage.connection import (
+    avatars_dir,
+    connect,
+    general_icons_dir,
+    icons_root,
+    skill_icons_dir,
+)
 from modules.storage.contracts import ACTION_TYPES, DEFAULT_DURATIONS_MS
 
-ICON_DIR = str(icons_dir())
-ICON_ROOT = os.path.dirname(ICON_DIR)
-SKILL_ICON_DIR = os.path.join(ICON_ROOT, "skills")
+ICON_ROOT = str(icons_root())
+ICON_DIR = ICON_ROOT
+SKILL_ICON_DIR = str(skill_icons_dir())
+AVATAR_DIR = str(avatars_dir())
+GENERAL_DIR = str(general_icons_dir())
 
 ELEMENT_COLOR = {
     "冷凝": "#5BC8FF", "热熔": "#FF6B3D", "导电": "#B18CFF",
@@ -215,12 +223,31 @@ def _skill_icon(pool: _Icons, char_cn: str, slot: str) -> int:
     return pool.add(path, 44) if os.path.exists(path) else -1
 
 
+def _avatar_path(icon_en: str) -> str:
+    """查角色头像（`data/icons/avatars/<英文名>.png`，大小写容错）。"""
+    if not icon_en or not os.path.isdir(AVATAR_DIR):
+        return ""
+    direct = os.path.join(AVATAR_DIR, f"{icon_en}.png")
+    if os.path.isfile(direct):
+        return direct
+    target = f"{icon_en}.png".lower()
+    for fname in os.listdir(AVATAR_DIR):
+        if fname.lower() == target:
+            return os.path.join(AVATAR_DIR, fname)
+    return ""
+
+
 def _icon_for(pool: _Icons, en: str, slot: str, label: str = "",
               weapon: str = "") -> int:
+    """按动作类型回退查找通用图或头像（`skills/` 未命中时使用）。"""
+    if slot == "swap":
+        av = _avatar_path(en)
+        return pool.add(av, 44) if av else -1
+
     if slot in ("basic", "heavy"):
         sub = WEAPON_ICON_DIR.get(weapon)
         if sub:
-            path = os.path.join(ICON_DIR, "_general", "normal_attack", sub, "normal_attack.png")
+            path = os.path.join(GENERAL_DIR, "normal_attack", sub, "normal_attack.png")
             if os.path.exists(path):
                 return pool.add(path, 44)
 
@@ -234,22 +261,11 @@ def _icon_for(pool: _Icons, en: str, slot: str, label: str = "",
         names.append(f"{prefix}_{seg}.png")
     names.append(f"{prefix}.png")
 
-    base = os.path.join(ICON_DIR, en, directory)
-    for name in names:
-        path = os.path.join(base, name)
-        if os.path.exists(path):
-            return pool.add(path, 44)
-
-    general = os.path.join(ICON_DIR, "_general", directory)
+    general = os.path.join(GENERAL_DIR, directory)
     for name in names:
         path = os.path.join(general, name)
         if os.path.exists(path):
             return pool.add(path, 44)
-
-    if os.path.isdir(base):
-        files = sorted(f for f in os.listdir(base) if f.endswith(".png"))
-        if files:
-            return pool.add(os.path.join(base, files[0]), 44)
     return -1
 
 
@@ -598,8 +614,7 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
         "synced": bool(up),
         "account": up or None,
         "buffs": B.extract_char_buffs(c.name_cn, up, conn=conn),
-        "avatar": pool.add(
-            os.path.join(ICON_DIR, icon_en, "character", "avatar.png"), 72),
+        "avatar": pool.add(_avatar_path(icon_en), 72),
         "cats": ordered,
     }
 

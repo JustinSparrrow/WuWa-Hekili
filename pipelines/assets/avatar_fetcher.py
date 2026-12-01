@@ -111,7 +111,7 @@ def main() -> int:
         # 所以按前缀认，取第一张（女版通常排在前面）。
         if cn.startswith("漂泊者"):
             en = "Rover"
-            out = os.path.join(ICON_DIR, en, "character", "avatar.png")
+            out = os.path.join(ICON_DIR, "avatars", f"{en}.png")
             if os.path.exists(out) and not args.force:
                 skip += 1
                 continue
@@ -134,8 +134,8 @@ def main() -> int:
             continue
         # 漂泊者形态的 name_en 带冒号（`Rover: Spectro`），目录名不能带
         en = ch.name_en.split(":")[0].strip()
-        out_dir = os.path.join(ICON_DIR, en, "character")
-        out = os.path.join(out_dir, "avatar.png")
+        out_dir = os.path.join(ICON_DIR, "avatars")
+        out = os.path.join(out_dir, f"{en}.png")
         if os.path.exists(out) and not args.force:
             skip += 1
             continue

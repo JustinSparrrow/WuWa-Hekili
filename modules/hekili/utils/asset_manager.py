@@ -55,34 +55,33 @@ class AssetManager:
         """
         self.use_db = use_db
         if asset_path is not None:
-            # 测试 / 工具显式指定，不受打包影响
             self.path = os.path.abspath(asset_path)
         else:
-            from modules.storage.connection import icons_dir
-            # 打包与开发都靠这个：开发期指仓库根，打包后指 exe 目录
-            self.path = str(icons_dir())
+            from modules.storage.connection import icons_root
+            self.path = str(icons_root())
 
-        # 按键图标仍然在 hekili/assets/input（纯 UI 资源，跟界面走）。
-        # 不能再从 self.path 上一级推 —— icons 和 assets 已经不同父了。
         self.ui_path = self._ui_root()
 
-        # 新图库：`data/icons/skills/<资源名>.png`，按 `skill_icon`/`skill.icon`
-        # 直接定位。和旧的 `characters/<英文名>/<分类>/` 并存，新图优先。
-        self.skill_path = os.path.join(os.path.dirname(self.path), "skills")
+        # 兼容新三目录布局（data/icons/{skills,avatars,general}）与测试临时目录旧布局
+        if os.path.isdir(os.path.join(self.path, "skills")):
+            self.icons_root = self.path
+            self.skill_path = os.path.join(self.path, "skills")
+            self.avatar_path = os.path.join(self.path, "avatars")
+            self.general_path = os.path.join(self.path, "general")
+        else:
+            self.icons_root = os.path.dirname(self.path)
+            self.skill_path = os.path.join(self.icons_root, "skills")
+            self.avatar_path = os.path.join(self.icons_root, "avatars")
+            self.general_path = os.path.join(self.path, "_general")
 
         self.weapon_map = {}
         self.load_mapping()
         self.folder_map = config.get("assets.folder_mapping", {})
 
-        # 解析结果缓存（见类文档）
         self._icon_cache = {}
         self._button_cache = {}
-        #: {(角色中文名, 槽位): 路径或 None}，查 `skill.icon` 用
         self._skill_cache = {}
-        #: 小写目录名 → 真实目录名（头像查找用，大小写不统一）
-        self._avatar_dirs = None
-        # 图标索引：{character_id | None: {category: [(file_name, rel_path)]}}
-        # None = 通用库（_general）。懒加载，见 `_icon_index()`
+        self._avatar_files = None
         self._index_cache = None
 
     @staticmethod
@@ -162,7 +161,7 @@ class AssetManager:
         # `_skill_cache` 也要清：素材工坊换完图或重建库之后，
         # 之前查过（可能是 None）的结果会一直命中，新图永远不出现。
         self._skill_cache.clear()
-        self._avatar_dirs = None
+        self._avatar_files = None
         self._index_cache = None
 
     # -------------------------------------------------------------- 图标索引
@@ -228,27 +227,22 @@ class AssetManager:
         return self._scan_dir(char_name, category)
 
     def _scan_dir(self, char_name, category) -> list[tuple[str, str]]:
-        """兜底：直接扫磁盘。结构必须和 indexer 扫出来的一致。"""
-        base = self.path if char_name else os.path.join(self.path, "_general")
-        d = os.path.join(base, char_name, category) if char_name else os.path.join(base, category)
+        """兜底：直接扫磁盘（支持新 `general/` 与测试旧 `_general/`）。"""
+        if char_name:
+            d = os.path.join(self.path, char_name, category)
+        else:
+            d = os.path.join(self.general_path, category)
         if not os.path.isdir(d):
             return []
         out = []
         for f in sorted(os.listdir(d)):
             if f.lower().endswith(".png"):
-                rel = os.path.relpath(os.path.join(d, f), os.path.dirname(self.path))
+                rel = os.path.relpath(os.path.join(d, f), self.icons_root)
                 out.append((f, rel.replace(os.sep, "/")))
         return out
 
     def _pick(self, files: list[tuple[str, str]], variant=None,
               default_keyword=None) -> tuple[str | None, str, str]:
-        """
-        从候选里挑一张。
-
-        优先级和以前扫目录时完全一样：变体命中 → 默认关键字命中 → 第一张。
-        返回 `(绝对路径, 命中方式, 相对路径)`，找不到时路径为 None。
-        命中方式 ∈ {variant, keyword, first}。
-        """
         if not files:
             return None, "missing", ""
         if variant:
@@ -259,12 +253,11 @@ class AssetManager:
             for name, rel in files:
                 if default_keyword.lower() in name.lower():
                     return self._abs(rel), "keyword", rel
-        # 兜底第一张：这不是"找到"，只是"目录非空"，审计时要标出来
         return self._abs(files[0][1]), "first", files[0][1]
 
     def _abs(self, rel_path: str) -> str:
-        """相对路径（`characters/Aemeath/...`）→ 绝对路径。"""
-        return os.path.join(os.path.dirname(self.path), rel_path.replace("/", os.sep))
+        """相对路径（相对 `data/icons`）→ 绝对路径。"""
+        return os.path.join(self.icons_root, rel_path.replace("/", os.sep))
 
     # -------------------------------------------------------------- 基础查找
 
@@ -347,15 +340,7 @@ class AssetManager:
 
     def get_avatar_path(self, char_name):
         """
-        角色头像（`characters/<英文名>/character/avatar.png`），没有返回 None。
-
-        **不要拿 `get_icon_path(name, "intro")` 代替**。那个在 v3.46 之前
-        恰好是头像（`intro` 槽的默认文件名就是 `avatar`），改成按 `skill.icon`
-        查之后，`intro` 返回的是**变奏技能图标**（`SP_IconAimisiQTE`）——
-        悬浮窗左侧那个圆片于是变成了"星+弧线"的技能图，而玩家以为该看到角色的脸。
-        v3.54 之前一直是这么错的。
-
-        目录名大小写不统一（`Lumi` / `luno`），所以按小写建一张映射表。
+        角色头像（优先 `data/icons/avatars/<英文名>.png`，兼容测试旧结构），没有返回 None。
         """
         if not char_name:
             return None
@@ -364,16 +349,23 @@ class AssetManager:
             return self._icon_cache[key]
 
         folder = str(char_name).split(":")[0].strip()
-        path = os.path.join(self.path, folder, "character", "avatar.png")
-        if not os.path.isfile(path):
-            if self._avatar_dirs is None:
-                self._avatar_dirs = {
-                    d.lower(): d for d in os.listdir(self.path)
-                    if os.path.isdir(os.path.join(self.path, d))
-                } if os.path.isdir(self.path) else {}
-            real = self._avatar_dirs.get(folder.lower())
-            path = os.path.join(self.path, real, "character", "avatar.png") if real else ""
-        hit = path if path and os.path.isfile(path) else None
+        hit = None
+        if os.path.isdir(self.avatar_path):
+            direct = os.path.join(self.avatar_path, f"{folder}.png")
+            if os.path.isfile(direct):
+                hit = direct
+            else:
+                if self._avatar_files is None:
+                    self._avatar_files = {
+                        f.lower(): os.path.join(self.avatar_path, f)
+                        for f in os.listdir(self.avatar_path)
+                        if f.lower().endswith(".png")
+                    }
+                hit = self._avatar_files.get(f"{folder}.png".lower())
+        if hit is None:
+            legacy = os.path.join(self.path, folder, "character", "avatar.png")
+            if os.path.isfile(legacy):
+                hit = legacy
         self._icon_cache[key] = hit
         return hit
 
@@ -440,13 +432,18 @@ class AssetManager:
 
         :return: (路径 或 None, 来源代号)，来源代号见 explain_icon_path 的说明
         """
-        # 1. 剧本里写死了图标文件名：优先按用户指定找
+        # 1. 剧本里写死了图标文件名：支持相对 icons_root 路径（skills/...）或旧单文件名
         if custom_icon:
+            rel_cand = os.path.join(self.icons_root, custom_icon.replace("/", os.sep))
+            if os.path.isfile(rel_cand):
+                return rel_cand, "custom"
+            skill_cand = os.path.join(self.skill_path, custom_icon)
+            if os.path.isfile(skill_cand):
+                return skill_cand, "custom"
             for cat in (folder_name, "normal_attack", "resonance_skill"):
                 for name, rel in self._files_of(char_name, cat):
                     if name == custom_icon:
                         return self._abs(rel), "custom"
-            # 指定了却没找到：以前是静默降级，用户会以为指定生效了
             log.warning(f"剧本指定的图标不存在: {char_name}/{custom_icon}，已改用自动查找")
 
         if not force_general:

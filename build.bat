@@ -152,7 +152,9 @@ echo [5/6] 校验发布包完整性...
 set MISSING=0
 call :need_file "%OUTDIR%\%APPNAME%.exe"
 call :need_file "%OUTDIR%\data\combat.db"
-call :need_file "%OUTDIR%\data\icons\characters\Character_Occupation.txt"
+call :need_dir "%OUTDIR%\data\icons\skills"
+call :need_dir "%OUTDIR%\data\icons\avatars"
+call :need_dir "%OUTDIR%\data\icons\general"
 call :need_dir "%OUTDIR%\_internal\app\assets\input\keyboard"
 call :need_file "%OUTDIR%\_internal\pipelines\assets\factory_config.json"
 call :need_dir "%OUTDIR%\_internal\modules\axis\web"

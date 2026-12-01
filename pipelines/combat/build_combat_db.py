@@ -368,10 +368,12 @@ def build(db_path: str = DEFAULT_DB, raw_dir: str | None = None) -> sqlite3.Conn
 
     conn.commit()
     recreate_views(conn)
+    from modules.storage.raw_hits import sync_hit_resources_to_db
+    n_hits = sync_hit_resources_to_db(conn)
     conn.commit()
 
-    log.info("建库完成：%d 角色 / %d 参数 / %d 武器 / %d 声骸 / %d 套装 -> %s",
-             total_chars, total_params, len(weapons), len(echoes), len(echo_sets), db_path)
+    log.info("建库完成：%d 角色 / %d 参数 / %d 武器 / %d 声骸 / %d 套装 / %d 命中回能 -> %s",
+             total_chars, total_params, len(weapons), len(echoes), len(echo_sets), n_hits, db_path)
     print(f"建库完成：{total_chars} 个角色，{total_params} 条参数，{len(weapons)} 把武器，"
           f"{len(echoes)} 个声骸，{len(echo_sets)} 个套装（数据集 v{version}）")
     print(f"数据库：{db_path}")

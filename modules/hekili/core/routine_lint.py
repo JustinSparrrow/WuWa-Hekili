@@ -152,22 +152,15 @@ def _check_team(data, report, asset_mgr=None):
         name = name.strip()
         normalized[int(key)] = name
 
-        # 角色名必须对应素材目录
+        # 角色存在性检查：优先查头像/技能库或数据库，不再强制要求旧 characters/<英文名>/ 目录
         if asset_mgr is not None:
-            # 多形态角色的 `name_en` 是 `Rover: Spectro` 这种带冒号的，
-            # 而目录只有 `Rover`（Windows 文件名不许冒号，根本建不出来）。
-            # 不剥的话队伍里放漂泊者就必报"没有对应目录"。
             folder = (name or "").split(":")[0].strip()
-            char_dir = os.path.join(asset_mgr.path, folder)
-            if not os.path.isdir(char_dir):
-                report.add("error", "", f"槽位 {key} 的角色 {name!r} 在 "
-                                        f"data/icons/characters/ 下没有对应目录，"
-                                        f"该角色的所有图标都会退化为通用图或文字")
-            elif not any(os.path.isdir(os.path.join(char_dir, s)) and
-                         any(f.lower().endswith(".png") for f in os.listdir(os.path.join(char_dir, s)))
-                         for s in os.listdir(char_dir) if os.path.isdir(os.path.join(char_dir, s))):
-                report.add("warning", "", f"槽位 {key} 的角色 {name!r} 目录是空的，"
-                                          f"没有任何图标，界面会退化为文字")
+            has_avatar = bool(asset_mgr.get_avatar_path(name))
+            has_skill = bool(asset_mgr._skill_icon_path(name, "skill"))
+            has_legacy_dir = os.path.isdir(os.path.join(asset_mgr.path, folder))
+            if not (has_avatar or has_skill or has_legacy_dir):
+                report.add("error", "", f"槽位 {key} 的角色 {name!r} 找不到头像或技能图标，"
+                                        f"请检查英文名拼写或同步素材库")
 
     slots = sorted(normalized)
     if slots != list(range(1, len(slots) + 1)):
@@ -473,54 +466,26 @@ def lint_routine(path, asset_mgr=None, strict=False, ignore_custom=False):
 # ====================================================================== 素材覆盖
 
 def audit_assets(asset_mgr):
-    """
-    全局素材体检：角色目录 vs 武器映射表。
-
-    basic/heavy 掉到通用库时，需要按 `Character_Occupation.txt` 里的武器类型
-    再找一层 `_general/normal_attack/<武器>/`。没登记的角色会直接跳过这一级，
-    表现为"没有图"或"拿到别人的图"，而且没有任何提示。
-    """
+    """全局素材体检：统计官方 skills/、avatars/、general/ 与武器映射覆盖率。"""
     lines = []
-    base = asset_mgr.path
-    if not os.path.isdir(base):
-        return [Issue("error", "", f"素材根目录不存在：{base}")]
+    if not os.path.isdir(asset_mgr.path):
+        return [Issue("error", "", f"素材根目录不存在：{asset_mgr.path}")]
 
-    char_dirs = sorted(
-        d for d in os.listdir(base)
-        if os.path.isdir(os.path.join(base, d)) and d != "_general"
-    )
+    skills_n = len([f for f in os.listdir(asset_mgr.skill_path) if f.lower().endswith(".png")]) \
+        if os.path.isdir(asset_mgr.skill_path) else 0
+    avatars_n = len([f for f in os.listdir(asset_mgr.avatar_path) if f.lower().endswith(".png")]) \
+        if os.path.isdir(asset_mgr.avatar_path) else 0
+    lines.append(Issue("info", "", f"官方技能图标 {skills_n} 张，角色头像 {avatars_n} 张，"
+                                   f"武器映射 {len(asset_mgr.weapon_map)} 条"))
 
-    mapped = {k.lower(): v for k, v in asset_mgr.weapon_map.items()}
-    missing = [d for d in char_dirs if d.lower() not in mapped]
-
-    lines.append(Issue("info", "", f"角色目录 {len(char_dirs)} 个，"
-                                   f"Character_Occupation.txt 登记了 {len(asset_mgr.weapon_map)} 个"))
-    if missing:
-        lines.append(Issue(
-            "warning", "",
-            f"{len(missing)} 个角色没有武器类型登记，basic/heavy 掉通用库时找不到对应目录："
-            f"{', '.join(missing[:8])}{' …' if len(missing) > 8 else ''}"))
-
-    # 每个角色缺哪些常用子目录
-    core_subs = ["normal_attack", "resonance_skill", "resonance_liberation", "character"]
-    thin = []
-    for d in char_dirs:
-        absent = [s for s in core_subs if not os.path.isdir(os.path.join(base, d, s))]
-        if len(absent) >= 3:
-            thin.append(f"{d}(缺{len(absent)})")
-    if thin:
-        lines.append(Issue(
-            "warning", "",
-            f"{len(thin)} 个角色的核心素材目录基本是空的：{', '.join(thin[:10])}"
-            f"{' …' if len(thin) > 10 else ''}"))
-
-    # 通用库的武器目录有哪些
-    general_root = os.path.join(base, "_general")
+    general_root = asset_mgr.general_path
     if os.path.isdir(general_root):
-        weapons = sorted(os.listdir(os.path.join(general_root, "normal_attack"))) \
-            if os.path.isdir(os.path.join(general_root, "normal_attack")) else []
+        na_dir = os.path.join(general_root, "normal_attack")
+        weapons = sorted(os.listdir(na_dir)) if os.path.isdir(na_dir) else []
         if weapons:
             lines.append(Issue("info", "", f"通用库武器目录：{', '.join(weapons)}"))
+    else:
+        lines.append(Issue("warning", "", f"通用图标目录不存在：{general_root}"))
 
     return lines
 

@@ -348,6 +348,17 @@ CREATE TABLE IF NOT EXISTS echo_substat (
 -- 原来那张空的 `user_echo` 已迁走。`observed_value` / `routine` / `playbook`
 -- 留在本库：它们是"人工资产"而不是"账号信息"，泄露风险低，且要和配表 JOIN。
 
+-- ============================================================ 动作命中回能/协奏（来自 _raw skill.damage）
+-- 建库时从 data/combat/_raw/<id>.json 提取落库，运行时无需携带 10MB 原始解包文件。
+CREATE TABLE IF NOT EXISTS action_hit_resource (
+    character_cn TEXT NOT NULL,
+    slot         TEXT NOT NULL,
+    label        TEXT NOT NULL,
+    energy       REAL NOT NULL DEFAULT 0,
+    concerto     REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (character_cn, slot, label)
+);
+
 -- ============================================================ 索引
 
 CREATE INDEX IF NOT EXISTS idx_skill_char_slot  ON skill(character_id, slot);

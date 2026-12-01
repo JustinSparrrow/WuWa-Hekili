@@ -1,24 +1,20 @@
 """
-官方解包原始伤害段（`data/combat/_raw/<id>.json` → `skill.damage`）读取器。
+官方解包动作命中回能与命中协奏读取与入库。
 
-`combat.db` 的 `skill_param` 只落了技能面板表（`skill.level`），其中只有大招/变奏/部分技能
-写了固定「回复协奏能量」，普攻/重击/多数技能的命中协奏与基础回能都在同文件的 `skill.damage`
-子表里：
-  - `rate_lv[9] / 100`   满级 Lv10 单段倍率（百分数）
-  - `energy / 100`       单段命中回复的基础共鸣能量
-  - `element_power / 100` 单段命中回复的协奏能量
-
-本模块作为 `storage` 层的只读数据出口，按 Lv10 倍率表达式（如 `139.31%+46.44%*3`）
-与 `skill.damage` 逐段精确匹配，返回 `{角色中文名: {(slot, label): (energy, concerto_from_hits)}}`。
+数据来源为 `data/combat/_raw/<id>.json` 中 `skill.damage` 子表（`energy / 100` 与
+`element_power / 100`），建库时经 `sync_hit_resources_to_db()` 落入 `combat.db` 的
+`action_hit_resource` 表。运行期直接读表（毫秒级且零 `_raw/` 依赖），仅当表为空时
+兜底扫描本地 `_raw/`。
 """
 
 from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from functools import lru_cache
 
-from .connection import data_dir
+from .connection import connect, data_dir
 
 _RAW_SLOT_MAP = {
     "常态攻击": "basic",
@@ -32,6 +28,17 @@ _RAW_SLOT_MAP = {
 _RAW_ELEM_MAP = {
     1: "冷凝", 2: "热熔", 3: "导电", 4: "气动", 5: "衍射", 6: "湮灭",
 }
+
+_CREATE_SQL = """
+CREATE TABLE IF NOT EXISTS action_hit_resource (
+    character_cn TEXT NOT NULL,
+    slot         TEXT NOT NULL,
+    label        TEXT NOT NULL,
+    energy       REAL NOT NULL DEFAULT 0,
+    concerto     REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (character_cn, slot, label)
+)
+"""
 
 
 def _parse_rate_expr(raw_str: str | None) -> list[tuple[float, int]]:
@@ -58,14 +65,8 @@ def _match_parts(parts: list[tuple[float, int]],
     return round(en_sum, 2), round(ep_sum, 2)
 
 
-@lru_cache(maxsize=1)
-def load_hit_resources() -> dict[str, dict[tuple[str, str], tuple[float, float]]]:
-    """
-    加载全角色每条招式的官方解包命中回能与命中协奏。
-
-    匹配顺序：先在本技能槽位 `damage` 池内匹配；双形态/变身招式（如赞妮大招形态重斩）
-    若在本槽位找不到，则回退到该角色全槽位 `damage` 池精确匹配。
-    """
+def extract_from_raw() -> dict[str, dict[tuple[str, str], tuple[float, float]]]:
+    """从本地 `data/combat/_raw/<id>.json` 提取全角色官方命中回能与命中协奏。"""
     raw_dir = data_dir() / "combat" / "_raw"
     if not raw_dir.is_dir():
         return {}
@@ -129,3 +130,63 @@ def load_hit_resources() -> dict[str, dict[tuple[str, str], tuple[float, float]]
         result[name] = table
 
     return result
+
+
+def sync_hit_resources_to_db(conn: sqlite3.Connection | None = None) -> int:
+    """将 `_raw/` 提取的命中回能与命中协奏写入 `combat.db` 的 `action_hit_resource` 表。"""
+    data = extract_from_raw()
+    if not data:
+        return 0
+    close = conn is None
+    conn = conn or connect(readonly=False)
+    try:
+        conn.execute(_CREATE_SQL)
+        conn.execute("DELETE FROM action_hit_resource")
+        rows = [
+            (cn, slot, label, en, ep)
+            for cn, table in data.items()
+            for (slot, label), (en, ep) in table.items()
+        ]
+        conn.executemany(
+            "INSERT OR REPLACE INTO action_hit_resource "
+            "(character_cn, slot, label, energy, concerto) VALUES (?, ?, ?, ?, ?)",
+            rows,
+        )
+        conn.commit()
+        load_hit_resources.cache_clear()
+        return len(rows)
+    finally:
+        if close:
+            conn.close()
+
+
+def _load_from_db() -> dict[str, dict[tuple[str, str], tuple[float, float]]]:
+    try:
+        conn = connect(readonly=True)
+    except Exception:                            # noqa: BLE001
+        return {}
+    try:
+        rows = conn.execute(
+            "SELECT character_cn, slot, label, energy, concerto FROM action_hit_resource"
+        ).fetchall()
+    except Exception:                            # noqa: BLE001
+        return {}
+    finally:
+        conn.close()
+
+    out: dict[str, dict[tuple[str, str], tuple[float, float]]] = {}
+    for r in rows:
+        out.setdefault(r["character_cn"], {})[(r["slot"], r["label"])] = (
+            float(r["energy"]),
+            float(r["concerto"]),
+        )
+    return out
+
+
+@lru_cache(maxsize=1)
+def load_hit_resources() -> dict[str, dict[tuple[str, str], tuple[float, float]]]:
+    """
+    加载全角色官方解包命中回能与命中协奏。
+    优先读取 `combat.db` 的 `action_hit_resource` 表；表为空时兜底读本地 `_raw/`。
+    """
+    return _load_from_db() or extract_from_raw()

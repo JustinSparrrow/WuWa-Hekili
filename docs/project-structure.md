@@ -61,8 +61,8 @@ WuWa_Hekili/
 │   ├── user.db                  玩家账号库（gitignore）
 │   ├── config.json              用户配置（gitignore，首次运行生成）
 │   ├── configs/routines/        剧本 JSON
-│   ├── combat/                  _raw 原文、攻略档与人工维护的 JSON 配置
-│   ├── icons/                   skills（官方扁平图库）+ characters（头像与通用图）
+│   ├── combat/                  wiki_skills.json / 攻略档 / 人工维护配置（_raw 与中间 JSON 均 gitignore）
+│   ├── icons/                   skills（官方技能图）+ avatars（扁平角色头像）+ general（通用图）
 │   └── logs/ / video/           日志与录屏源（gitignore）
 │
 ├── tests/                       【测试层】与 modules/ 严格镜像

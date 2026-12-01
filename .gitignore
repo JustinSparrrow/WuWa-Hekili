@@ -48,6 +48,17 @@ coverage.xml
 # 结论：这类"外部素材包"的规则不要带路径前缀，认目录名就够了。
 kenney_input-prompts*/
 
+# ============================================================ 解包原始文件与中间派生物
+# `_raw/`（10MB）与抽出来的单文件 JSON（characters/echoes/weapons）仅用于重建 `combat.db`，
+# 运行期全部读 `combat.db`（命中协奏/回能亦已落入 action_hit_resource 表），无需上传 GitHub。
+/data/combat/_raw/
+/data/combat/characters/
+/data/combat/echoes/
+/data/combat/weapons/
+/data/combat/index.json
+/data/combat/echoes_index.json
+/data/combat/weapons_index.json
+
 # ============================================================ 攻略转写原文
 # `playbook/_raw/*.txt` 是 B 站攻略视频的逐字稿（ASR / 官方字幕），不是代码：
 # ① 体积随抓取量线性涨（21 份 546K，全量 64 部会翻三倍）

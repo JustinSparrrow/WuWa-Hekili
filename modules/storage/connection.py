@@ -87,20 +87,29 @@ def report_out_dir() -> Path:
     return repo_root() / "out" / "report"
 
 
+def icons_root() -> Path:
+    """全项目图标根目录（`data/icons`，下分 `skills/`、`avatars/`、`general/` 三平级目录）。"""
+    return data_dir() / "icons"
+
+
+def skill_icons_dir() -> Path:
+    """官方扁平技能图标目录（`data/icons/skills`）。"""
+    return icons_root() / "skills"
+
+
+def avatars_dir() -> Path:
+    """角色头像扁平目录（`data/icons/avatars/<英文名>.png`）。"""
+    return icons_root() / "avatars"
+
+
+def general_icons_dir() -> Path:
+    """全角色通用图标目录（`data/icons/general`，含武器普攻、跳跃、协奏值）。"""
+    return icons_root() / "general"
+
+
 def icons_dir() -> Path:
-    """
-    角色技能图标目录（`data/icons/characters`）。
-
-    **图标是"入库数据的实体"，不是 UI 资源**，所以跟 `data/` 走，
-    和 `video/`、`combat/` 平级。`hekili/assets/` 只留按键图标那种
-    纯界面资源 —— 两边混在一起时，改个角色图不知道会不会影响打包，
-    换个按钮图也不知道会不会影响配表。
-
-    所有要找图标的地方都调这个，不要各自拼路径。漏一处就是
-    "开发能跑、打包找不到图"：开发期 `data_dir()` 指仓库根，
-    打包后指 exe 目录，自己拼 `os.path.dirname(__file__)` 会指到 _internal 里。
-    """
-    return data_dir() / "icons" / "characters"
+    """兼容别名：返回图标根目录（`data/icons`）。"""
+    return icons_root()
 
 
 def connect(path: str | Path | None = None, readonly: bool = False) -> sqlite3.Connection:
