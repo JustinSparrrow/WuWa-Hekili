@@ -74,6 +74,28 @@ def user_db_path() -> Path:
     return data_dir() / "user.db"
 
 
+def out_dir() -> Path:
+    """所有生成物的根（仓库根 `out/`，打包后在 exe 同级）。"""
+    return repo_root() / "out"
+
+
+def report_out_dir() -> Path:
+    """
+    角色报表 / 体检页的统一输出目录（`out/report/`）。
+
+    **这些网页之间有硬编码的相对跳转**：
+
+        entry.py     → characters/<名>.html、character_atlas.html
+        report.py    → ../index.html
+        gen_review_page.py → 上面这几张
+
+    所以它们必须共处一室，随便挪一个就会点出 404（而且不报错，只是点了没反应）。
+    以前各自拼 `repo_root()/calc/out`，v3.50 把 calc 挪进 modules 之后，
+    那个路径在仓库根下变成了一个**孤立的 `calc/` 目录** —— 看着像遗留代码。
+    """
+    return repo_root() / "out" / "report"
+
+
 def icons_dir() -> Path:
     """
     角色技能图标目录（`data/icons/characters`）。

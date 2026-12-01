@@ -18,8 +18,8 @@
 
 命令行
 ------
-    python -m axis.convert 编辑器导出.json --loop-from 49 -o 运行时.json
-    python -m axis.convert 运行时剧本.json --to editor -o 回编辑器.json
+    python -m modules.axis.convert 编辑器导出.json --loop-from 49 -o 运行时.json
+    python -m modules.axis.convert 运行时剧本.json --to editor -o 回编辑器.json
 
 `--loop-from` 要显式给（除非整条都循环）：编辑器不知道从哪开始循环，
 猜错了整条轴的切分会全错，而运行时不会报错、只是提示顺序不对。
@@ -200,7 +200,7 @@ def _with(routine: Routine, **kw) -> Routine:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="python -m axis.convert",
+        prog="python -m modules.axis.convert",
         description="轴格式转换：编辑器 ⇄ 契约 ⇄ 运行时")
     ap.add_argument("input", help="输入 JSON（编辑器导出或运行时剧本，自动识别）")
     ap.add_argument("-o", "--out", help="输出路径，默认打印到 stdout")

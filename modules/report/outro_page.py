@@ -17,9 +17,9 @@ import os
 
 from modules.calc.sources import outro as O
 from modules.calc.sources.outro import ZONE_CN
-from modules.storage.connection import repo_root
+from modules.storage.connection import repo_root, report_out_dir
 
-OUT = os.path.join(str(repo_root()), "calc", "out", "outro.html")
+OUT = str(report_out_dir() / "outro.html")
 
 # 作用域 → (显示名, 色)。颜色只用于小标签，不做大块着色 ——
 # 这张表的信息密度已经很高，再上色就花。

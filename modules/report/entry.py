@@ -15,8 +15,9 @@ import json
 import os
 
 from modules.storage import dao, repo_root
+from modules.storage.connection import report_out_dir
 
-OUT = os.path.join(str(repo_root()), "calc", "out", "index.html")
+OUT = str(report_out_dir() / "index.html")
 
 ELEMENT_COLOR = {
     "冷凝": "#7AB8D9", "热熔": "#E8734A", "导电": "#B08BD9",

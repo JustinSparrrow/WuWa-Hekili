@@ -58,9 +58,14 @@ def safe_name(name: str) -> str:
 class EditorServer:
     """一个后台线程里的 http 服务。`start()` 之后 `url` 可用。"""
 
-    def __init__(self, on_saved=None, host: str = "127.0.0.1"):
+    def __init__(self, on_saved=None, host: str = "127.0.0.1",
+                 durations: dict | None = None, char_durations: dict | None = None):
         self._on_saved = on_saved
         self._host = host
+        # 手感时长表由外壳注入（`axis` 不能 import `hekili`）。
+        # 不注入的话时间轴用兜底值，和实战闸门对不上。
+        self._durations = durations
+        self._char_durations = char_durations
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._html: str | None = None
@@ -103,7 +108,9 @@ class EditorServer:
 
     def page(self) -> str:
         if self._html is None:
-            self._html = editor.render(editor.build_payload(), server=True)
+            self._html = editor.render(
+                editor.build_payload(self._durations, self._char_durations),
+                server=True)
         return self._html
 
     # ------------------------------------------------------------ 业务
@@ -250,7 +257,9 @@ def _make_handler(ctx: EditorServer):
 _singleton: EditorServer | None = None
 
 
-def open_editor(routine_name: str | None = None, on_saved=None) -> str:
+def open_editor(routine_name: str | None = None, on_saved=None,
+                durations: dict | None = None,
+                char_durations: dict | None = None) -> str:
     """
     起服务（或复用已起的）并用系统浏览器打开。返回打开的 URL。
 
@@ -258,9 +267,16 @@ def open_editor(routine_name: str | None = None, on_saved=None) -> str:
     """
     global _singleton
     if _singleton is None:
-        _singleton = EditorServer(on_saved=on_saved)
-    elif on_saved is not None:
-        _singleton._on_saved = on_saved
+        _singleton = EditorServer(on_saved=on_saved,
+                                  durations=durations, char_durations=char_durations)
+    else:
+        if on_saved is not None:
+            _singleton._on_saved = on_saved
+        # 每次打开都刷一遍：用户可能刚在设置里调过手感
+        if durations is not None:
+            _singleton._durations = durations
+            _singleton._char_durations = char_durations
+            _singleton.invalidate()
     url = _singleton.start()
     if routine_name:
         url += "?open=" + quote(routine_name)
@@ -280,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
     import time
 
-    ap = argparse.ArgumentParser(prog="python -m axis.serve",
+    ap = argparse.ArgumentParser(prog="python -m modules.axis.serve",
                                  description="起排轴编辑器的本地服务")
     ap.add_argument("--open", dest="name", default=None, help="自动打开哪条轴")
     ap.add_argument("--port", type=int, default=0, help="端口，默认随机（0）")

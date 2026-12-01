@@ -17,6 +17,7 @@ import re
 from datetime import datetime
 
 from modules.storage import dao, repo_root
+from modules.storage.connection import report_out_dir
 
 KIND_CN = {
     "dmg": "伤害", "concert": "协奏", "cd": "冷却",
@@ -28,7 +29,7 @@ ELEMENT_COLOR = {
     "气动": "#6FC9A8", "衍射": "#E8C88C", "湮灭": "#8B6B9E",
 }
 
-OUT_DIR = os.path.join(str(repo_root()), "calc", "out", "characters")
+OUT_DIR = str(report_out_dir() / "characters")
 
 CSS = """
 :root{--bg:#F7F9FC;--card:#FFF;--text:#1C2530;--muted:#64748B;--line:#E2E8F0;
@@ -446,7 +447,7 @@ def render_character(name: str, weapon_name: str | None = None) -> str:
   <b>这一页只到「面板 × 倍率」。</b>声骸词条、套装效果、共鸣链、固有技能、
   延奏加成都已经能在 `calc/sources` 里解析成结构化数值（见
   `calc/analysis/damage.py` 的乘区链），但**还没渲染到这个页面** ——
-  完整的伤害链目前走命令行：<code>python -m calc.cli 散华 --dmg --focus 普攻伤害</code>。
+  完整的伤害链目前走命令行：<code>python -m modules.calc.cli 散华 --dmg --focus 普攻伤害</code>。
   <b>技能树属性</b>已经在上面算进去了（见页面底部明细，同名节点全部累加）。
 </div>
 

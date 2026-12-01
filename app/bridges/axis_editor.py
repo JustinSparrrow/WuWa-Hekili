@@ -44,6 +44,27 @@ def on_saved(slot) -> None:
     _get_bridge().saved.connect(slot)
 
 
+def _durations() -> dict:
+    """
+    从 `director.read_durations()` 和 config 里取手感时长，交给编辑器。
+
+    **在 app 层装配**：`axis` 不能 import `hekili`（互不引用），
+    而 app 是唯一同时认识两边的地方。
+
+    取不到就返回空 dict —— 编辑器会退到兜底值，不会崩。
+    """
+    try:
+        from modules.hekili.core.director import read_durations
+        from modules.hekili.utils.config_manager import config
+        return {
+            "durations": read_durations(),
+            "char_durations": config.get("timing.character_durations", {}) or {},
+        }
+    except Exception as e:                        # noqa: BLE001
+        log.warning(f"取时长表失败（编辑器用兜底值）: {e}")
+        return {}
+
+
 def open_editor(routine_name: str | None = None) -> str:
     """
     起服务 + 用系统浏览器打开。`routine_name` 给了就直接载入那条轴。
@@ -51,7 +72,8 @@ def open_editor(routine_name: str | None = None) -> str:
     服务只起一次：重复点「新建」「编辑」会复用同一个端口，
     第二次是瞬开（浏览器里可能只多开一个标签页）。
     """
-    url = serve.open_editor(routine_name, on_saved=_get_bridge().saved.emit)
+    url = serve.open_editor(routine_name, on_saved=_get_bridge().saved.emit,
+                            **_durations())
     log.info(f"排轴编辑器: {url}" + (f"（载入 {routine_name}）" if routine_name else ""))
     return url
 

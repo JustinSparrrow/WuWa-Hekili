@@ -17,11 +17,12 @@ import os
 
 from modules.calc.core.panel import compute_panel
 from modules.storage import connect, dao, repo_root
+from modules.storage.connection import report_out_dir
 
-# 生成物一律落在 calc/out/，不进 docs/。
+# 生成物一律落在 out/report/，不进 docs/。
 # docs/ 只放人写的文档（changelog / 设计稿），混进生成物以后就分不清
 # 哪些是"删了没事"、哪些是"删了就丢"，git 里还会多出成片的 diff 噪音。
-OUT = os.path.join(str(repo_root()), "calc", "out", "character_atlas.html")
+OUT = str(report_out_dir() / "character_atlas.html")
 
 ELEMENT_COLOR = {
     "冷凝": "#7AB8D9", "热熔": "#E8734A", "导电": "#B08BD9",

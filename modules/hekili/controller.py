@@ -84,7 +84,17 @@ class HekiliController(QObject):
         if self.factory_win is None:
             from pipelines.asset_factory.window import AssetFactoryWindow
             self.factory_win = AssetFactoryWindow()
+            # 裁完图要让图标解析重新来过：`AssetManager` 按 `(角色, 槽位)` 缓存了
+            # 解析结果，不清的话新图不会出现（缓存里存的是上一次的 None 或旧路径）。
+            self.factory_win.icon_saved.connect(self._on_icon_saved)
         return self.factory_win
+
+    def _on_icon_saved(self, _rel_path: str):
+        """素材工坊裁完一张图。清缓存 + 刷新悬浮窗。"""
+        if self.asset_mgr is not None:
+            self.asset_mgr.clear_cache()
+        if self.overlay is not None:
+            self.refresh_ui(is_advance=False)
 
     # ============================================================ 对外入口
 

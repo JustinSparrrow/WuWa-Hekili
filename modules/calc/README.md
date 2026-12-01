@@ -3,9 +3,9 @@
 一条命令算一个角色，或者比两套配装哪个强。
 
 ```bash
-python -m calc.cli 散华 --dmg --motion 300 --focus 共鸣技能伤害
-python -m calc.cli 散华 --compare --echo 凌冽决断之心
-python -m calc.cli --audit          # 61 个角色谁的数据坏了
+python -m modules.calc.cli 散华 --dmg --motion 300 --focus 共鸣技能伤害
+python -m modules.calc.cli 散华 --compare --echo 凌冽决断之心
+python -m modules.calc.cli --audit          # 61 个角色谁的数据坏了
 ```
 
 ## 分层

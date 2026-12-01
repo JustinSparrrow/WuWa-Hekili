@@ -879,6 +879,65 @@ def save_routine(name: str, raw: dict, *, file_name: str | None = None,
             conn.close()
 
 
+def upsert_skill_icon(char_en: str | None, category: str,
+                      file_name: str, rel_path: str,
+                      conn: sqlite3.Connection | None = None) -> bool:
+    """
+    素材工坊裁完图后，增量写一行 `skill_icon` 索引。返回是否写成功。
+
+    **为什么要"先删再插"而不是 `ON CONFLICT`**：表上的约束是
+    `UNIQUE(dataset_id, character_id, category, file_name)`，而通用图
+    （`character_id IS NULL`）——SQLite 的 UNIQUE 里 **NULL 互不相等**，
+    同样的 `(dataset, NULL, cat, file)` 插几次都不会冲突，会堆出重复行。
+    所以两条路分开删。
+
+    `char_en=None` 表示通用库（`_general/` 下的跳跃/闪避/声骸图）。
+    """
+    close = conn is None
+    conn = conn or connect()
+    try:
+        row = conn.execute("SELECT MAX(id) FROM dataset").fetchone()
+        dataset_id = row[0] if row and row[0] is not None else None
+        if dataset_id is None:
+            return False
+
+        character_id = None
+        if char_en:
+            # 目录名可能是英文名（Aemeath）也可能是拼音代号（Xin），两种都试
+            crow = conn.execute(
+                """SELECT id FROM character
+                   WHERE dataset_id = ? AND (name_en = ? OR LOWER(code) = LOWER(?))
+                   ORDER BY id LIMIT 1""",
+                (dataset_id, char_en, char_en)).fetchone()
+            if crow is None:
+                return False
+            character_id = crow[0]
+
+        if character_id is None:
+            conn.execute(
+                """DELETE FROM skill_icon
+                   WHERE dataset_id = ? AND character_id IS NULL
+                     AND category = ? AND file_name = ?""",
+                (dataset_id, category, file_name))
+        else:
+            conn.execute(
+                """DELETE FROM skill_icon
+                   WHERE dataset_id = ? AND character_id = ?
+                     AND category = ? AND file_name = ?""",
+                (dataset_id, character_id, category, file_name))
+
+        conn.execute(
+            """INSERT INTO skill_icon
+                 (dataset_id, character_id, category, file_name, rel_path)
+               VALUES (?, ?, ?, ?, ?)""",
+            (dataset_id, character_id, category, file_name, rel_path))
+        conn.commit()
+        return True
+    finally:
+        if close:
+            conn.close()
+
+
 def skill_icon(character: str, slot: str,
                conn: sqlite3.Connection | None = None) -> str:
     """
@@ -886,6 +945,11 @@ def skill_icon(character: str, slot: str,
 
     这是"哪张图属于哪个技能"的唯一答案，来自解包原文
     `skill_trees[].skill.icon`，不是从目录名猜的。
+
+    `character` 可以是中文名也可以是英文名/代号：`AssetManager` 手里是
+    剧本里写的英文名（`Aemeath`），`editor.py` 手里是中文名（`爱弥斯`）。
+    只认中文名的话，**运行时那条路径永远查不到**，会静默退回旧图库 ——
+    而旧图库的文件名是当年猜后缀猜出来的，对不上号。
 
     同一槽位可能有多条（`passive` 就有 2~3 条），取 `node` 最小的那条 ——
     那是游戏技能面板里排在最上面的，也是 UI 上代表这个槽位的那张。
@@ -898,10 +962,10 @@ def skill_icon(character: str, slot: str,
     try:
         row = conn.execute(
             """SELECT s.icon FROM skill s JOIN character c ON c.id = s.character_id
-               WHERE c.name_cn = ? AND s.slot = ? AND s.icon != ''
+               WHERE (c.name_cn = ? OR c.name_en = ?) AND s.slot = ? AND s.icon != ''
                  AND c.dataset_id = (SELECT MAX(id) FROM dataset)
                ORDER BY CAST(s.node AS INTEGER), s.node LIMIT 1""",
-            (character, slot)).fetchone()
+            (character, character, slot)).fetchone()
         return (row["icon"] if row else "") or ""
     finally:
         if close:

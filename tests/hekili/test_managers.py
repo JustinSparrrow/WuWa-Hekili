@@ -195,3 +195,41 @@ class TestCoreModules(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class TestKeyboardTokenParse(unittest.TestCase):
+    """
+    素材名 → `keyboard` 库认的键名。
+
+    这里踩过两次：
+    ① `.replace("key_", "")` 会误伤含 `key_` 的中间词（`keyboard_key_a`）
+    ② `split("_")[0]` 把 `keyboard_arrow_up` 截成 `arrow` —— 绑了等于没绑，
+       而且不报错，只是"这个键设了没反应"
+    """
+
+    def _p(self, name):
+        from modules.hekili.utils.input_listener import InputListener
+        return InputListener._parse_keyboard_token(name)
+
+    def test_simple(self):
+        self.assertEqual(self._p("keyboard_a"), "a")
+        self.assertEqual(self._p("keyboard_1"), "1")
+        self.assertEqual(self._p("key_shift"), "shift")
+
+    def test_compound_keys_are_not_truncated(self):
+        """复合键名必须完整，不能只剩第一个词。"""
+        self.assertEqual(self._p("keyboard_arrow_up"), "up")
+        self.assertEqual(self._p("keyboard_arrow_left"), "left")
+        self.assertEqual(self._p("keyboard_page_down"), "page down")
+        self.assertEqual(self._p("keyboard_numpad_enter"), "numpad enter")
+
+    def test_aliases_for_different_names(self):
+        """素材按键帽印字命名，`keyboard` 库用另一套。"""
+        self.assertEqual(self._p("keyboard_escape"), "esc")
+        self.assertEqual(self._p("keyboard_return"), "enter")
+        self.assertEqual(self._p("keyboard_capslock"), "caps lock")
+        self.assertEqual(self._p("keyboard_semicolon"), ";")
+
+    def test_style_suffix_is_stripped(self):
+        """`_outline` / `_icon` 这些是素材样式，不是键名的一部分。"""
+        self.assertEqual(self._p("keyboard_a_outline"), "a")
+        self.assertEqual(self._p("keyboard_shift_icon_outline"), "shift")

@@ -24,7 +24,7 @@ storage/  以上共用的唯一 SQL 出口
 | `serve.py` | 编辑器的本地服务：页面「保存到项目」走它写 `configs/routines/` | 主程序点「新建轴」 |
 | `convert.py` | 编辑器格式 ⇄ 契约 ⇄ 运行时剧本 | 命令行 / 服务 |
 
-入口都在 `tools/`，不在这里 —— 这样 `python -m axis.xxx` 不会变成第二套 CLI。
+入口都在 `tools/`，不在这里 —— 这样 `python -m modules.axis.xxx` 不会变成第二套 CLI。
 
 **抓取和建库不在这个模块**。`factory/`（配表抓取与建库）和 `kurobbs/`（玩家账号）
 v3.47 已经移到仓库顶层 —— 它们和"轴"没有关系，放在 `axis/` 下面纯粹是历史遗留。

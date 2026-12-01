@@ -1,26 +1,26 @@
 """
 calc 的命令行入口。
 
-    python -m calc.cli 散华               # 生成单个角色的拉表页
-    python -m calc.cli --all             # 全部 61 个角色 + 入口页
-    python -m calc.cli --panel 散华       # 只在终端打印面板，不出页面
-    python -m calc.cli --atlas           # 单页查询界面（所有角色放一起横向对比）
-    python -m calc.cli --entry           # 入口页（角色墙，点进去看拉表）
+    python -m modules.calc.cli 散华               # 生成单个角色的拉表页
+    python -m modules.calc.cli --all             # 全部 61 个角色 + 入口页
+    python -m modules.calc.cli --panel 散华       # 只在终端打印面板，不出页面
+    python -m modules.calc.cli --atlas           # 单页查询界面（所有角色放一起横向对比）
+    python -m modules.calc.cli --entry           # 入口页（角色墙，点进去看拉表）
 
 配装对比（回答"哪套更好"）：
-    python -m calc.cli 散华 --compare                       # 武器排行
-    python -m calc.cli 散华 --compare --focus 共鸣技能伤害     # 带上该技能的增伤
-    python -m calc.cli 散华 --compare --echo 凌冽决断之心      # 在满档声骸基础上比
-    python -m calc.cli 散华 --weapon 奔雷 --vs 停驻之烟        # 两把逐项对比
+    python -m modules.calc.cli 散华 --compare                       # 武器排行
+    python -m modules.calc.cli 散华 --compare --focus 共鸣技能伤害     # 带上该技能的增伤
+    python -m modules.calc.cli 散华 --compare --echo 凌冽决断之心      # 在满档声骸基础上比
+    python -m modules.calc.cli 散华 --weapon 奔雷 --vs 停驻之烟        # 两把逐项对比
 
 算伤害（回答"能打多少"，唯一会算绝对值的命令）：
-    python -m calc.cli 散华 --dmg --motion 300 --focus 共鸣技能伤害
-    python -m calc.cli 散华 --dmg --echo 凌冽决断之心 --enemy-level 90 --enemy-res 10
+    python -m modules.calc.cli 散华 --dmg --motion 300 --focus 共鸣技能伤害
+    python -m modules.calc.cli 散华 --dmg --echo 凌冽决断之心 --enemy-level 90 --enemy-res 10
 
 看数据（回答"能给别人什么"）：
-    python -m calc.cli --outro           # 延奏原始数据
-    python -m calc.cli --support         # 拐力榜（分通用/特化）
-    python -m calc.cli --support 散华     # 单个角色的拐力详情
+    python -m modules.calc.cli --outro           # 延奏原始数据
+    python -m modules.calc.cli --support         # 拐力榜（分通用/特化）
+    python -m modules.calc.cli --support 散华     # 单个角色的拐力详情
 
 日常入口是 calc/out/index.html：选角色 → 拉表页 → 顶部下拉换武器。
 """

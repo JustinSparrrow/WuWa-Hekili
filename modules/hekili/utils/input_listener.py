@@ -1,4 +1,5 @@
 import ctypes
+import os
 import time
 
 import keyboard
@@ -94,9 +95,66 @@ class InputListener(QThread):
 
     # ============================================================ 映射表构建
 
+    #: Kenney 素材名 → Python `keyboard` 库的 `event.name.lower()`。
+    #:
+    #: 为什么必须有这张表：素材按"键帽上印的字"命名（`keyboard_escape`、
+    #: `keyboard_arrow_up`），而 `keyboard` 库用的是另一套（`esc`、`up`）。
+    #: 以前靠 `split("_")[0]` 蒙三件事：去前缀、去样式后缀、取首词 ——
+    #: 结果 `arrow_up` 被截成 `arrow`、`page_down` 被截成 `page`，绑了等于没绑。
+    KEYBOARD_KEY_ALIASES = {
+        "arrow_up": "up", "arrow_down": "down",
+        "arrow_left": "left", "arrow_right": "right",
+        "page_up": "page up", "page_down": "page down",
+        "escape": "esc", "return": "enter",
+        "capslock": "caps lock", "numlock": "num lock",
+        "printscreen": "print screen", "win": "left windows",
+        "bracket_open": "[", "bracket_close": "]",
+        "slash_forward": "/", "slash_back": "\\",
+        "semicolon": ";", "apostrophe": "'", "tilde": "`",
+        "minus": "-", "equals": "=", "comma": ",", "period": ".",
+    }
+
+    @classmethod
+    def _parse_keyboard_token(cls, filename: str) -> str:
+        """
+        素材名 → `keyboard` 库认的键名。
+
+        四步：去扩展名 → 去前缀 → 剥样式后缀 → 查别名 → 兜底把 `_` 换空格。
+        """
+        stem = os.path.splitext(filename)[0].lower()
+        for prefix in ("keyboard_", "key_"):
+            if stem.startswith(prefix):
+                stem = stem[len(prefix):]
+                break
+        # 样式后缀按"从长到短"剥，`_icon_outline` 这种叠加写法要剥两轮
+        for _ in range(3):
+            for suffix in ("_outline", "_alternative", "_icon"):
+                if stem.endswith(suffix):
+                    stem = stem[:-len(suffix)]
+                    break
+            else:
+                break
+        if stem in cls.KEYBOARD_KEY_ALIASES:
+            return cls.KEYBOARD_KEY_ALIASES[stem]
+        return stem.replace("_", " ")
+
     def _build_lookup_table(self):
-        """把 config 里的按键图片名翻译成 hardware id -> action 的查找表。"""
-        log.info("--- 正在构建双端输入映射表 ---")
+        self._apply_lookup_tables()
+
+    def _compile_lookup_tables(self):
+        """
+        构建**全新**的 5 张表，不碰实例现有属性。
+
+        为什么拆出来：`reload_mapping()` 原来是对 5 张表 `.clear()` 再逐项填。
+        清空到填满之间存在一个窗口，此时监听线程和 `keyboard` 钩子线程正在查表 ——
+        那个窗口里的按键会**静默丢失**（不报错，只是"这一下没反应"）。
+        现在构造完一次性换引用，读侧永远看到完整的旧表或完整的新表。
+        """
+        buttons: dict[int, str] = {}
+        hats: dict[str, str] = {}
+        axes: dict[int, str] = {}
+        keys: dict[str, str] = {}
+        mouse: dict[str, str] = {}
 
         ctrl_buttons = config.get("controller.buttons", {}) or {}
         ctrl_axes = config.get("controller.axes", {}) or {}
@@ -105,68 +163,65 @@ class InputListener(QThread):
 
         # 十字键兜底表：万一 config 里没有 hat 段，按图片名反推
         dpad_fallback = {
-            "dpad_up": "0,1",
-            "dpad_down": "0,-1",
-            "dpad_left": "-1,0",
-            "dpad_right": "1,0",
+            "dpad_up": "0,1", "dpad_down": "0,-1",
+            "dpad_left": "-1,0", "dpad_right": "1,0",
         }
 
         for action, filename in (config.get("keymaps.xbox", {}) or {}).items():
             if not filename:
                 continue
-
-            # 从 "xbox_button_color_b.png" 这类文件名里提取核心键名 -> "b"
             core_key = (filename
                         .replace("xbox_button_color_", "")
                         .replace("xbox_button_", "")
                         .replace("xbox_", "")
                         .split(".")[0]
                         .lower())
-
             if core_key in ctrl_buttons:
-                self.button_id_to_action[int(ctrl_buttons[core_key])] = action
+                buttons[int(ctrl_buttons[core_key])] = action
             elif core_key in ctrl_axes:
-                # LT/RT 在 pygame 里是轴而非按键
-                self.axis_id_to_action[ctrl_axes[core_key]] = action
+                axes[ctrl_axes[core_key]] = action
             elif core_key in ctrl_hats:
-                self.hat_val_to_action[ctrl_hats[core_key]] = action
+                hats[ctrl_hats[core_key]] = action
             else:
-                matched = False
                 for dpad_key, hat_val in dpad_fallback.items():
                     if dpad_key in filename:
-                        self.hat_val_to_action[hat_val] = action
-                        matched = True
+                        hats[hat_val] = action
                         break
-                if not matched:
+                else:
                     log.warning(f"手柄映射无法识别: '{filename}'")
 
         for action, filename in (config.get("keymaps.keyboard", {}) or {}).items():
             if not filename:
                 continue
-
             if filename.startswith("key_") or filename.startswith("keyboard_"):
-                # "keyboard_f" -> "f"   "key_space" -> "space"
-                real_key = filename.replace("key_", "").replace("keyboard_", "").split("_")[0]
-                self.key_to_action[real_key.lower()] = action
-
+                keys[self._parse_keyboard_token(filename)] = action
             elif filename.startswith("mouse_"):
                 for btn in ("left", "right", "middle"):
                     if btn in filename:
-                        self.mouse_to_action[btn] = action
+                        mouse[btn] = action
                         break
 
-        log.info(f"监听就绪: 手柄({len(self.button_id_to_action)}键/{len(self.axis_id_to_action)}轴) "
-                 f"| 键盘({len(self.key_to_action)}键) | 鼠标({len(self.mouse_to_action)}键)")
+        return buttons, hats, axes, keys, mouse
+
+    def _apply_lookup_tables(self):
+        """一次性替换 5 张表的引用（读侧拿到的永远是完整表）。"""
+        log.info("--- 正在构建双端输入映射表 ---")
+        buttons, hats, axes, keys, mouse = self._compile_lookup_tables()
+        self.button_id_to_action = buttons
+        self.hat_val_to_action = hats
+        self.axis_id_to_action = axes
+        self.key_to_action = keys
+        self.mouse_to_action = mouse
+        log.info(f"监听就绪: 手柄({len(buttons)}键/{len(axes)}轴) "
+                 f"| 键盘({len(keys)}键) | 鼠标({len(mouse)}键)")
 
     def reload_mapping(self):
         """设置界面保存后调用，热重载按键映射。"""
         log.info("[Listener] 正在重载按键映射...")
-        self.button_id_to_action.clear()
-        self.hat_val_to_action.clear()
-        self.axis_id_to_action.clear()
-        self.key_to_action.clear()
-        self.mouse_to_action.clear()
-        self._build_lookup_table()
+        # **不 clear**：直接换引用。清空+重填的窗口期里，正在查表的
+        # 监听线程/钩子线程会"这一下没反应"，不报错，极难复现。
+        # 也不用清 `_press_start`：按住时重载，松手走 `pop`，不会破坏状态。
+        self._apply_lookup_tables()
 
     # ========================================================== 时长测量与上报
 

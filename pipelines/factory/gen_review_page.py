@@ -35,9 +35,28 @@ sys.path.insert(0, HERE)
 
 from modules.storage import dao                                                    # noqa: E402
 from modules.storage import db_path, render_template as render_effect, repo_root   # noqa: E402
+from modules.storage.connection import report_out_dir          # noqa: E402
 
 DB = str(db_path())
-OUT_DIR = str(repo_root() / "calc" / "out")
+def _dataset_version() -> str:
+    """
+    库里 dataset 的版本号。**别再写死 `ww/3.8`** —— 换版本后页脚一直骗人，
+    而且没人会去核对页脚。
+    """
+    try:
+        from modules.storage.connection import connect as _connect
+        conn = _connect(readonly=True)
+        try:
+            row = conn.execute(
+                "SELECT version FROM dataset ORDER BY id DESC LIMIT 1").fetchone()
+            return str(row[0]) if row and row[0] else "?"
+        finally:
+            conn.close()
+    except Exception:
+        return "?"
+
+
+OUT_DIR = str(report_out_dir())
 
 # 元素配色：和 hekili 的 theme.py 同一套，免得看起来像两个产品
 ELEMENT_COLORS = {
@@ -227,7 +246,7 @@ render();
     n4 = sum(1 for r in rows if r["rarity"] == 4 and not r["is_cosmetic"])
     sub_txt = (f"共 {n} 条：5★ {n5} · 4★ {n4} · 外观投影 "
                f"{sum(1 for r in rows if r['is_cosmetic'])} &nbsp;·&nbsp; "
-               f"source: static.nanoka.cc / ww/3.8 / zh &nbsp;·&nbsp; 满级（Lv90、精炼 1-5）")
+               f"source: static.nanoka.cc / ww/{_dataset_version()} / zh &nbsp;·&nbsp; 满级（Lv90、精炼 1-5）")
     return _page("武器表数据检查", sub_txt, body, script)
 
 
@@ -324,7 +343,7 @@ render();
 """
     n = len(rows)
     return _page("角色表数据检查",
-                 f"共 {n} 个角色 &nbsp;·&nbsp; source: static.nanoka.cc / ww/3.8 / zh "
+                 f"共 {n} 个角色 &nbsp;·&nbsp; source: static.nanoka.cc / ww/{_dataset_version()} / zh "
                  f"&nbsp;·&nbsp; 满级（技能 Lv10、角色 Lv90）",
                  body, script)
 
@@ -522,7 +541,7 @@ render();
     return _page("声骸与套装数据检查",
                  f"共 {len(echoes)} 个声骸 · {len(sets)} 个套装 &nbsp;·&nbsp; "
                  f"4C {n4} · 3C {n3} · 1C {n1} &nbsp;·&nbsp; "
-                 f"source: static.nanoka.cc / ww/3.8 / zh",
+                 f"source: static.nanoka.cc / ww/{_dataset_version()} / zh",
                  body, script)
 
 

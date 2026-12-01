@@ -280,9 +280,26 @@ def _icon_for(pool: _Icons, en: str, slot: str, label: str = "",
 
 # ------------------------------------------------------------------ 数据组装
 
-def build_payload() -> dict:
+#: 兜底时长（毫秒）。**只在调用方没传时才用** —— 真实值由外壳从
+#: `director.read_durations()` 取（`modules/hekili/core/director.py`）。
+#:
+#: 为什么不由 editor 直接 import director：`axis` 和 `hekili` 互不 import，
+#: 这是项目唯一一条不能破的依赖方向。所以时长表**由 app 层装配时传进来** ——
+#: app 是唯一同时认识两边的地方。
+FALLBACK_DURATIONS = {
+    "basic": 290, "heavy": 700, "skill": 520, "ult": 1100, "echo": 520,
+    "execution": 600, "jump": 280, "dodge": 320, "intro": 500, "swap": 500,
+}
+
+
+def build_payload(durations: dict | None = None,
+                  char_durations: dict | None = None) -> dict:
     """
     整页要的数据。
+
+    `durations` / `char_durations` 是**手感配置**（`config.json` 的
+    `timing.durations_ms` 和 `timing.character_durations`）。不传就用兜底值，
+    那样时间轴宽度只是示意图，和实战闸门对不上。
 
     **共用一条数据库连接**：61 个角色 × 每个 5 个槽位 × 查倍率和时长
     = 六百多次查询，每次 `connect()` 都要重新打开库、读 WAL，实测占掉
@@ -362,7 +379,13 @@ def build_payload() -> dict:
             })
     finally:
         conn.close()
-    return {"icons": pool.dump(), "characters": characters}
+    return {
+        # 时长表由外壳注入（见 build_payload 的说明）；不传就是兜底值
+        "durations": dict(durations or FALLBACK_DURATIONS),
+        "char_durations": dict(char_durations or {}),
+        "icons": pool.dump(),
+        "characters": characters,
+    }
 
 
 HTML = """<!doctype html>
@@ -613,11 +636,28 @@ let aliases = {};               // 槽位简称 {"1":"爱"} —— 丢了悬浮�
 //: 少认一个就是"打开老轴再保存，这个标记没了"。
 const FLAGS = ['parallel', 'hold', 'uncancellable', 'force_general'];
 const COLORS = ['#E8C88C', '#6B8CB0', '#5F8A79'];
-const DUR = {basic:290, heavy:700, skill:520, ult:1100, echo:520,
-             execution:600, jump:280, dodge:320, intro:500, swap:500};
+// 时长表由 Python 注入（外壳从 director.read_durations() 取），
+// 这里的兜底值只在注入失败时用 —— 那样时间轴宽度只是示意图。
+const DUR = P.durations || {basic:290, heavy:700, skill:520, ult:1100, echo:520,
+                            execution:600, jump:280, dodge:320, intro:500, swap:500};
+const CHAR_DUR = P.char_durations || {};
 
 const initials = cn => cn.replace(/·.*$/, '').slice(0, 1);
-const dur = t => DUR[t] || 300;
+// `dur(step)` 而不是 `dur(type)`：**剧本单步的 duration_ms 优先级最高**，
+// 其次是角色级覆盖，最后才是类型默认值。以前只按类型查，
+// 用户给某一步单独调过时长也看不出来。
+function defaultDur(step) {
+  const c = P.characters[team[step.char]];
+  const per = c && CHAR_DUR[c.en];
+  if (per && per[step.type] != null) return per[step.type];
+  return DUR[step.type] || 300;
+}
+function dur(step) {
+  if (step && step.duration_ms != null && step.duration_ms !== '' && +step.duration_ms >= 0) {
+    return +step.duration_ms;
+  }
+  return defaultDur(step);
+}
 // 图标是**下标**不是 data URI（同一张图只内联一次，见 Python 侧的 _Icons）。
 // `-1` = 没有图。判空必须写 `>= 0`：0 是合法下标，`if (icon)` 会把它当成空。
 const ICONS = P.icons;
@@ -736,7 +776,7 @@ function renderSide(){
 // ---------- 时间轴 ----------
 function layout(){
   let t = 0; const out = [];
-  steps.forEach(s => { const d = dur(s.type); out.push({s, start: t, end: t + d}); t += d; });
+  steps.forEach(s => { const d = dur(s); out.push({s, start: t, end: t + d}); t += d; });
   return {rows: out, total: t || 1};
 }
 //: 横轴方块的高度（轨道高度的百分比）。表达"这一招有多重"：
@@ -854,7 +894,7 @@ function select(i, scrollTable){
 // 只是每次循环都从头重放启动轴 —— 打起来像"提示卡住不动"。
 function cutMs(){
   return steps.slice(0, Math.max(0, Math.min(loopFrom, steps.length)))
-              .reduce((a, s) => a + dur(s.type), 0);
+              .reduce((a, s) => a + dur(s), 0);
 }
 function renderStage(total){
   const st = el('#stage');

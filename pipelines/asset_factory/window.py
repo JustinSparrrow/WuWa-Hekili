@@ -442,6 +442,10 @@ class CategoryRow(QWidget):
 
 class AssetFactoryWindow(GlassWindow):
     """素材工坊窗口。"""
+    #: 裁完一张图、写盘并入库后发出（参数是 rel_path）。
+    #: 外壳接这个信号去清图标/QPixmap 缓存，否则新图要重启才出现。
+    icon_saved = Signal(str)
+
 
     CONTENT_W = 1360
     CONTENT_H = 700
@@ -787,7 +791,20 @@ class AssetFactoryWindow(GlassWindow):
 
         cv2.imwrite(save_path, crop)
         rel = os.path.relpath(save_path, self.assets_dir)
+        rel_db = "characters/" + rel.replace(os.sep, "/")
+
+        # 写进 `skill_icon` 表。不写的话 `AssetManager` 在表非空时**完全不扫磁盘**，
+        # 新裁的图要重跑一遍入库脚本才看得见 —— 而"裁完没反应"没人会想到是索引的锅。
+        target = None if folder in GENERAL_CATEGORIES else char_name
+        try:
+            from modules.storage import dao
+            if not dao.upsert_skill_icon(target, folder, filename, rel_db):
+                self.log("图已写盘，但没进索引（库里没有这个角色，或还没建库）", "warn")
+        except Exception as e:                    # noqa: BLE001
+            self.log(f"写入 skill_icon 失败: {e}", "err")
+
         self.log(f"已保存  {rel}   （{w}×{h}）")
+        self.icon_saved.emit(rel_db)
 
     # ------------------------------------------------------------ 角色
 
