@@ -6,8 +6,9 @@
 
 | 路径 | 职责 |
 |---|---|
-| `catalog.py` | 装配角色动作树（按形态子分组排序、描述驱动按键推断）、同步 `user.db` 真实充能与装备、接入官方解包协奏/回能与 Buff 清单 |
-| `buffs.py` | 自动提取角色延奏、大招/技能/回路、固有、已解锁共鸣链、已穿戴武器与声骸套装的持续 Buff（含触发时机、持续秒数与切人消失判定） |
+| `catalog.py` | 装配角色动作树（按形态子分组排序、描述驱动按键推断）、同步 `user.db` 真实充能与主声骸、服务模式零 PIL 懒加载首屏 |
+| `buffs.py` | 自动提取角色延奏、大招/技能/回路、固有、已解锁共鸣链、已穿戴武器、声骸套装与主声骸技能的持续 Buff |
+| `forte.py` | 全角色通用共鸣回路（Forte Circuit）槽位与官方规则提取器（合并 `resources.json` 与 `wiki_skills.json`） |
 | `editor.py` | 排轴编辑器 HTML 组装与静态导出（前端位于 `web/editor.{html,css,js}`） |
 | `admin.py` | 动作校正台后端与渲染：修改左栏显示名、分组、按键类型、排序、隐藏与图标，持久化至 `observed_value`（前端位于 `web/admin.{html,css,js}`） |
 | `serve.py` | 本地 HTTP 服务（`127.0.0.1`）：提供保存到项目、实测参数落库、校正台与 `POST /api/ledger` 伤害账本接口 |

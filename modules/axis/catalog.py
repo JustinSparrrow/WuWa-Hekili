@@ -17,11 +17,15 @@ import io
 import os
 import re
 
+from urllib.parse import quote
+
 from modules.axis import buffs as B
+from modules.axis import forte as F
 from modules.storage import dao
 from modules.storage.connection import (
     avatars_dir,
     connect,
+    echo_icons_dir,
     general_icons_dir,
     icons_root,
     skill_icons_dir,
@@ -33,6 +37,7 @@ ICON_DIR = ICON_ROOT
 SKILL_ICON_DIR = str(skill_icons_dir())
 AVATAR_DIR = str(avatars_dir())
 GENERAL_DIR = str(general_icons_dir())
+ECHO_ICON_DIR = str(echo_icons_dir())
 
 ELEMENT_COLOR = {
     "冷凝": "#5BC8FF", "热熔": "#FF6B3D", "导电": "#B18CFF",
@@ -169,27 +174,48 @@ def _sub_kind_rank(text: str) -> int:
 
 
 class _Icons:
-    """图标池：同一张图只内联一次，动作里存下标（`-1` 表示无图）。"""
+    """图标池：支持离线内联模式（base64）与服务 URL 模式（`/api/icon?p=...`，零 PIL 开销）。"""
 
-    def __init__(self):
+    def __init__(self, *, inline: bool = True):
+        self._inline = inline
         self._uris: list[str] = []
         self._by_uri: dict[str, int] = {}
         self._by_file: dict[tuple[str, int], int] = {}
 
+    def _add_uri(self, uri: str) -> int:
+        if not uri:
+            return -1
+        if uri in self._by_uri:
+            return self._by_uri[uri]
+        idx = len(self._uris)
+        self._uris.append(uri)
+        self._by_uri[uri] = idx
+        return idx
+
+    def add_url(self, url: str) -> int:
+        return self._add_uri(url)
+
     def add(self, path: str, size: int) -> int:
-        key = (path, size)
+        if not path:
+            return -1
+        key = (path, size if self._inline else 0)
         if key in self._by_file:
             return self._by_file[key]
-        uri = _inline_png(path, size)
+        if self._inline:
+            uri = _inline_png(path, size)
+        else:
+            if not os.path.isfile(path):
+                uri = ""
+            else:
+                try:
+                    rel = os.path.relpath(path, ICON_ROOT).replace("\\", "/")
+                    uri = "" if rel.startswith("..") else ("/api/icon?p=" + quote(rel, safe="/"))
+                except ValueError:
+                    uri = ""
         if not uri:
             self._by_file[key] = -1
             return -1
-        if uri in self._by_uri:
-            idx = self._by_uri[uri]
-        else:
-            idx = len(self._uris)
-            self._uris.append(uri)
-            self._by_uri[uri] = idx
+        idx = self._add_uri(uri)
         self._by_file[key] = idx
         return idx
 
@@ -404,10 +430,29 @@ def _strip_internal(item: dict) -> dict:
     return item
 
 
+def _echo_icon(pool: _Icons, up: dict | None, fallback_path: str) -> int:
+    """
+    角色当前穿戴主声骸的图标：
+    1. 优先用本地已缓存的 `data/icons/echoes/<phantomId>.png`
+    2. 服务模式下（`inline=False`）且账号库有 `main_echo_id` + `main_echo_icon_url`，走 `/api/echo_icon?id=<pid>` 按需下载并缓存
+    3. 兜底用通用声骸图标 `data/icons/general/echo/echo.png`
+    """
+    if up:
+        pid = str(up.get("main_echo_id") or "").strip()
+        if pid.isdigit():
+            local = os.path.join(ECHO_ICON_DIR, f"{pid}.png")
+            if os.path.isfile(local):
+                return pool.add(local, 44)
+            if not pool._inline and up.get("main_echo_icon_url"):
+                return pool.add_url(f"/api/echo_icon?id={pid}")
+    return pool.add(fallback_path, 44) if fallback_path else -1
+
+
 def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
                      user_profiles: dict[str, dict] | None = None) -> dict:
     en = c.name_en
     icon_en = en.split(":")[0].strip()
+    up = (user_profiles or {}).get(c.name_cn)
     skills = {s.slot: s for s in dao.list_skills(c.name_cn, conn=conn)}
     slot_icon = {sl: _skill_icon(pool, c.name_cn, sl) for sl, _, _ in SLOT_META}
     observed = dao.find_observed(c.name_cn, conn=conn)
@@ -521,12 +566,20 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
     misc = []
     # 合成动作只保留官方明确机制：极限闪避 +10 协奏，其余（声骸/跳跃/处决/裸切）默认 0，不瞎编
     syn_concert = {"dodge": 10.0}
+    default_echo_path = os.path.join(GENERAL_DIR, "echo", "echo.png")
     for label, action_type in SYNTHETIC:
         key = f"{action_type}|{label}"
         o = ov_act.get(key) or {}
         if not include_hidden and _truthy(o.get("hidden", "")):
             continue
-        icon = _icon_for(pool, icon_en, action_type, label, c.weapon_type)
+        echo_name = (up or {}).get("main_echo") or "" if action_type == "echo" else ""
+        echo_desc = (up or {}).get("main_echo_desc") or "" if action_type == "echo" else ""
+        if action_type == "echo" and echo_name:
+            icon = _echo_icon(pool, up, default_echo_path)
+            default_label = f"声骸·{echo_name}"
+        else:
+            icon = _icon_for(pool, icon_en, action_type, label, c.weapon_type)
+            default_label = label
         if o.get("icon"):
             picked = _icon_at(pool, o["icon"])
             if picked >= 0:
@@ -538,8 +591,9 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
             "key": key,
             "slot": action_type,
             "action": "",
-            "label": (o.get("alias") or "").strip() or label,
+            "label": (o.get("alias") or "").strip() or default_label,
             "orig": label,
+            "echo_name": echo_name,
             "sub": "",
             "seg": 99,
             "type": atype,
@@ -552,7 +606,7 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
             "concert_src": "db" if c_val else "none",
             "energy": 0.0,
             "energy_src": "none",
-            "desc": "",
+            "desc": echo_desc[:260] if echo_desc else "",
             "order": _parse_order(o.get("order")),
             "hidden": _truthy(o.get("hidden", "")),
             "edited": bool(o),
@@ -595,7 +649,6 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
     ordered += [c_ for k, c_ in cats.items() if k not in GROUP_ORDER]
 
     # 玩家账号同步面板（user.db）：自动带入真实共鸣效率、共鸣链、武器与声骸套装
-    up = (user_profiles or {}).get(c.name_cn)
     char_obs = observed.get(("character", ""), {})
     if "energy_regen" in char_obs:
         er = float(char_obs["energy_regen"])
@@ -614,14 +667,17 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
         "synced": bool(up),
         "account": up or None,
         "buffs": B.extract_char_buffs(c.name_cn, up, conn=conn),
+        "forte": list(F.extract_forte_gauges(c.name_cn)),
         "avatar": pool.add(_avatar_path(icon_en), 72),
+        "loaded": True,
         "cats": ordered,
     }
 
 
-def character_payload(name_en: str, include_hidden: bool = False) -> dict | None:
-    """单个角色的完整左栏数据（校正台用）。"""
-    pool = _Icons()
+def character_payload(name_en: str, include_hidden: bool = False,
+                      *, inline: bool = True) -> dict | None:
+    """单个角色的完整左栏数据（校正台与按需懒加载共用）。"""
+    pool = _Icons(inline=inline)
     profiles = dao.load_user_profiles()
     conn = connect(readonly=True)
     try:
@@ -637,10 +693,73 @@ def character_payload(name_en: str, include_hidden: bool = False) -> dict | None
         conn.close()
 
 
+def _account_summary() -> dict:
+    """账号库概览（不抛异常，未同步时返回 0）。"""
+    try:
+        counts = dao.user_data_counts()
+        acct = dao.get_account() or {}
+        return {
+            "characters": counts.get("characters", 0),
+            "echoes": counts.get("echoes", 0),
+            "last_sync": counts.get("last_sync") or "",
+            "nickname": acct.get("nickname") or "",
+            "uid": acct.get("uid") or "",
+        }
+    except Exception:                            # noqa: BLE001
+        return {"characters": 0, "echoes": 0, "last_sync": "", "nickname": "", "uid": ""}
+
+
+def build_boot_payload(durations: dict | None = None,
+                       char_durations: dict | None = None) -> dict:
+    """
+    服务模式首屏轻量包（< 40ms）：
+    只下发 61 个角色的轻量目录（名字 / 元素 / 头像 URL / 账号练度摘要），
+    具体动作树、Buff 与共鸣回路在选人/打开轴时按需请求 `GET /api/char?en=...` 懒加载。
+    """
+    pool = _Icons(inline=False)
+    profiles = dao.load_user_profiles()
+    characters = []
+    conn = connect(readonly=True)
+    try:
+        for c in dao.list_characters(conn=conn):
+            if not c.name_en:
+                continue
+            en = c.name_en
+            icon_en = en.split(":")[0].strip()
+            up = profiles.get(c.name_cn)
+            er = float(up["energy_regen"]) if (up and up.get("energy_regen")) else 1.0
+            characters.append({
+                "en": en,
+                "cn": c.name_cn,
+                "element": c.element or "",
+                "color": ELEMENT_COLOR.get(c.element or "", "#6B7C93"),
+                "ult_cost": dao.ult_cost(c.name_cn, conn=conn),
+                "energy_regen": round(er, 4),
+                "synced": bool(up),
+                "account": up or None,
+                "buffs": [],
+                "forte": [],
+                "avatar": pool.add(_avatar_path(icon_en), 72),
+                "loaded": False,
+                "cats": [],
+            })
+    finally:
+        conn.close()
+    return {
+        "lazy": True,
+        "durations": dict(durations or FALLBACK_DURATIONS),
+        "char_durations": dict(char_durations or {}),
+        "account_summary": _account_summary(),
+        "icons": pool.dump(),
+        "characters": characters,
+    }
+
+
 def build_payload(durations: dict | None = None,
-                  char_durations: dict | None = None) -> dict:
-    """整页排轴编辑器所需的数据包。"""
-    pool = _Icons()
+                  char_durations: dict | None = None,
+                  *, inline: bool = True) -> dict:
+    """整页排轴编辑器全量数据包（离线单文件 `--static` 导出使用）。"""
+    pool = _Icons(inline=inline)
     profiles = dao.load_user_profiles()
     characters = []
     conn = connect(readonly=True)
@@ -652,8 +771,10 @@ def build_payload(durations: dict | None = None,
     finally:
         conn.close()
     return {
+        "lazy": False,
         "durations": dict(durations or FALLBACK_DURATIONS),
         "char_durations": dict(char_durations or {}),
+        "account_summary": _account_summary(),
         "icons": pool.dump(),
         "characters": characters,
     }

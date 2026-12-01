@@ -66,8 +66,8 @@ def icon_files() -> list[str]:
 
 
 def payload(name_en: str, include_hidden: bool = False) -> dict:
-    """单个角色的编辑数据。"""
-    data = catalog.character_payload(name_en, include_hidden=include_hidden)
+    """单个角色的编辑数据（服务 URL 模式，零 PIL 编解码开销）。"""
+    data = catalog.character_payload(name_en, include_hidden=include_hidden, inline=False)
     if data is None:
         raise FileNotFoundError(f"没有这个角色：{name_en}")
     return {

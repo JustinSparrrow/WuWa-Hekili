@@ -107,6 +107,11 @@ def general_icons_dir() -> Path:
     return icons_root() / "general"
 
 
+def echo_icons_dir() -> Path:
+    """声骸图标缓存目录（`data/icons/echoes/<phantomId>.png`）。"""
+    return icons_root() / "echoes"
+
+
 def icons_dir() -> Path:
     """兼容别名：返回图标根目录（`data/icons`）。"""
     return icons_root()

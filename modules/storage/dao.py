@@ -639,16 +639,30 @@ def weapon_effect(weapon: Weapon, refine: int = 1) -> str:
 
 
 def get_weapon(name_cn: str, conn: sqlite3.Connection | None = None) -> Weapon | None:
-    """
-    按中文名取一把武器（含外观投影 —— 名字能被精确叫出来就说明调用方知道自己在要什么）。
-
-    走 list_weapons 而不是另写 SQL：SQL 只允许出现在这一层，
-    同一个查询写两遍，改口径时必然漏一处。
-    """
-    for w in list_weapons(min_rarity=1, include_cosmetic=True, conn=conn):
-        if w.name_cn == name_cn:
-            return w
-    return None
+    """按中文名直查一把武器（避免全表扫描 N+1 查询）。"""
+    close = conn is None
+    conn = conn or connect(readonly=True)
+    try:
+        r = conn.execute(
+            """SELECT w.id, w.name_cn, w.name_en, w.rarity, wt.name_cn, w.max_atk,
+                      w.sub_stat, w.sub_value_max, w.sub_is_percent,
+                      w.effect_name, w.effect_text, w.is_cosmetic
+               FROM weapon w LEFT JOIN weapon_type wt ON wt.id = w.weapon_type_id
+               WHERE w.dataset_id = (SELECT MAX(id) FROM dataset) AND w.name_cn = ?
+               LIMIT 1""",
+            (name_cn,),
+        ).fetchone()
+        if not r:
+            return None
+        return Weapon(
+            name_cn=r[1], name_en=r[2], rarity=r[3], type=r[4], max_atk=r[5],
+            sub_stat=r[6], sub_value=r[7], sub_is_percent=bool(r[8]),
+            effect_name=r[9], effect_text=r[10], is_cosmetic=bool(r[11]),
+            params=_weapon_params(conn, r[0]),
+        )
+    finally:
+        if close:
+            conn.close()
 
 
 # ---------------------------------------------------------------- 声骸
@@ -1594,12 +1608,23 @@ def load_user_profiles(conn: sqlite3.Connection | None = None) -> dict[str, dict
         er_pct = attrs.get("共鸣效率")
         sets: dict[str, int] = {}
         main_echo = ""
+        main_echo_id = ""
+        main_echo_icon_url = ""
+        main_echo_desc = ""
+        main_echo_cd = 0
         equip_list = (raw.get("phantomData") or {}).get("equipPhantomList") or []
         for idx, ph in enumerate(equip_list):
             if not isinstance(ph, dict):
                 continue
             if idx == 0 and isinstance(ph.get("phantomProp"), dict):
-                main_echo = ph["phantomProp"].get("name") or ""
+                prop = ph["phantomProp"]
+                main_echo = prop.get("name") or ""
+                main_echo_id = str(prop.get("phantomId") or prop.get("id") or "")
+                main_echo_icon_url = prop.get("iconUrl") or ""
+                main_echo_desc = (prop.get("skillDescription") or "").strip()
+                m_cd = re.search(r"技能冷却[：:]\s*(\d+(?:\.\d+)?)\s*秒", main_echo_desc)
+                if m_cd:
+                    main_echo_cd = int(round(float(m_cd.group(1)) * 1000))
             fd = ph.get("fetterDetail")
             if isinstance(fd, dict) and fd.get("name"):
                 nm = fd["name"]
@@ -1619,6 +1644,10 @@ def load_user_profiles(conn: sqlite3.Connection | None = None) -> dict[str, dict
             "crit_dmg": attrs.get("暴击伤害"),
             "sets": sets,
             "main_echo": main_echo,
+            "main_echo_id": main_echo_id,
+            "main_echo_icon_url": main_echo_icon_url,
+            "main_echo_desc": main_echo_desc,
+            "main_echo_cd": main_echo_cd,
         }
         out[name] = profile
         # 库街区里漂泊者若带属性名（或统称「漂泊者」），做兼容索引

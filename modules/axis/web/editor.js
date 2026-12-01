@@ -18,25 +18,114 @@ let CFG = {
   resources: [],
   rules: [],
   buff_off: {},                // {charEn + ':' + buffId: true} 关闭的自动 Buff
+  forte_off: {},               // {charEn + ':' + forteId: true} 关闭的共鸣回路槽
 };
 
 const FLAGS = ['parallel', 'hold', 'uncancellable', 'force_general'];
 const COLORS = ['#E8C88C', '#6B8CB0', '#5F8A79'];
+const FORTE_COLORS = ['#B18CFF', '#5BC8FF', '#58E0B0', '#E8A33C', '#FF6B3D', '#C0479E'];
 const RES_COLORS = ['#C0479E', '#58E0B0', '#FF6B3D', '#B18CFF', '#5BC8FF', '#E8A33C'];
 const LAB = 118;
 const DUR = P.durations || {basic:290, heavy:700, skill:520, ult:1100, echo:520,
                             execution:600, jump:280, dodge:320, intro:500, swap:500};
 const CHAR_DUR = P.char_durations || {};
-const ICONS = P.icons;
+const ICONS = P.icons || [];
+const ICON_URL_TO_IDX = {};
+ICONS.forEach((u, i) => { ICON_URL_TO_IDX[u] = i; });
+function addIconUrl(u){
+  if (!u) return -1;
+  if (u in ICON_URL_TO_IDX) return ICON_URL_TO_IDX[u];
+  const idx = ICONS.length;
+  ICONS.push(u);
+  ICON_URL_TO_IDX[u] = idx;
+  return idx;
+}
 const pic = i => ICONS[i] || '';
 const initials = cn => cn.replace(/·.*$/, '').slice(0, 1);
 
-// 动作 → 库里那条记录。key 必须和 Python 侧 `_obs_of` 的 `slot|label` 对齐，
-// 否则"填了占场这里不生效"而且不报错。
+// 动作索引与图标索引（懒加载角色详情后动态补齐）
 const ACTION_INDEX = {};
-P.characters.forEach(c => c.cats.forEach(cat => cat.items.forEach(it => {
-  ACTION_INDEX[c.en + '|' + (it.slot || '') + '|' + (it.action || it.label)] = it;
-})));
+const ICON_INDEX = {};
+function indexCharacter(c){
+  if (!c || !c.cats) return;
+  c.cats.forEach(cat => (cat.items || []).forEach(it => {
+    const akey = c.en + '|' + (it.slot || '') + '|' + (it.action || it.label);
+    ACTION_INDEX[akey] = it;
+    if (it.orig && it.orig !== it.label) {
+      ACTION_INDEX[c.en + '|' + (it.slot || '') + '|' + it.orig] = it;
+    }
+    const ikey = c.en + '|' + (it.action || it.label);
+    ICON_INDEX[ikey] = it.icon;
+    if (it.type === 'echo') {
+      ICON_INDEX[c.en + '|声骸技能'] = it.icon;
+      ICON_INDEX[c.en + '|__echo__'] = it.icon;
+    }
+  }));
+}
+P.characters.forEach(indexCharacter);
+const iconOf = (en, action, type) => {
+  if (type === 'echo' && ((en + '|__echo__') in ICON_INDEX)) return ICON_INDEX[en + '|__echo__'];
+  const k = en + '|' + (action || '');
+  return (k in ICON_INDEX) ? ICON_INDEX[k] : -1;
+};
+
+// 按需懒加载角色完整数据（服务模式下首屏只需 250KB，选中角色时 ~15ms 拉取）
+const _charLoading = {};
+async function ensureChar(en, force){
+  if (!SERVER || !en) return null;
+  const idx = P.characters.findIndex(x => x.en === en);
+  if (idx < 0) return null;
+  const cur = P.characters[idx];
+  if (cur.loaded && !force) return cur;
+  if (_charLoading[en] && !force) return _charLoading[en];
+  _charLoading[en] = api('/api/char?en=' + encodeURIComponent(en))
+    .then(data => {
+      const remapped = (data.icons || []).map(u => addIconUrl(u));
+      const ch = data.character;
+      if (ch.avatar >= 0 && remapped[ch.avatar] != null) ch.avatar = remapped[ch.avatar];
+      (ch.cats || []).forEach(cat => (cat.items || []).forEach(it => {
+        if (it.icon >= 0 && remapped[it.icon] != null) it.icon = remapped[it.icon];
+      }));
+      ch.loaded = true;
+      P.characters[idx] = ch;
+      indexCharacter(ch);
+      // 回填已有步骤中缺失的图标与该角色穿戴的主声骸名
+      steps.forEach(s => {
+        const sc = P.characters[team[s.char]];
+        if (!sc || sc.en !== en) return;
+        if (s.type === 'echo') {
+          const echoIt = findEchoItem(sc);
+          if (echoIt) {
+            s.icon = echoIt.icon;
+            if (!s.label || s.label === '声骸技能') s.label = echoIt.label;
+          }
+        } else if (s.icon < 0) {
+          s.icon = iconOf(en, s.action || s.label, s.type);
+        }
+      });
+      return ch;
+    })
+    .catch(err => { console.error('加载角色失败', en, err); return cur; })
+    .finally(() => { delete _charLoading[en]; });
+  return _charLoading[en];
+}
+async function ensureTeamLoaded(force){
+  if (!SERVER) return;
+  const ens = team.filter(i => i !== null).map(i => P.characters[i].en);
+  if (!ens.length) return;
+  await Promise.all(ens.map(en => ensureChar(en, force)));
+  renderSide();
+  render();
+}
+function findEchoItem(c){
+  if (!c || !c.cats) return null;
+  for (const cat of c.cats) {
+    for (const it of (cat.items || [])) {
+      if (it.type === 'echo') return it;
+    }
+  }
+  return null;
+}
 const SLOT_OF_TYPE = {basic:'basic', heavy:'basic', skill:'skill', ult:'ult',
                       execution:'forte', intro:'intro', swap:'swap',
                       echo:'echo', jump:'jump', dodge:'dodge'};
@@ -108,19 +197,14 @@ function moveStep(from, to){
 function insertParallelEcho(afterIdx){
   const base = steps[afterIdx];
   if (!base) return;
-  // 自动保证前置动作带 hold 标记（方便实战触发并行轨）
   base.flags = base.flags || [];
   if (!base.flags.includes('hold')) base.flags.push('hold');
   const c = P.characters[team[base.char]];
-  let echoIcon = -1;
-  if (c) {
-    c.cats.forEach(cat => cat.items.forEach(it => {
-      if (it.type === 'echo' && echoIcon < 0) echoIcon = it.icon;
-    }));
-  }
+  const echoIt = findEchoItem(c);
   const st = {
-    char: base.char, slot: 'echo', type: 'echo', action: '', label: '声骸技能',
-    motion: 0, icon: echoIcon, variant: '', custom_icon: '',
+    char: base.char, slot: 'echo', type: 'echo', action: '',
+    label: (echoIt && echoIt.label) || '声骸技能',
+    motion: 0, icon: echoIt ? echoIt.icon : -1, variant: '', custom_icon: '',
     bound: true, duration_ms: null, expected_events: [],
     flags: ['parallel'], resources: [],
   };
@@ -128,7 +212,7 @@ function insertParallelEcho(afterIdx){
   if (afterIdx + 1 <= loopFrom) loopFrom += 1;
   sel = afterIdx + 1;
   render();
-  flash('已插入并行声骸（蓄力期间同时按）');
+  flash(`已插入并行「${st.label}」（蓄力期间同时按）`);
 }
 function charCfg(slot){
   const c = P.characters[team[slot]];
@@ -205,7 +289,11 @@ function renderSide(){
       renderSide(); render();
     };
     const cats = document.createElement('div');
-    c.cats.forEach((cat, ci) => {
+    if (SERVER && !c.loaded) {
+      cats.innerHTML = '<div class="loading-card">正在加载动作与共鸣回路…</div>';
+      ensureChar(c.en).then(() => { renderSide(); render(); });
+    }
+    (c.cats || []).forEach((cat, ci) => {
       const d = document.createElement('details');
       const parts = [];
       if (cat.grants && cat.grants.length) parts.push("给 " + cat.grants.join("/"));
@@ -299,10 +387,25 @@ function renderSide(){
 function buffEnabled(charEn, buffId){
   return !(CFG.buff_off && CFG.buff_off[charEn + ':' + buffId]);
 }
+function forteEnabled(charEn, forteId){
+  return !(CFG.forte_off && CFG.forte_off[charEn + ':' + forteId]);
+}
 function charBuffs(slot){
   const c = P.characters[team[slot]];
   if (!c) return [];
   return (c.buffs || []).filter(b => buffEnabled(c.en, b.id));
+}
+function teamForteDefs(){
+  const out = [];
+  team.forEach((idx, slot) => {
+    if (idx === null) return;
+    const c = P.characters[idx];
+    (c.forte || []).forEach(g => {
+      if (!forteEnabled(c.en, g.id)) return;
+      out.push({key: slot + ':' + g.name, slot, charEn: c.en, charCn: c.cn, g});
+    });
+  });
+  return out;
 }
 
 function simulate(){
@@ -316,9 +419,12 @@ function simulate(){
       energy[slot] = startFull ? cost : 0;
     }
   });
+  const forteDefs = teamForteDefs();
+  const forte = {};
+  forteDefs.forEach(fd => { forte[fd.key] = +fd.g.init || 0; });
   const res = {};
   (CFG.resources || []).forEach(r => { res[r.name] = +r.initial || 0; });
-  let cursor = 0, lastSwap = -1e9;
+  let cursor = 0, lastSwap = -1e9, prevStart = 0;
   const busy = {};
   let cur = steps.length ? steps[0].char : -1;
   const cd = +CFG.swap_cd_ms || 1000;
@@ -498,6 +604,50 @@ function simulate(){
       });
     }
 
+    // ---- 5.5) 共鸣回路（Forte Circuit）：自动时间回复 + 规则匹配 + 手工资源事件覆盖 ----
+    const dtMs = Math.max(0, start - prevStart);
+    prevStart = start;
+    const forteDelta = {};
+    const stepActFull = ((s.action || '') + ' ' + (s.label || '')).replace(/伤害/g, '');
+    forteDefs.forEach(fd => {
+      const g = fd.g;
+      let curVal = forte[fd.key] || 0;
+      let dVal = 0;
+      if (g.rate_per_sec > 0 && dtMs > 0) {
+        dVal += g.rate_per_sec * dtMs / 1000;
+      }
+      const canAct = (g.scope === 'team') || (fd.slot === s.char);
+      if (canAct) {
+        (g.rules || []).forEach(r => {
+          let hit = false;
+          if (r.match_type === 'type') hit = (s.type === r.match);
+          else if (r.match_type === 'action' && r.match) hit = stepActFull.includes(r.match);
+          if (!hit) return;
+          if (r.delta === 'all') {
+            dVal -= (curVal + dVal);
+          } else {
+            dVal += (+r.delta || 0);
+          }
+        });
+      }
+      // 允许玩家在单步「资源事件」中手工补充/修正该共鸣回路数值
+      (s.resources || []).forEach(([rn, rv]) => {
+        if (rn === g.name && (fd.slot === s.char || g.scope === 'team')) {
+          dVal += (+rv || 0);
+        }
+      });
+      if (Math.abs(dVal) > 1e-4) {
+        let nextVal = curVal + dVal;
+        if (nextVal < -0.01) {
+          issues.push({level: 'warn', text: `${fd.charCn}·${g.name} 不足（差 ${fmt(-nextVal)}）`});
+          nextVal = 0;
+        }
+        if (g.max > 0 && nextVal > g.max) nextVal = g.max;
+        forteDelta[fd.key] = Math.round((nextVal - curVal) * 100) / 100;
+        forte[fd.key] = Math.round(nextVal * 100) / 100;
+      }
+    });
+
     // ---- 6) 自定义资源 + 规则 ----
     const delta = {};
     (s.resources || []).forEach(([name, v]) => {
@@ -532,6 +682,7 @@ function simulate(){
       i, s, start, cast, anim, tail: Math.max(0, anim - cast),
       char: s.char, isSwitch, isParallel, issues,
       conc: Object.assign({}, conc), energy: Object.assign({}, energy),
+      forte: Object.assign({}, forte), forteDelta,
       res: Object.assign({}, res), delta,
       buffsActive: activeBuffs.map(x => ({
         name: x.name, ownerCn: x.ownerCn, targetCn: x.targetCn,
@@ -551,7 +702,7 @@ function simulate(){
   const busyEnd = Object.keys(busy).reduce((a, k) => Math.max(a, busy[k]), 0);
   return {
     rows, cursor, total: Math.max(cursor, busyEnd, 1), bad, warn,
-    conc, energy, res, buffSpans,
+    conc, energy, forte, forteDefs, res, buffSpans,
   };
 }
 
@@ -707,6 +858,7 @@ function render(){
   });
 
   renderResources();
+  renderForte();
   renderBuffs();
   renderInsp();
   renderTable();
@@ -786,6 +938,48 @@ function renderResources(){
       if (w >= 26) seg.innerHTML = `<i>${Math.round(v)}${d.suf || ''}</i>`;
       seg.title = `${fmt(r.start / 1000)}s · ${d.label} ${Math.round(v)}${d.suf || ''}`
                 + (r.delta && r.delta[d.label] ? `（${r.delta[d.label] > 0 ? '+' : ''}${r.delta[d.label]}）` : '');
+      area.appendChild(seg);
+    });
+    host.appendChild(row);
+  });
+}
+
+// ---- 共鸣回路泳道：全角色自动提取的专属回路槽位 ----
+function renderForte(){
+  const host = el('#forteLanes');
+  const head = el('#forteHead');
+  if (!host) return;
+  host.innerHTML = '';
+  const defs = (SIM && SIM.forteDefs) || [];
+  if (head) head.style.display = (steps.length && defs.length) ? 'flex' : 'none';
+  if (!steps.length || !defs.length) return;
+  defs.forEach((fd, idx) => {
+    const g = fd.g;
+    const maxV = +g.max || 100;
+    const color = FORTE_COLORS[idx % FORTE_COLORS.length];
+    const row = document.createElement('div');
+    row.className = 'lrow res';
+    const hasAuto = (g.rules && g.rules.length) || g.rate_per_sec > 0;
+    const labText = `${fd.charCn}·${g.name}`;
+    const hintTxt = (g.hints && g.hints.length) ? ('\n获取说明：' + g.hints.join('；')) : '';
+    row.innerHTML = `<div class="lab" title="${esc(labText)}（上限 ${maxV}${esc(g.unit || '')}${hasAuto ? '' : '；官方未标具体数值，可在单步资源事件中手填'}）${esc(hintTxt)}">${esc(labText)}</div>
+      <div class="area" style="width:${CANVAS_W}px"></div>`;
+    const area = row.querySelector('.area');
+    SIM.rows.forEach(r => {
+      const v = (r.forte && r.forte[fd.key]) || 0;
+      if (!v) return;
+      const h = Math.max(2, Math.min(24, v / maxV * 24));
+      const seg = document.createElement('div');
+      seg.className = 'seg' + (v >= maxV * 0.999 ? ' full' : '');
+      seg.style.left = px(r.start) + 'px';
+      seg.style.width = Math.max(2, px(r.cast) - 1) + 'px';
+      seg.style.height = h + 'px';
+      seg.style.background = color;
+      const w = px(r.cast);
+      if (w >= 26) seg.innerHTML = `<i>${fmt(v)}/${maxV}</i>`;
+      const dv = r.forteDelta && r.forteDelta[fd.key];
+      seg.title = `${fmt(r.start / 1000)}s · ${labText} ${fmt(v)}/${maxV}${g.unit || ''}`
+                + (dv ? `（${dv > 0 ? '+' : ''}${fmt(dv)}）` : '') + hintTxt;
       area.appendChild(seg);
     });
     host.appendChild(row);
@@ -876,6 +1070,10 @@ function snapHTML(t, r){
     bits.push(`${esc(c.cn)} 协奏 <b>${Math.round(r.conc[slot] || 0)}</b>`
             + ` 能量 <b>${Math.round(e / (cf.ult_cost || 125) * 100)}%</b>`);
   });
+  ((SIM && SIM.forteDefs) || []).forEach(fd => {
+    const v = (r.forte && r.forte[fd.key]) || 0;
+    if (v > 0) bits.push(`${esc(fd.g.name)} <b>${fmt(v)}/${fd.g.max}</b>`);
+  });
   (CFG.resources || []).forEach(x => {
     if (!x.name) return;
     bits.push(`${esc(x.name)} <b>${Math.round(r.res[x.name] || 0)}</b>`);
@@ -906,13 +1104,28 @@ function renderInsp(){
       <input class="evn" data-k="${k}" value="${esc(p[0])}" list="resNames" placeholder="资源">
       <input class="evv" data-k="${k}" type="number" step="1" value="${p[1]}">
       <button class="evx" data-k="${k}" title="删掉这条">✕</button></span>`).join('');
-  const names = (CFG.resources || []).map(r => r.name).filter(Boolean);
+  const forteNames = [];
+  ((SIM && SIM.forteDefs) || []).forEach(fd => {
+    if (!forteNames.includes(fd.g.name)) forteNames.push(fd.g.name);
+  });
+  const names = Array.from(new Set(
+    (CFG.resources || []).map(r => r.name).filter(Boolean).concat(forteNames)
+  ));
   const simRow = (SIM && SIM.rows[sel]) || null;
   const isHold = (s.flags || []).includes('hold') || s.type === 'heavy';
   const isPar = (s.flags || []).includes('parallel');
   const canPar = sel > 0 && s.type !== 'intro' && s.type !== 'swap';
   const buffBadges = [];
+  const forteBadges = [];
   if (simRow) {
+    ((SIM && SIM.forteDefs) || []).forEach(fd => {
+      const v = (simRow.forte && simRow.forte[fd.key]) || 0;
+      const dv = simRow.forteDelta && simRow.forteDelta[fd.key];
+      if (v > 0 || dv) {
+        const dTxt = dv ? ` (${dv > 0 ? '+' : ''}${fmt(dv)})` : '';
+        forteBadges.push(`<span class="btag ft">${esc(fd.charCn)}·${esc(fd.g.name)} ${fmt(v)}/${fd.g.max}${dTxt}</span>`);
+      }
+    });
     (simRow.buffsGained || []).forEach(b => {
       buffBadges.push(`<span class="btag gain" title="${esc(b.summary)}">▲ 触发 ${esc(b.ownerCn)}·${esc(b.name)} (${fmt(b.durMs / 1000)}s)</span>`);
     });
@@ -951,6 +1164,7 @@ function renderInsp(){
         <input type="number" step="0.5" data-f="energy"
                value="${ap.energy != null ? ap.energy : ''}" placeholder="${energyOf(s)}"><span class="u">基础</span></label>
     </div>
+    ${forteBadges.length ? `<div class="ibody"><span class="fl">共鸣回路</span>${forteBadges.join('')}</div>` : ''}
     ${buffBadges.length ? `<div class="ibody"><span class="fl">本步 Buff</span>${buffBadges.join('')}</div>` : ''}
     <div class="ibody">
       <span class="fl">资源事件</span>${evHtml}
@@ -1089,6 +1303,14 @@ function openActionEditor(item, slot){
         <label class="f ck"><input type="checkbox" id="afQs"
           ${item.can_quickswap === 0 ? '' : 'checked'}> 允许切人脱手</label>
         <span class="hint" style="margin:0">技能描述里写着「切换角色则提前退出」的，取消勾选</span></div>
+      <div class="timer-box">
+        <label class="f">60fps 帧数换算：占场
+          <input type="number" min="0" step="1" id="afCastF" placeholder="帧" style="width:52px"></label>
+        <label class="f">动画
+          <input type="number" min="0" step="1" id="afAnimF" placeholder="帧" style="width:52px"></label>
+        <button class="ib" id="afTapBtn" title="对着游戏/录像：第1次按=动作开始，第2次按=可切人(占场)，第3次按=动画结束">⏱ 秒表实测</button>
+        <span class="tstat" id="afTapStat"></span>
+      </div>
     </div>
     <div class="modal-f">
       <button class="ib" data-x="1">取消</button>
@@ -1098,6 +1320,37 @@ function openActionEditor(item, slot){
   requestAnimationFrame(() => body.classList.add('on'));
   const close = () => body.remove();
   body.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
+  const castF = body.querySelector('#afCastF'), animF = body.querySelector('#afAnimF');
+  castF.oninput = () => {
+    const f = parseFloat(castF.value);
+    if (Number.isFinite(f) && f >= 0) el('#afCast').value = Math.round(f * 1000 / 60);
+  };
+  animF.oninput = () => {
+    const f = parseFloat(animF.value);
+    if (Number.isFinite(f) && f >= 0) el('#afAnim').value = Math.round(f * 1000 / 60);
+  };
+  let tapStage = 0, tapT0 = 0;
+  const tapBtn = body.querySelector('#afTapBtn'), tapStat = body.querySelector('#afTapStat');
+  tapBtn.onclick = () => {
+    const now = performance.now();
+    if (tapStage === 0) {
+      tapT0 = now; tapStage = 1;
+      tapBtn.textContent = '⏱ 标可切人 (占场)';
+      tapStat.textContent = '计时中…';
+    } else if (tapStage === 1) {
+      const ms = Math.round(now - tapT0);
+      el('#afCast').value = ms;
+      tapStage = 2;
+      tapBtn.textContent = '⏱ 标动画结束';
+      tapStat.textContent = `占场 ${ms}ms，继续等动画结束…`;
+    } else {
+      const ms = Math.round(now - tapT0);
+      el('#afAnim').value = ms;
+      tapStage = 0;
+      tapBtn.textContent = '⏱ 重新秒表实测';
+      tapStat.textContent = `已填：占场 ${el('#afCast').value}ms / 动画 ${ms}ms`;
+    }
+  };
   body.querySelector('#afSave').onclick = async () => {
     const patch = {
       cast_ms: numOrNull(el('#afCast').value),
@@ -1382,7 +1635,9 @@ function drawGrid(q){
       team[pickSlot] = i;
       const next = team.findIndex(v => v === null);
       if (next >= 0) pickSlot = next;
-      drawSlots(); drawGrid(el('#q').value); renderSide(); render();
+      drawSlots(); drawGrid(el('#q').value);
+      ensureChar(P.characters[i].en).then(() => { renderSide(); render(); });
+      renderSide(); render();
     };
   });
 }
@@ -1424,7 +1679,26 @@ function renderCfg(){
       <p class="hint">共鸣效率优先取你在账号页同步的真实面板，也可在此临时覆盖试算。</p>
     </div>
     <div class="cfg-s">
-      <div class="cfg-t">Buff 追踪开关（自动提取延奏 / 大招 / 固有 / 已解锁链 / 武器 / 套装）</div>
+      <div class="cfg-t">共鸣回路追踪开关（自动从配表提取，原文未标点数可在单步资源事件中手填）</div>
+      ${chars.map(c => {
+        const list = c.forte || [];
+        if (!list.length) return '';
+        return list.map(g => {
+          const fk = c.en + ':' + g.id;
+          const on = forteEnabled(c.en, g.id);
+          const rTxt = (g.rules && g.rules.length)
+            ? g.rules.slice(0, 4).map(r => `${r.match} ${r.delta === 'all' ? '清零' : (r.delta > 0 ? '+' + r.delta : r.delta)}`).join(' · ')
+            : (g.rate_per_sec > 0 ? `自然回复 ${g.rate_per_sec}/s` : '仅显示槽位，支持单步手填');
+          return `<div class="crow">
+            <label class="f ck"><input type="checkbox" data-forte="${esc(fk)}" ${on ? 'checked' : ''}>
+              <b>${esc(c.cn)}</b> · ${esc(g.name)}（上限 ${g.max}${esc(g.unit || '')}）</label>
+            <span class="hint" style="margin:0">${esc(rTxt)}</span>
+          </div>`;
+        }).join('');
+      }).join('') || '<p class="hint">当前配队暂无共鸣回路槽位。</p>'}
+    </div>
+    <div class="cfg-s">
+      <div class="cfg-t">Buff 追踪开关（自动提取延奏 / 大招 / 固有 / 已解锁链 / 武器 / 套装 / 主声骸）</div>
       ${chars.map(c => {
         const list = c.buffs || [];
         if (!list.length) return '';
@@ -1483,6 +1757,14 @@ function bindCfg(){
     renderCfg(); render();
     flash('已同步为账号库最新共鸣效率');
   };
+  box.querySelectorAll('[data-forte]').forEach(inp => {
+    inp.onchange = () => {
+      CFG.forte_off = CFG.forte_off || {};
+      if (inp.checked) delete CFG.forte_off[inp.dataset.forte];
+      else CFG.forte_off[inp.dataset.forte] = true;
+      render();
+    };
+  });
   box.querySelectorAll('[data-buff]').forEach(inp => {
     inp.onchange = () => {
       CFG.buff_off = CFG.buff_off || {};
@@ -1573,6 +1855,7 @@ function payloadOf(name){
       resources: (CFG.resources || []).filter(r => r.name),
       rules: (CFG.rules || []).filter(r => r.when && r.then),
       buff_off: CFG.buff_off || {},
+      forte_off: CFG.forte_off || {},
     },
     steps: steps.map(s => {
       const out = {
@@ -1655,7 +1938,7 @@ function applyEditor(d){
       char: slot, slot: s.slot || SLOT_OF_TYPE[s.type] || '',
       type: s.type, action: s.action || '', label: s.label || s.action,
       motion: s.motion || 0,
-      icon: iconOf(s.char, s.action || s.label),
+      icon: iconOf(s.char, s.action || s.label, s.type),
       bound: s.bound !== false,
       variant: s.variant || '',
       custom_icon: s.custom_icon || '',
@@ -1674,6 +1957,7 @@ function applyEditor(d){
     resources: sb.resources || [],
     rules: sb.rules || [],
     buff_off: sb.buff_off || {},
+    forte_off: sb.forte_off || {},
   };
   loopFrom = Math.max(0, Math.min(+d.loop_from || 0, steps.length));
   initChar = d.initial_char != null ? +d.initial_char : null;
@@ -1681,6 +1965,7 @@ function applyEditor(d){
   curName = d.name || '';
   sel = -1;
   renderSide(); render();
+  ensureTeamLoaded(false);
 }
 function importJson(file){
   const fr = new FileReader();
@@ -1717,17 +2002,122 @@ async function openProject(){
   } catch (e) { alert('读不到项目里的轴：' + e.message); }
 }
 
-const ICON_INDEX = {};
-P.characters.forEach(c => c.cats.forEach(cat => cat.items.forEach(it => {
-  const key = c.en + '|' + (it.action || it.label);
-  if (!(key in ICON_INDEX)) ICON_INDEX[key] = it.icon;
-})));
-const iconOf = (en, action) => {
-  const k = en + '|' + (action || '');
-  return (k in ICON_INDEX) ? ICON_INDEX[k] : -1;
-};
+// ============================================================ 账号练度同步与定制
+let ACCT_SUMMARY = P.account_summary || {characters: 0, echoes: 0, last_sync: '', nickname: '', uid: ''};
+function updateAccountBtn(){
+  const b = el('#btnAccount');
+  if (!b) return;
+  const n = ACCT_SUMMARY.characters || 0;
+  b.classList.toggle('synced', n > 0);
+  b.textContent = n > 0 ? `账号练度（${n}角色）` : '同步账号练度';
+}
+function applyAccountList(res){
+  if (res.summary) ACCT_SUMMARY = res.summary;
+  const byEn = {};
+  (res.characters || []).forEach(x => { byEn[x.en] = x; });
+  P.characters.forEach(c => {
+    const u = byEn[c.en];
+    if (!u) return;
+    c.energy_regen = u.energy_regen;
+    c.ult_cost = u.ult_cost;
+    c.synced = u.synced;
+    c.account = u.account;
+    c.loaded = false;
+  });
+  updateAccountBtn();
+}
+function renderAccountModal(logText){
+  const s = ACCT_SUMMARY || {};
+  const when = s.last_sync ? s.last_sync.replace('T', ' ').slice(0, 16) : '尚未同步';
+  el('#acctHint').textContent = s.characters
+    ? `${s.nickname ? s.nickname + ' · ' : ''}已同步 ${s.characters} 个角色 / ${s.echoes || 0} 件声骸 · 最近同步 ${when}`
+    : '本地尚未同步账号数据，可点右下角「从库街区立即同步」';
+  const chars = team.filter(i => i !== null).map(i => P.characters[i]);
+  const cardsHtml = chars.length
+    ? `<div class="acct-grid">${chars.map(c => {
+        const a = c.account;
+        if (!a) {
+          return `<div class="acct-card"><div class="ah">${face(c, 30)}<div><b>${esc(c.cn)}</b><br><span>未在账号库找到</span></div></div>
+            <div class="ar">使用默认 100% 共鸣效率与通用声骸图标。</div></div>`;
+        }
+        const setsTxt = Object.entries(a.sets || {}).map(([k, v]) => `${k}×${v}`).join(' / ') || '无套装';
+        const statsBits = [];
+        if (a.atk != null) statsBits.push(`攻 ${Math.round(a.atk)}`);
+        if (a.crit_rate != null) statsBits.push(`暴击 ${a.crit_rate}%`);
+        if (a.crit_dmg != null) statsBits.push(`暴伤 ${a.crit_dmg}%`);
+        return `<div class="acct-card">
+          <div class="ah">${face(c, 30)}<div><b>${esc(c.cn)}</b> <span style="color:var(--gold)">Lv.${a.level} · ${a.chain}链</span><br>
+            <span>共鸣效率 <b>${a.er_pct}%</b></span></div></div>
+          <div class="ar">武器：<b>${esc(a.weapon || '未装备')}</b>${a.weapon ? ` R${a.weapon_refine}` : ''}</div>
+          <div class="ar">主声骸：<b>${esc(a.main_echo || '未装备')}</b></div>
+          <div class="ar">套装：<b>${esc(setsTxt)}</b></div>
+          ${statsBits.length ? `<div class="ar">面板：${esc(statsBits.join(' · '))}</div>` : ''}
+        </div>`;
+      }).join('')}</div>`
+    : '<p class="hint">先在左侧选择配队，即可在此查看当前队伍 3 名角色的实装面板、主声骸与套装。</p>';
+  el('#acctBody').innerHTML = `
+    <div class="cfg-s">
+      <div class="cfg-t">当前配队账号练度（影响共鸣效率、主声骸图标与技能、套装/链 Buff 及账号账本伤害）</div>
+      ${cardsHtml}
+      ${logText ? `<pre class="acct-log">${esc(logText)}</pre>` : ''}
+    </div>`;
+}
+function openAccountModal(){
+  el('#maskAccount').classList.add('on');
+  renderAccountModal();
+  if (SERVER) {
+    api('/api/account/status').then(r => {
+      if (r.summary) ACCT_SUMMARY = r.summary;
+      updateAccountBtn();
+      renderAccountModal();
+    }).catch(() => {});
+  }
+}
 
 // ============================================================ 事件绑定
+el('#btnAccount').onclick = openAccountModal;
+el('#btnAcctClose').onclick = () => el('#maskAccount').classList.remove('on');
+el('#btnAcctReload').onclick = async () => {
+  if (!SERVER) return;
+  const btn = el('#btnAcctReload'); btn.disabled = true; btn.textContent = '读取中…';
+  try {
+    const r = await api('/api/account/reload', {});
+    applyAccountList(r);
+    await ensureTeamLoaded(true);
+    renderAccountModal('已重新读取本地 data/user.db，当前队伍充能、主声骸与 Buff 已更新。');
+    flash('已刷新账号练度数据');
+  } catch (e) { alert('读取失败：' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '重新读取本地库'; }
+};
+el('#btnAcctApplyEr').onclick = () => {
+  team.filter(i => i !== null).forEach(i => {
+    const c = P.characters[i];
+    CFG.team[c.en] = {er: c.energy_regen == null ? 1 : c.energy_regen, ult_cost: c.ult_cost || 125};
+  });
+  render(); renderAccountModal('已将本轴队伍共鸣效率更新为账号最新同步值。');
+  flash('已套用同步充能到本轴');
+};
+el('#btnAcctSync').onclick = async () => {
+  if (!SERVER) return;
+  const btn = el('#btnAcctSync'); btn.disabled = true; btn.textContent = '同步中（约 5~15 秒）…';
+  renderAccountModal('正在连接库街区拉取最新角色练度、武器与声骸，请稍候…');
+  try {
+    const r = await api('/api/account/sync', {});
+    applyAccountList(r);
+    // 同步成功后顺便刷新本轴充能
+    team.filter(i => i !== null).forEach(i => {
+      const c = P.characters[i];
+      if (c.synced) CFG.team[c.en] = {er: c.energy_regen, ult_cost: c.ult_cost || 125};
+    });
+    await ensureTeamLoaded(true);
+    renderAccountModal(r.log || '同步完成！');
+    flash(`同步完成：${(r.summary && r.summary.characters) || 0} 个角色已更新`);
+  } catch (e) {
+    renderAccountModal('同步未完成：' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '从库街区立即同步';
+  }
+};
 el('#btnPick').onclick = openPicker;
 el('#btnClose').onclick = () => el('#mask').classList.remove('on');
 el('#btnDone').onclick = () => { el('#mask').classList.remove('on'); renderSide(); render(); };
@@ -1803,17 +2193,23 @@ document.addEventListener('keydown', e => {
   el('#mask').classList.remove('on');
   el('#maskOpen').classList.remove('on');
   el('#maskCfg').classList.remove('on');
+  el('#maskAccount').classList.remove('on');
   el('#menu').classList.remove('on');
   const a = el('#maskAct');
   if (a) a.remove();
   const l = el('#maskLedger');
   if (l) l.remove();
 });
-async function openLedger(){
+async function openLedger(useAccount){
   if (!SERVER) return;
   if (!steps.length) { alert('轴是空的，先拖几个动作进来'); return; }
+  const hasSynced = team.some(i => i !== null && P.characters[i] && P.characters[i].synced);
+  const acctMode = useAccount === undefined ? hasSynced : !!useAccount;
   try {
-    const r = await api('/api/ledger', payloadOf(curName || '当前轴'));
+    const reqBody = payloadOf(curName || '当前轴');
+    reqBody.use_account = acctMode;
+    const r = await api('/api/ledger', reqBody);
+    const old = el('#maskLedger'); if (old) old.remove();
     const sum = r.summary || {};
     const tot = sum.total_damage || 0;
     const byChar = Object.entries(sum.by_char || {}).sort((a, b) => b[1].damage - a[1].damage);
@@ -1821,11 +2217,16 @@ async function openLedger(){
     mask.className = 'mask';
     mask.id = 'maskLedger';
     mask.innerHTML = `<div class="modal wide">
-      <div class="modal-h"><b>伤害账本（裸装估算）</b>
+      <div class="modal-h"><b>伤害账本</b>
+        <span class="ld-tabs">
+          <button class="ld-tab${acctMode ? ' on' : ''}" data-m="acct" title="按你同步的共鸣链、武器与声骸套装计算">我的实装练度</button>
+          <button class="ld-tab${!acctMode ? ' on' : ''}" data-m="bare" title="全员裸装对比动作选择与倍率">裸装对比</button>
+        </span>
         <span class="hint">总伤 ${Math.round(tot).toLocaleString()} · 未绑定/待核 ${r.unmapped || 0} 步</span>
         <button class="x" data-x="1">✕</button></div>
       <div class="cfg" style="padding:14px 18px">
-        <div class="crow"><b>按角色贡献</b><span class="hint" style="margin:0">不含装备、声骸与队友延奏，仅对比动作选择与倍率</span></div>
+        <div class="crow"><b>按角色贡献</b>
+          <span class="hint" style="margin:0">${acctMode ? '已套用账号同步的共鸣链、武器与声骸套装（不含队友延奏）' : '不含装备、声骸与队友延奏，仅对比动作选择与倍率'}</span></div>
         ${byChar.map(([ch, c]) => {
           const pct = tot > 0 ? (c.damage / tot * 100).toFixed(1) : '0.0';
           return `<div class="crow"><b>${esc(ch)}</b>
@@ -1837,18 +2238,22 @@ async function openLedger(){
     document.body.appendChild(mask);
     requestAnimationFrame(() => mask.classList.add('on'));
     mask.querySelectorAll('[data-x]').forEach(b => b.onclick = () => mask.remove());
+    mask.querySelectorAll('.ld-tab').forEach(b => {
+      b.onclick = () => openLedger(b.dataset.m === 'acct');
+    });
     mask.onclick = e => { if (e.target === mask) mask.remove(); };
   } catch (e) { alert('计算账本失败：' + e.message); }
 }
-el('#btnLedger').onclick = openLedger;
-// 直接双击 HTML 打开（file://）时没有后端，「保存到项目」「导出运行时剧本」「伤害账本」
+el('#btnLedger').onclick = () => openLedger();
+// 直接双击 HTML 打开（file://）时没有后端，「保存到项目」「导出运行时剧本」「伤害账本」「同步账号练度」
 // 都做不了 —— 禁用并说清原因，比点了没反应好。
 if (!SERVER) {
-  ['#btnSave', '#btnRuntime', '#btnOpen', '#btnLedger'].forEach(s => {
+  ['#btnSave', '#btnRuntime', '#btnOpen', '#btnLedger', '#btnAccount'].forEach(s => {
     const b = el(s); if (!b) return; b.disabled = true;
     b.title = '这个页面是直接打开的文件，连不上项目。请从主程序的「编辑轴」进入。';
   });
 }
+updateAccountBtn();
 bindDrop(); renderSide(); render();
 const openName = new URLSearchParams(location.search).get('open');
 if (SERVER && openName) {

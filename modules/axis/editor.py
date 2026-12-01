@@ -27,6 +27,7 @@ from modules.axis.catalog import (                                     # noqa: F
     SLOT_META,
     SYNTHETIC,
     WEAPON_ICON_DIR,
+    build_boot_payload,
     build_payload,
     character_payload,
     infer_key_type,

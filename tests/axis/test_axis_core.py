@@ -122,12 +122,36 @@ class TestCatalogAndTemplates(unittest.TestCase):
         self.assertNotIn("队伍", ult_b["summary"])
 
     def test_user_profiles_sync_safe(self):
-        """load_user_profiles 安全读取账号同步面板；无异常。"""
+        """load_user_profiles 安全读取账号同步面板（含主声骸与图标地址）；无异常。"""
         from modules.storage import dao
         profiles = dao.load_user_profiles()
         self.assertIsInstance(profiles, dict)
         for p in profiles.values():
             self.assertGreaterEqual(p["energy_regen"], 1.0)
+            self.assertIn("main_echo", p)
+            self.assertIn("main_echo_icon_url", p)
+
+    def test_forte_circuit_extraction_universal(self):
+        """全角色共鸣回路提取器能正确覆盖主流角色且无伪规则。"""
+        from modules.axis import forte as F
+        lynae = {g["name"]: g for g in F.extract_forte_gauges("琳奈")}
+        self.assertIn("流光", lynae)
+        self.assertIn("本色", lynae)
+        self.assertEqual(lynae["本色"]["max"], 3.0)
+        aem = {g["name"]: g for g in F.extract_forte_gauges("爱弥斯")}
+        self.assertIn("同步率", aem)
+        self.assertEqual(aem["同步率"]["max"], 200.0)
+        sanhua = {g["name"]: g for g in F.extract_forte_gauges("散华")}
+        self.assertIn("透视", sanhua)
+        self.assertEqual(sanhua["透视"]["max"], 2.0)
+
+    def test_fast_boot_payload_is_lightweight(self):
+        """服务首屏轻量包只传目录与头像 URL，不含全量动作树，体积远小于离线包。"""
+        boot = catalog.build_boot_payload()
+        self.assertTrue(boot["lazy"])
+        self.assertGreaterEqual(len(boot["characters"]), 60)
+        self.assertTrue(all(not c["loaded"] and not c["cats"] for c in boot["characters"]))
+        self.assertLess(len(json.dumps(boot, ensure_ascii=False)), 500_000)
 
 
 class TestTimelineFixes(unittest.TestCase):
@@ -220,10 +244,32 @@ class TestServeEndpoints(unittest.TestCase):
                 data = json.loads(resp.read().decode("utf-8"))
                 self.assertGreater(data["summary"]["total_damage"], 0)
 
-            # 2) /api/icon 路径穿越必须返回 404
+            # 2) GET /api/char 懒加载角色详情（含共鸣回路与主声骸）
+            with urlopen(url + "api/char?en=Lynae", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                cdata = json.loads(resp.read().decode("utf-8"))
+                ch = cdata["character"]
+                self.assertTrue(ch["loaded"])
+                self.assertTrue(ch["forte"])
+                self.assertTrue(ch["cats"])
+
+            # 3) GET /api/account/status 与 POST /api/account/reload
+            with urlopen(url + "api/account/status", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                st = json.loads(resp.read().decode("utf-8"))
+                self.assertIn("summary", st)
+            req_r = Request(url + "api/account/reload", data=b"{}",
+                            headers={"Content-Type": "application/json"}, method="POST")
+            with urlopen(req_r, timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+
+            # 4) /api/icon 与 /api/echo_icon 非法路径必须返回 404
             with self.assertRaises(HTTPError) as ctx:
                 urlopen(url + "api/icon?p=../combat.db", timeout=5)
             self.assertEqual(ctx.exception.code, 404)
+            with self.assertRaises(HTTPError) as ctx2:
+                urlopen(url + "api/echo_icon?id=abc", timeout=5)
+            self.assertEqual(ctx2.exception.code, 404)
         finally:
             srv.stop()
 

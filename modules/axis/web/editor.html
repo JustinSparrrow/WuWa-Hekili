@@ -22,8 +22,9 @@
       <button id="btnRuntime">导出运行时剧本</button>
       <button id="btnExport">导出编辑器 JSON</button>
       <span class="sep"></span>
+      <button id="btnAccount" title="同步库街区账号角色练度、共鸣效率、共鸣链与主声骸">同步账号练度</button>
       <button id="btnCfg">沙盘设置</button>
-      <button id="btnLedger" title="按当前配队和动作名估算裸装伤害与角色占比">伤害账本</button>
+      <button id="btnLedger" title="按当前配队和动作名估算伤害与角色占比（支持账号实装练度）">伤害账本</button>
       <button id="btnAdmin" title="改左栏里的动作名、分组、图标">校正台</button>
       <button id="btnClear">清空</button>
       <span id="stat" class="stat"></span>
@@ -51,6 +52,8 @@
           <div id="lanes"></div>
           <div class="rrow reshead"><div class="lab">资源 / 能量</div><div class="resline"></div></div>
           <div id="resLanes"></div>
+          <div class="rrow reshead" id="forteHead"><div class="lab">共鸣回路</div><div class="resline"></div></div>
+          <div id="forteLanes"></div>
           <div class="rrow reshead" id="buffHead"><div class="lab">Buff 覆盖</div><div class="resline"></div></div>
           <div id="buffLanes"></div>
           <div class="ph" id="ph"></div>
@@ -97,10 +100,24 @@
 <div class="mask" id="maskCfg">
   <div class="modal wide">
     <div class="modal-h"><b>沙盘设置</b>
-      <span class="hint">充能效率 / 大招消耗 / 自定义资源与规则（跟着这条轴存）</span>
+      <span class="hint">充能效率 / 大招消耗 / 共鸣回路 / Buff 与自定义规则（跟着这条轴存）</span>
       <button id="btnCfgClose" class="x">✕</button></div>
     <div class="cfg" id="cfgBody"></div>
     <div class="modal-f"><button id="btnCfgDone" class="primary">完成</button></div>
+  </div>
+</div>
+
+<div class="mask" id="maskAccount">
+  <div class="modal wide">
+    <div class="modal-h"><b>账号练度同步与定制</b>
+      <span class="hint" id="acctHint">读取 data/user.db 真实面板、主声骸与套装</span>
+      <button id="btnAcctClose" class="x">✕</button></div>
+    <div class="cfg" id="acctBody"></div>
+    <div class="modal-f">
+      <button class="ib" id="btnAcctReload" title="在主程序账号页同步后，点此立即重载本地账号库">重新读取本地库</button>
+      <button class="ib" id="btnAcctApplyEr" title="把本轴所有角色的共鸣效率更新为账号同步值">套用充能到本轴</button>
+      <button class="primary" id="btnAcctSync" title="调用库街区同步最新角色/武器/声骸数据">从库街区立即同步</button>
+    </div>
   </div>
 </div>
 <script>const P = __DATA__;const SERVER = __SERVER__;__JS__</script>

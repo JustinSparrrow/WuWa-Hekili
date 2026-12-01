@@ -208,28 +208,64 @@ def ledger(raw: dict) -> list[dict]:
     return rows
 
 
-def _unit_damage(r: dict) -> float | None:
+def _build_for(char_cn: str, user_profiles: dict[str, dict] | None) -> Build:
+    """按裸装或玩家账号同步练度（共鸣链 / 武器 / 声骸套装）构造 `Build`。"""
+    if not user_profiles or char_cn not in user_profiles:
+        return Build(character=char_cn)
+    up = user_profiles[char_cn]
+    sets = up.get("sets") or {}
+    # 挑件数最多的主套装（若 5 件或 3 件套装）
+    main_set = ""
+    main_pieces = 0
+    for sn, cnt in sets.items():
+        if cnt > main_pieces:
+            main_set, main_pieces = sn, cnt
+    echo_plan = None
+    if main_set and main_pieces >= 2:
+        try:
+            from modules.calc.sources.echo import standard_plan
+            echo_plan = standard_plan(main_set)
+        except Exception:                        # noqa: BLE001
+            echo_plan = None
+    return Build(
+        character=char_cn,
+        weapon=up.get("weapon") or None,
+        refine=int(up.get("weapon_refine") or 1),
+        chain=int(up.get("chain") or 0),
+        echo=echo_plan,
+    )
+
+
+def _unit_damage(r: dict, *, user_profiles: dict[str, dict] | None = None) -> float | None:
     tags = set(r.get("types") or ())
     if r.get("dtype"):
         tags.add(r["dtype"])
     label = (r.get("label") or "").rstrip("?")
     motion = float(r.get("motion") or 0.0)
     hits = int(r.get("hits") or 1)
-    key = (r["char"], tuple(sorted(tags)) or None, label or None, motion, hits)
-    if key not in _UNIT:
-        res = D.compute(Build(character=r["char"]), motion=motion, hits=hits,
-                        damage_type=(tags or None), action=label or None)
-        _UNIT[key] = res.raw if res is not None else None
-    return _UNIT[key]
+    mode = "acct" if user_profiles else "bare"
+    if mode == "bare":
+        key = (mode, r["char"], tuple(sorted(tags)) or None, label or None, motion, hits)
+        if key not in _UNIT:
+            res = D.compute(Build(character=r["char"]), motion=motion, hits=hits,
+                            damage_type=(tags or None), action=label or None)
+            _UNIT[key] = res.raw if res is not None else None
+        return _UNIT[key]
+
+    build = _build_for(r["char"], user_profiles)
+    res = D.compute(build, motion=motion, hits=hits,
+                    damage_type=(tags or None), action=label or None)
+    return res.raw if res is not None else None
 
 
-def summarize(rows: list[dict], per100: dict | None = None) -> dict:
+def summarize(rows: list[dict], per100: dict | None = None, *,
+              user_profiles: dict[str, dict] | None = None) -> dict:
     """按轴、按角色汇总伤害与倍率。`per100` 保留为可选兼容参数。"""
     del per100
     out: dict = {"scripts": {}, "by_char": {}, "total_damage": 0.0}
     for r in rows:
         if r["motion"] is not None:
-            r["damage"] = _unit_damage(r)
+            r["damage"] = _unit_damage(r, user_profiles=user_profiles)
         s = out["scripts"].setdefault(r["script"], {"damage": 0.0, "steps": 0, "mapped": 0})
         s["steps"] += 1
         if r["damage"] is not None:
@@ -244,16 +280,18 @@ def summarize(rows: list[dict], per100: dict | None = None) -> dict:
     return out
 
 
-def ledger_for_editor(editor_payload: dict) -> dict:
+def ledger_for_editor(editor_payload: dict, *, use_account: bool = False) -> dict:
     """供排轴编辑器 `/api/ledger` 使用：接收编辑器 JSON，返回汇总与按步明细。"""
     from modules.axis import convert
 
     routine = convert.from_editor(editor_payload)
     runtime = to_runtime(routine)
     rows = ledger(runtime)
-    summary = summarize(rows)
+    profiles = dao.load_user_profiles() if use_account else None
+    summary = summarize(rows, user_profiles=profiles)
     return {
         "name": routine.name,
+        "mode": "account" if use_account else "bare",
         "summary": summary,
         "rows": rows,
         "unmapped": sum(1 for r in rows if r["conf"] in ("guess", "unmapped")),

@@ -19,7 +19,9 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
+from modules.axis import forte as F
 from modules.calc.sources import buff_parse as bp
 from modules.calc.sources import chain as CH
 from modules.calc.sources import effects as E
@@ -100,34 +102,16 @@ def _clean_text(text: str | None) -> str:
     return re.sub(r"<[^>]+>", "", text or "")
 
 
-def _render_skill_text(sk: dao.SkillBrief, conn) -> str:
-    """用满级参数回填技能描述里的 `{0}` `{1}`，避免解析不到数值与持续秒数。"""
-    raw = _clean_text(sk.desc)
-    if "{" not in raw:
-        return raw
-    # 尽量用 skill_param / 或保留原文本中的数字（部分技能只带 duration_ms）
-    params = dao.find_actions(sk.character, slot=sk.slot, conn=conn) if hasattr(sk, "character") else []
-    del params
-    return raw
+@lru_cache(maxsize=1)
+def _outro_by_char() -> dict[str, object]:
+    return {o.character: o for o in O.load_all()}
 
 
 def _skill_para_buffs(char_cn: str, conn) -> list[dict]:
     """从角色的大招 / 技能 / 回路 / 变奏文本里提取显式带持续时间的团队/自身 Buff。"""
+    del conn
     out: list[dict] = []
-    # 从 wiki_skills.json（若有）优先读已填数字的文本，因为解包 skill.desc 里常是 {0}/{1} 占位符
-    wiki_tabs: dict[str, str] = {}
-    try:
-        import json
-        import os
-        if os.path.exists(PA.SRC):
-            with open(PA.SRC, encoding="utf-8") as f:
-                wdata = json.load(f)
-            for wk, rec in wdata.items():
-                if PA._db_name(wk) == char_cn:
-                    wiki_tabs = rec.get("tabs") or {}
-                    break
-    except Exception:                            # noqa: BLE001
-        wiki_tabs = {}
+    wiki_tabs = F.wiki_tabs_for(char_cn)
 
     tab_slot = [
         ("共鸣解放", "ult", "大招"),
@@ -195,30 +179,27 @@ def extract_char_buffs(char_cn: str, user_profile: dict | None = None,
         out.append(item)
 
     # 1) 延奏技能（outro）
-    for o in O.load_all():
-        if o.character != char_cn:
-            continue
+    o = _outro_by_char().get(char_cn)
+    if o is not None:
         gains = [b for b in o.gains if not b.conditional]
         summary = _summarize_buffs(gains)
-        if not summary:
-            continue
-        dur_ms = _duration_ms_of(gains, o.text) or 14000
-        scope = o.scope
-        if scope == "self" and any(b.scope != "self" for b in gains):
-            scope = next(b.scope for b in gains if b.scope != "self")
-        _add({
-            "id": f"outro:{o.title}",
-            "name": f"延奏·{o.title or '延奏'}",
-            "summary": summary,
-            "source": "outro",
-            "trigger": "outro",
-            "trigger_action": "",
-            "scope": scope,
-            "duration_ms": dur_ms,
-            "clear_on_swap": _clear_on_swap(o.text, is_outro_next=(scope == "next")),
-            "enabled": True,
-        })
-        break
+        if summary:
+            dur_ms = _duration_ms_of(gains, o.text) or 14000
+            scope = o.scope
+            if scope == "self" and any(b.scope != "self" for b in gains):
+                scope = next(b.scope for b in gains if b.scope != "self")
+            _add({
+                "id": f"outro:{o.title}",
+                "name": f"延奏·{o.title or '延奏'}",
+                "summary": summary,
+                "source": "outro",
+                "trigger": "outro",
+                "trigger_action": "",
+                "scope": scope,
+                "duration_ms": dur_ms,
+                "clear_on_swap": _clear_on_swap(o.text, is_outro_next=(scope == "next")),
+                "enabled": True,
+            })
 
     # 2) 大招 / 技能 / 回路持续 Buff
     for item in _skill_para_buffs(char_cn, conn):
@@ -318,6 +299,30 @@ def extract_char_buffs(char_cn: str, user_profile: dict | None = None,
                     "scope": scope,
                     "duration_ms": dur_ms,
                     "clear_on_swap": _clear_on_swap(rendered),
+                    "enabled": True,
+                })
+
+        # 6) 账号已装备主声骸技能的持续 Buff（如无常凶鹭、无归的谬误、海维夏等）
+        me_name = user_profile.get("main_echo") or ""
+        me_desc = _clean_text(user_profile.get("main_echo_desc") or "")
+        if me_name and me_desc and "持续" in me_desc:
+            ebuffs = [b for b in bp.inline_buffs(me_desc)
+                      if b.is_multiplier and b.value is not None and not b.conditional]
+            dur_ms = _duration_ms_of(ebuffs, me_desc)
+            summary = _summarize_buffs(ebuffs)
+            if summary and dur_ms >= 3000:
+                scope = next((b.scope for b in ebuffs if b.scope != "self"), "self")
+                trig = "outro" if ("延奏" in me_desc and scope == "next") else "echo"
+                _add({
+                    "id": f"echo:{me_name}",
+                    "name": f"声骸·{me_name}",
+                    "summary": summary,
+                    "source": "echo",
+                    "trigger": trig,
+                    "trigger_action": "",
+                    "scope": scope,
+                    "duration_ms": dur_ms,
+                    "clear_on_swap": _clear_on_swap(me_desc),
                     "enabled": True,
                 })
 

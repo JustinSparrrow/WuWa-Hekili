@@ -48,6 +48,9 @@ coverage.xml
 # 结论：这类"外部素材包"的规则不要带路径前缀，认目录名就够了。
 kenney_input-prompts*/
 
+# 声骸图标按需缓存（从玩家账号库 iconUrl 下载）
+/data/icons/echoes/
+
 # ============================================================ 解包原始文件与中间派生物
 # `_raw/`（10MB）与抽出来的单文件 JSON（characters/echoes/weapons）仅用于重建 `combat.db`，
 # 运行期全部读 `combat.db`（命中协奏/回能亦已落入 action_hit_resource 表），无需上传 GitHub。

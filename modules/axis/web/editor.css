@@ -267,8 +267,30 @@ details[open]>summary:before{transform:rotate(90deg)}
 .btag.gain{border-color:rgba(111,163,140,.6);background:rgba(111,163,140,.15);color:#A8DEC4}
 .btag.lost{border-color:rgba(228,87,76,.6);background:rgba(228,87,76,.14);color:#F3A09A}
 .btag.act{border-color:rgba(232,200,140,.45);background:rgba(232,200,140,.10);color:var(--gold)}
+.btag.ft{border-color:rgba(177,140,255,.5);background:rgba(177,140,255,.14);color:#D5C2FF}
 .menu button.danger{color:#F08C84}
 .menu button.danger:hover{background:rgba(228,87,76,.16);color:#FFACA6}
+/* 账号练度同步按钮与定制卡片 */
+#btnAccount.synced{border-color:rgba(111,163,140,.55);color:#A8DEC4}
+.acct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.acct-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+           display:flex;flex-direction:column;gap:6px}
+.acct-card .ah{display:flex;align-items:center;gap:8px}
+.acct-card .ah b{font-size:13px}
+.acct-card .ah span{font-size:11px;color:var(--muted)}
+.acct-card .ar{font-size:11px;color:var(--muted);line-height:1.55}
+.acct-card .ar b{color:var(--text);font-weight:500}
+.acct-log{margin-top:8px;padding:8px 10px;border-radius:7px;background:#0d1016;border:1px solid var(--line);
+          font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);
+          max-height:120px;overflow:auto;white-space:pre-wrap}
+.ld-tabs{display:inline-flex;gap:6px;margin-left:10px}
+.ld-tab{background:var(--lane);border:1px solid var(--line);color:var(--muted);border-radius:6px;
+        font-size:11px;padding:2px 8px;cursor:pointer}
+.ld-tab.on{border-color:var(--gold);color:var(--gold);background:rgba(232,200,140,.12)}
+.timer-box{background:#141922;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;
+           display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.timer-box .tstat{font-size:11px;color:var(--gold);font-variant-numeric:tabular-nums}
+.loading-card{padding:14px 10px;color:var(--muted);font-size:11.5px;text-align:center}
 .tr .vtag.warn{color:var(--warn);border-color:rgba(232,163,60,.45)}
 .flags{display:flex;gap:3px}
 .flg{font-size:10px;line-height:1;padding:3px 5px;border-radius:4px;cursor:pointer;

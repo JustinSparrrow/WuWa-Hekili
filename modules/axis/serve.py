@@ -31,15 +31,18 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
+from urllib.request import Request, urlopen
 
 from modules.axis import admin, catalog, convert, editor, ledger
 from modules.storage import dao
-from modules.storage.connection import data_dir
+from modules.storage.connection import data_dir, repo_root
 from modules.storage.contracts import to_runtime
 
 #: 剧本目录。只走 `storage.connection.data_dir()`，避免 `axis` 越界 import `hekili`。
@@ -67,6 +70,8 @@ class EditorServer:
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._html: str | None = None
+        self._char_cache: dict[str, dict] = {}
+        self._echo_urls: dict[str, str] | None = None
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------ 生命周期
@@ -100,19 +105,122 @@ class EditorServer:
         return f"http://{self._host}:{port}/"
 
     def invalidate(self) -> None:
-        """角色/动作数据变了（重抓过配表），下次请求重新生成页面。"""
+        """角色/动作/账号数据变了，清空页面与角色详情缓存。"""
         with self._lock:
             self._html = None
+            self._char_cache.clear()
+            self._echo_urls = None
 
-    # ------------------------------------------------------------ 页面
+    # ------------------------------------------------------------ 页面与懒加载
 
     def page(self) -> str:
         with self._lock:
             if self._html is None:
                 self._html = editor.render(
-                    editor.build_payload(self._durations, self._char_durations),
+                    catalog.build_boot_payload(self._durations, self._char_durations),
                     server=True)
             return self._html
+
+    def char_detail(self, name_en: str) -> dict:
+        """按需加载单个角色的动作树 / Buff / 共鸣回路（URL 图标模式，~10ms）。"""
+        with self._lock:
+            hit = self._char_cache.get(name_en)
+            if hit is not None:
+                return hit
+        data = catalog.character_payload(name_en, include_hidden=False, inline=False)
+        if data is None:
+            raise FileNotFoundError(f"没有这个角色：{name_en}")
+        with self._lock:
+            self._char_cache[name_en] = data
+        return data
+
+    def echo_icon_bytes(self, pid: str) -> bytes:
+        """
+        获取主声骸图标（按 `phantomId` 缓存到 `data/icons/echoes/<pid>.png`）。
+        只接受 `user.db` 中登记的官方 `web-static.kurobbs.com` URL，绝不代拉任意外部地址。
+        """
+        pid = (pid or "").strip()
+        if not pid.isdigit():
+            raise FileNotFoundError("非法的声骸 ID")
+        os.makedirs(catalog.ECHO_ICON_DIR, exist_ok=True)
+        local = os.path.join(catalog.ECHO_ICON_DIR, f"{pid}.png")
+        if os.path.isfile(local):
+            with open(local, "rb") as f:
+                return f.read()
+
+        with self._lock:
+            if self._echo_urls is None:
+                self._echo_urls = {
+                    str(p.get("main_echo_id")): str(p.get("main_echo_icon_url"))
+                    for p in dao.load_user_profiles().values()
+                    if p.get("main_echo_id") and p.get("main_echo_icon_url")
+                }
+            url = self._echo_urls.get(pid, "")
+
+        if not url.startswith("https://web-static.kurobbs.com/"):
+            raise FileNotFoundError("找不到该声骸的官方图标地址")
+
+        req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urlopen(req, timeout=8) as resp:
+            body = resp.read()
+        if not body or len(body) > 2 * 1024 * 1024:
+            raise FileNotFoundError("声骸图标下载异常")
+        with open(local, "wb") as f:
+            f.write(body)
+        return body
+
+    # ------------------------------------------------------------ 账号同步
+
+    def account_status(self) -> dict:
+        """当前 `data/user.db` 同步状态与各角色摘要。"""
+        boot = catalog.build_boot_payload(self._durations, self._char_durations)
+        return {
+            "summary": boot["account_summary"],
+            "characters": [
+                {
+                    "en": c["en"],
+                    "cn": c["cn"],
+                    "energy_regen": c["energy_regen"],
+                    "ult_cost": c["ult_cost"],
+                    "synced": c["synced"],
+                    "account": c["account"],
+                }
+                for c in boot["characters"]
+            ],
+        }
+
+    def reload_account(self) -> dict:
+        """重新读取本地 `data/user.db`（在主程序账号页刚同步完后使用）。"""
+        self.invalidate()
+        return self.account_status()
+
+    def sync_account(self) -> dict:
+        """
+        调用 `python -m pipelines.kurobbs.sync` 从库街区刷新最新角色/装备/声骸到 `data/user.db`。
+        走子进程而非直接 import，保持 `axis` 零依赖 `pipelines/`。
+        """
+        if getattr(sys, "frozen", False):
+            raise RuntimeError("打包版无法在浏览器内启动子进程，请回到主程序的「账号数据」页同步后点「重新读取」")
+        proc = subprocess.run(
+            [sys.executable, "-m", "pipelines.kurobbs.sync"],
+            cwd=str(repo_root()),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+        )
+        out_tail = "\n".join((proc.stdout or "").splitlines()[-12:])
+        err_tail = "\n".join((proc.stderr or "").splitlines()[-8:])
+        if proc.returncode != 0:
+            msg = err_tail or out_tail or f"退出码 {proc.returncode}"
+            if "token" in msg.lower() or "未登录" in msg or "凭据" in msg:
+                raise ValueError("尚未登录库街区 App 凭据，请先在主程序「账号数据」页完成短信登录")
+            raise RuntimeError(f"同步失败：{msg}")
+        self.invalidate()
+        res = self.account_status()
+        res["log"] = out_tail
+        return res
 
     # ------------------------------------------------------------ 业务
 
@@ -324,6 +432,21 @@ def _make_handler(ctx: EditorServer):
                 if u.path in ("/admin", "/admin/"):
                     return self._raw(200, admin.render().encode("utf-8"),
                                      "text/html; charset=utf-8")
+                if u.path == "/api/char":
+                    name = (parse_qs(u.query).get("en") or [""])[0]
+                    return self._json(200, ctx.char_detail(name))
+                if u.path == "/api/echo_icon":
+                    pid = (parse_qs(u.query).get("id") or [""])[0]
+                    body = ctx.echo_icon_bytes(pid)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header("Cache-Control", "max-age=86400")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                if u.path == "/api/account/status":
+                    return self._json(200, ctx.account_status())
                 if u.path == "/api/admin/characters":
                     return self._json(200, {"characters": admin.characters()})
                 if u.path == "/api/admin/icons":
@@ -358,7 +481,12 @@ def _make_handler(ctx: EditorServer):
                 if u.path == "/api/runtime":
                     return self._json(200, ctx._save(payload, write=False))
                 if u.path == "/api/ledger":
-                    return self._json(200, ledger.ledger_for_editor(payload))
+                    return self._json(200, ledger.ledger_for_editor(
+                        payload, use_account=bool(payload.get("use_account"))))
+                if u.path == "/api/account/reload":
+                    return self._json(200, ctx.reload_account())
+                if u.path == "/api/account/sync":
+                    return self._json(200, ctx.sync_account())
                 if u.path == "/api/action_meta":
                     return self._json(200, ctx.action_meta(payload))
                 if u.path == "/api/admin/override":
