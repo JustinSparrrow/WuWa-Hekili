@@ -920,11 +920,10 @@ def check_routine(r: Routine, conn: sqlite3.Connection | None = None) -> Routine
         if close:
             conn.close()
 
-    # 空脚本用 count_axes 判，不直接看 `*_script` 是否存在 ——
-    # 手写轴只有 `original_*` 文本，直接看 list 会把健康的轴标成"过时"。
+    # 空脚本用 count_axes 判：只要启动轴和循环轴**至少有一根**有动作就是健康的
+    # （排轴器默认「整条都循环」loop_from=0 时，opener=0、loop=49 完全合法，不应误报过时）。
     opener, loop = count_axes(r.raw)
-    empty = tuple(k for k, n in (("opener_script", opener), ("loop_script", loop))
-                  if n == 0)
+    empty = ("opener_script", "loop_script") if (opener == 0 and loop == 0) else ()
     return RoutineHealth(name=r.name, missing_chars=missing,
                          empty_scripts=empty, is_active=r.is_active)
 

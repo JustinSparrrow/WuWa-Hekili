@@ -314,8 +314,9 @@ function renderSide(){
       const useSub = subs.size > 1;
       let lastSub = null;
       const itemsHtml = rows.map(([it, i]) => {
-          const subHdr = (useSub && (it.sub || '其他') !== lastSub)
-            ? `<div class="subhead">${esc(lastSub = (it.sub || '其他'))}</div>`
+          const curSub = it.sub || '';
+          const subHdr = (useSub && (curSub || '其他') !== lastSub)
+            ? `<div class="subhead">${esc(lastSub = (curSub || '其他'))}</div>`
             : '';
           const tag = tagOf(it);
           const icon = it.icon >= 0
@@ -338,8 +339,8 @@ function renderSide(){
             ? "\n\n【自动触发】这招不需要按键，前置条件满足时自己发生，排轴时不用放它"
             : "";
           let showName = it.label;
-          if (hasSubs && sub && sub !== '常态') {
-            const cleanSub = sub.replace(/^蓄力\s*·\s*/, '');
+          if (useSub && curSub && curSub !== '常态') {
+            const cleanSub = curSub.replace(/^蓄力\s*·\s*/, '');
             for (const pref of [cleanSub + '·', '普攻·' + cleanSub + '·', '重击·' + cleanSub + '·']) {
               if (showName.startsWith(pref) && showName.length > pref.length + 1) {
                 showName = showName.slice(pref.length);
