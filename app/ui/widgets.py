@@ -262,7 +262,10 @@ class ActionWidget(QWidget):
         # ---------------- 底板 + 图标 ----------------
         p.save()
         p.setClipPath(path)
-        p.fillPath(path, QColor(theme.TILE_PLATE))
+        # 技能格统一用深色玻璃底（白色镂空技能图标在白底上不可见；夜间墨黑，日间深石板灰蓝）
+        plate_color = QColor(theme.TILE_PLATE)
+        plate_color.setAlpha(235)
+        p.fillPath(path, plate_color)
 
         if self._icon_pm is not None and not self._icon_pm.isNull():
             self._draw_cover(p, self._icon_pm, rect)
@@ -342,7 +345,8 @@ class ActionWidget(QWidget):
         else:
             text = desc[:1] if desc else "?"
 
-        p.setPen(theme.rgba(theme.IVORY, 0.55))
+        # 占位文字画在深色技能格底板上，双主题统一用浅象牙白，避免日间模式黑字配深底看不清
+        p.setPen(theme.rgba("#F6F2E9", 0.72))
         p.setFont(theme.font(rect.width() * 0.40, 600))
         p.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
 

@@ -119,7 +119,7 @@ LIGHT = {
     "GREEN": "#2E9E5B",
     "AMBER": "#C2761F",
 
-    "TILE_PLATE": "#FFFFFF",
+    "TILE_PLATE": "#1C2430",    # 技能格底保持深色 —— 官方技能图标本体是白色镂空 PNG，白底会彻底吞掉图标
     "KEYCAP_BG": "#2A3442",     # 日间也是深色键帽 —— 按键图本身是白色字形
     "KEYCAP_EDGE": "#FFFFFF",
     "BADGE_BG": "#FFFFFF",
