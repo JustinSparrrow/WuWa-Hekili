@@ -766,7 +766,7 @@ class TestFullRoutinePlayback(unittest.TestCase):
             script = director.get_current_script()
             action = script[director.step_index]
 
-            key = (f"intro_{action['next_char']}" if action["type"] == "intro"
+            key = (f"intro_{action['next_char']}" if action["type"] in Director.SWITCH_TYPES
                    else action["type"])
             mode, threshold = director.resolve_press_mode(action)
 

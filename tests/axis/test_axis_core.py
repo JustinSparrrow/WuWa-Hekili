@@ -171,13 +171,17 @@ class TestCatalogAndTemplates(unittest.TestCase):
         self.assertGreaterEqual(base_conc + 20.0 + 16.0, 100.0)
 
     def test_community_frames_loaded(self):
-        """社群 60fps 帧数表已加载并自动注入 cast_ms / anim_ms。"""
+        """社群 60fps 帧数表已加载（扣除 timeStop 时停帧，避免 25s 轴膨胀成 46s）。"""
         from modules.storage import dao
         frames = dao.load_community_frames()
-        self.assertGreaterEqual(len(frames), 30)
+        self.assertGreaterEqual(len(frames), 40)
         ch = catalog.character_payload("Mornye", inline=False)["character"]
         framed = [it for cat in ch["cats"] for it in cat["items"] if it.get("dur_src") in ("frame", "obs")]
         self.assertGreaterEqual(len(framed), 10)
+        ult = next(it for cat in ch["cats"] if cat["slot"] == "ult" for it in cat["items"])
+        self.assertLessEqual(ult["cast_ms"], 1000)
+        # 莫宁处决/谐度破坏增伤【干涉标记】应自动提取
+        self.assertTrue(any(b["trigger"] == "execution" and "40%" in b["summary"] for b in ch["buffs"]))
 
     def test_fast_boot_payload_is_lightweight(self):
         """服务首屏轻量包只传目录与头像 URL，不含全量动作树，体积远小于离线包。"""

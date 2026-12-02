@@ -38,6 +38,7 @@ _DURATION_RE = re.compile(r"持续\s*(\d+(?:\.\d+)?)\s*秒")
 # 触发动作识别（优先级从明确到泛用）
 _TRIGGER_PATTERNS = (
     ("outro", ("施放延奏", "使用延奏", "延奏技能后", "延奏技能时")),
+    ("execution", ("谐度破坏", "处决", "震谐·干涉", "集谐·干涉")),
     ("intro", ("施放变奏", "使用变奏", "变奏技能后", "变奏技能时", "变奏入场")),
     ("ult", ("施放共鸣解放", "使用共鸣解放", "共鸣解放时", "共鸣解放后")),
     ("echo", ("施放声骸", "使用声骸", "声骸技能时", "声骸技能后")),
@@ -129,7 +130,41 @@ def _skill_para_buffs(char_cn: str, conn) -> list[dict]:
             text = text[:cut.start()]
         for idx, para in enumerate(re.split(r"\n\s*\n", text)):
             para = para.strip()
-            if not para or "持续" not in para:
+            if not para or ("持续" not in para and "上限" not in para):
+                continue
+            lines = [ln.strip() for ln in para.splitlines() if ln.strip()]
+            heading = lines[0] if lines and len(lines[0]) <= 18 and not lines[0].endswith("。") else slot_cn
+
+            # 比例转化型全队增伤（如莫宁【干涉标记】：共鸣效率超100%部分按比例转全队增伤上限40%，由处决/谐度破坏触发）
+            m_cap = re.search(
+                r"(?:附近队伍中所有角色|队伍中(?:所有)?角色)[^。]*?(?:伤害提升|暴击伤害提升|攻击提升)[^。]*?上限\s*(\d+(?:\.\d+)?)\s*%",
+                para,
+            )
+            if m_cap and ("谐度破坏" in para or "干涉" in para or "标记" in para or "持续" in para):
+                cap_v = float(m_cap.group(1))
+                dur_ms = _duration_ms_of([], para)
+                if dur_ms <= 0 and heading != slot_cn:
+                    m_d = re.search(rf"附加{re.escape(heading)}[，,]?\s*持续\s*(\d+(?:\.\d+)?)\s*秒", text)
+                    if m_d:
+                        dur_ms = int(round(float(m_d.group(1)) * 1000))
+                if dur_ms >= 3000:
+                    stat_cn = "暴伤" if "暴击伤害" in m_cap.group(0) else ("攻击%" if "攻击" in m_cap.group(0) else "全队增伤")
+                    trig = "execution" if ("谐度破坏" in para or "干涉" in para or ("谐度破坏" in text and heading in text)) else _detect_trigger(para, slot)
+                    out.append({
+                        "id": f"sk:{slot}:cap:{idx}",
+                        "name": f"{slot_cn}·{heading}" if heading != slot_cn else slot_cn,
+                        "summary": f"{stat_cn}+{cap_v:g}%（上限）",
+                        "source": "skill",
+                        "trigger": trig,
+                        "trigger_action": "",
+                        "scope": "team",
+                        "duration_ms": dur_ms,
+                        "clear_on_swap": _clear_on_swap(para),
+                        "enabled": True,
+                    })
+                    continue
+
+            if "持续" not in para:
                 continue
             buffs = [b for b in bp.inline_buffs(para) if b.is_multiplier and b.value is not None]
             if not buffs:
@@ -140,8 +175,6 @@ def _skill_para_buffs(char_cn: str, conn) -> list[dict]:
             summary = _summarize_buffs(buffs)
             if not summary:
                 continue
-            lines = [ln.strip() for ln in para.splitlines() if ln.strip()]
-            heading = lines[0] if lines and len(lines[0]) <= 18 and not lines[0].endswith("。") else slot_cn
             # 若段首是具体招式名（如「普攻·视觉冲击」），按招式名触发；否则按槽位类型触发
             trig = _detect_trigger(para, "ult" if slot == "ult" else ("intro" if slot == "intro" else "skill"))
             trig_action = heading if (slot == "forte" and heading != slot_cn and len(heading) >= 2) else ""

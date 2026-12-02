@@ -1,6 +1,6 @@
 {
   "source": "WuwaLAB via ryanbenson/wuthering-waves-optimizer (60fps)",
-  "updated_at": "2026-12-02 16:23:26",
+  "updated_at": "2026-12-02 16:59:44",
   "characters": {
     "散华": {
       "basic|空中攻击伤害": {
@@ -76,8 +76,8 @@
         "ability": "Skill: Eternal Frost"
       },
       "ult|技能伤害": {
-        "cast_ms": 1617,
-        "anim_ms": 1617,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Glacial Gaze"
       }
@@ -138,8 +138,8 @@
         "ability": "Skill: Emergency Plan"
       },
       "ult|频隙回响伤害": {
-        "cast_ms": 2200,
-        "anim_ms": 2200,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Momentary Union"
       }
@@ -254,8 +254,8 @@
         "ability": "Skill 2: Furious Punches"
       },
       "ult|技能伤害": {
-        "cast_ms": 2000,
-        "anim_ms": 3033,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Strive: Lion's Vigor"
       }
@@ -512,8 +512,8 @@
         "ability": "Heavy: Frost Splinter"
       },
       "basic|重击·枯霜·预求身伤害": {
-        "cast_ms": 2500,
-        "anim_ms": 2500,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Heavy: Bitterfrost"
       },
@@ -566,20 +566,20 @@
         "ability": "Skill: Petalfall (Mid-Air)"
       },
       "ult|每点【锻雪·归刃】共增加预求我身·归刃伤害": {
-        "cast_ms": 4000,
-        "anim_ms": 4000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Inward Vision"
       },
       "ult|预求我身·归刃基础伤害": {
-        "cast_ms": 4000,
-        "anim_ms": 4000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Inward Vision"
       },
       "ult|预求我身·见心伤害": {
-        "cast_ms": 4000,
-        "anim_ms": 4000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Inward Vision"
       }
@@ -652,20 +652,20 @@
         "ability": "Basic: Tracing Forms 2 (Dodge Counter)"
       },
       "ult|历历在目伤害": {
-        "cast_ms": 4433,
-        "anim_ms": 4433,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Clear As Day"
       },
       "ult|断舍离伤害": {
-        "cast_ms": 4433,
-        "anim_ms": 4433,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Clear As Day"
       },
       "ult|空中攻击·追忆伤害": {
-        "cast_ms": 4433,
-        "anim_ms": 4433,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Clear As Day"
       }
@@ -946,14 +946,14 @@
         "ability": "Skill 1: Passionate Variation"
       },
       "ult|加强音伤害": {
-        "cast_ms": 2000,
-        "anim_ms": 2000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Violent Finale"
       },
       "ult|暴烈终曲伤害": {
-        "cast_ms": 2000,
-        "anim_ms": 2000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Violent Finale"
       }
@@ -1056,8 +1056,8 @@
         "ability": "True Sight: Conquest"
       },
       "ult|技能伤害": {
-        "cast_ms": 3183,
-        "anim_ms": 3183,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Radiance of Fealty"
       }
@@ -1184,8 +1184,8 @@
         "ability": "Intro: Applaud for Me!"
       },
       "ult|技能伤害": {
-        "cast_ms": 3933,
-        "anim_ms": 3933,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: To the Horizon"
       }
@@ -1318,8 +1318,8 @@
         "ability": "Skill 3: Foebreaker"
       },
       "ult|技能伤害": {
-        "cast_ms": 3667,
-        "anim_ms": 3667,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Fire-Kissed Glory"
       }
@@ -1464,8 +1464,8 @@
         "ability": "Skill 1: Encroach"
       },
       "ult|共鸣解放·炼净伤害": {
-        "cast_ms": 2600,
-        "anim_ms": 3250,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Hellfire Absolution"
       }
@@ -1568,8 +1568,8 @@
         "ability": "Skill: Optimal Solution (Parry)"
       },
       "ult|技能伤害": {
-        "cast_ms": 5000,
-        "anim_ms": 5000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Critical Protocol"
       }
@@ -1624,14 +1624,14 @@
         "ability": "Basic: Aemeath 3 (Dodge Counter)"
       },
       "forte|光翼共奏·登台伤害": {
-        "cast_ms": 2417,
-        "anim_ms": 2417,
+        "cast_ms": 1417,
+        "anim_ms": 1417,
         "can_quickswap": 0,
         "ability": "Forte: Seraphic Duet - Encore"
       },
       "forte|光翼共奏·降临伤害": {
-        "cast_ms": 2417,
-        "anim_ms": 2417,
+        "cast_ms": 1417,
+        "anim_ms": 1417,
         "can_quickswap": 0,
         "ability": "Forte: Seraphic Duet - Encore"
       },
@@ -1708,14 +1708,14 @@
         "ability": "Basic: Mech 3 (Dodge Counter)"
       },
       "ult|星辉破界而来·终结伤害": {
-        "cast_ms": 5667,
-        "anim_ms": 5667,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Heavenfall Edict - Finale"
       },
       "ult|星辉破界而来·过载伤害": {
-        "cast_ms": 4367,
-        "anim_ms": 4367,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Heavenfall Edict - Overdrive"
       }
@@ -1854,14 +1854,14 @@
         "ability": "Skill 2: Beckon"
       },
       "ult|帷幕终景·幻灭之形伤害": {
-        "cast_ms": 2850,
-        "anim_ms": 2850,
+        "cast_ms": 667,
+        "anim_ms": 667,
         "can_quickswap": 1,
         "ability": "Liberation: Final Act - Breakdown Form"
       },
       "ult|帷幕终景·布景之形伤害": {
-        "cast_ms": 4317,
-        "anim_ms": 4317,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Final Act - Stagecraft Form"
       }
@@ -1976,14 +1976,14 @@
         "ability": "Skill 2: Netherworld Traverse"
       },
       "ult|万鬼同葬伤害": {
-        "cast_ms": 4667,
-        "anim_ms": 4667,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Burial of Thousand Souls"
       },
       "ult|魑魅魍魉伤害": {
-        "cast_ms": 4667,
-        "anim_ms": 4667,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Burial of Thousand Souls"
       }
@@ -2086,8 +2086,8 @@
         "ability": "Skill 2: Overflowing Radiance"
       },
       "ult|技能伤害": {
-        "cast_ms": 3850,
-        "anim_ms": 3850,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Purge of Light"
       }
@@ -2270,8 +2270,8 @@
         "ability": "Intro: Summon and Smite"
       },
       "ult|飞雷诀伤害": {
-        "cast_ms": 3850,
-        "anim_ms": 4067,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Flashing Thunder Spell"
       }
@@ -2550,8 +2550,8 @@
         "ability": "Basic: Illumining Form 2 (Dodge Counter)"
       },
       "forte|共鸣技能·照世相·万阙连衡伤害": {
-        "cast_ms": 2033,
-        "anim_ms": 2533,
+        "cast_ms": 1533,
+        "anim_ms": 2033,
         "can_quickswap": 1,
         "ability": "Forte: Illumining Form - Pillars Aligned"
       },
@@ -2568,14 +2568,14 @@
         "ability": "Forte: Answering Form - Realm Protector"
       },
       "forte|重击·照世相·临寰宇伤害": {
-        "cast_ms": 2500,
-        "anim_ms": 2500,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Forte: Illumining Form - Beholding All Horizons"
       },
       "forte|重击·照世相·镇寰宇伤害": {
-        "cast_ms": 2500,
-        "anim_ms": 2500,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Forte: Illumining Form - Stilling All Horizons"
       },
@@ -2586,8 +2586,8 @@
         "ability": "Intro: Answering Form - Unison"
       },
       "intro|共鸣模态·同奏下变奏技能·照世相伤害": {
-        "cast_ms": 2033,
-        "anim_ms": 2533,
+        "cast_ms": 1533,
+        "anim_ms": 2033,
         "can_quickswap": 1,
         "ability": "Intro: Illumining Form - Unison"
       },
@@ -2610,8 +2610,8 @@
         "ability": "Intro: Answering Form - Unison"
       },
       "intro|变奏技能·照世相·诸相同奏伤害": {
-        "cast_ms": 2033,
-        "anim_ms": 2533,
+        "cast_ms": 1533,
+        "anim_ms": 2033,
         "can_quickswap": 1,
         "ability": "Intro: Illumining Form - Manifold Unison"
       },
@@ -2628,14 +2628,14 @@
         "ability": "Skill: Illumining Form"
       },
       "ult|万阙垂天伤害": {
-        "cast_ms": 5033,
-        "anim_ms": 5083,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Pillars Across Heaven"
       },
       "ult|飞阙伤害": {
-        "cast_ms": 5033,
-        "anim_ms": 5083,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Pillars Across Heaven"
       }
@@ -2708,8 +2708,8 @@
         "ability": "Skill: Zephyr Domain"
       },
       "ult|技能伤害": {
-        "cast_ms": 2217,
-        "anim_ms": 2217,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Wind Spirals"
       }
@@ -2780,18 +2780,6 @@
         "anim_ms": 650,
         "can_quickswap": 1,
         "ability": "Skill: Harmonic Allegro"
-      },
-      "ult|交响诗·主音伤害": {
-        "cast_ms": 34833,
-        "anim_ms": 37333,
-        "can_quickswap": 1,
-        "ability": "Liberation: Improvised Symphonic Poem"
-      },
-      "ult|即兴的交响诗伤害": {
-        "cast_ms": 34833,
-        "anim_ms": 37333,
-        "can_quickswap": 1,
-        "ability": "Liberation: Improvised Symphonic Poem"
       }
     },
     "卡提希娅": {
@@ -2946,8 +2934,8 @@
         "ability": "Skill 1: Sword to Bear Their Names"
       },
       "ult|看潮怒风哮之刃伤害": {
-        "cast_ms": 5017,
-        "anim_ms": 5017,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Blade of Howling Squall"
       }
@@ -3086,8 +3074,8 @@
         "ability": "Skill 4: Arc Beyond the Edge"
       },
       "ult|技能伤害": {
-        "cast_ms": 4000,
-        "anim_ms": 4167,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Beneath Lunar Tides"
       }
@@ -3184,8 +3172,8 @@
         "ability": "Skill: Through the Groves"
       },
       "ult|技能伤害": {
-        "cast_ms": 3833,
-        "anim_ms": 3833,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Sundering Strike"
       }
@@ -3300,8 +3288,8 @@
         "ability": "Skill 2: BIG BOOMY BOOM!"
       },
       "ult|技能伤害": {
-        "cast_ms": 3800,
-        "anim_ms": 3800,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Where Trust Leads Me!"
       }
@@ -3368,8 +3356,8 @@
         "ability": "Basic: Stringblade 3 (Dodge Counter)"
       },
       "forte|天钧荡煞·昙体仙身伤害": {
-        "cast_ms": 3000,
-        "anim_ms": 3000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 0,
         "ability": "Forte: Heaven's Reckoning - Ephemeral Transcendence"
       },
@@ -3422,8 +3410,8 @@
         "ability": "Skill 1: Severing Note - Judgement"
       },
       "ult|技能伤害": {
-        "cast_ms": 5000,
-        "anim_ms": 5000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Billows Beneath Heaven"
       }
@@ -3532,14 +3520,14 @@
         "ability": "Intro: Verdant Growth"
       },
       "ult|协同攻击伤害": {
-        "cast_ms": 2500,
-        "anim_ms": 2500,
+        "cast_ms": 733,
+        "anim_ms": 733,
         "can_quickswap": 1,
         "ability": "Liberation: Arboreal Flourish"
       },
       "ult|技能伤害": {
-        "cast_ms": 2500,
-        "anim_ms": 2500,
+        "cast_ms": 733,
+        "anim_ms": 733,
         "can_quickswap": 1,
         "ability": "Liberation: Arboreal Flourish"
       }
@@ -3600,8 +3588,8 @@
         "ability": "Intro: Enlightenment"
       },
       "intro|洞悉伤害": {
-        "cast_ms": 2383,
-        "anim_ms": 3583,
+        "cast_ms": 300,
+        "anim_ms": 1350,
         "can_quickswap": 1,
         "ability": "Intro 2: Discernment"
       }
@@ -3698,8 +3686,8 @@
         "ability": "Skill: To Where Light Shines"
       },
       "ult|技能伤害": {
-        "cast_ms": 3667,
-        "anim_ms": 3667,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Dawn of Enlightenment"
       }
@@ -3784,20 +3772,20 @@
         "ability": "Skill: Standard Defense Protocol"
       },
       "ult|普攻倍率提升": {
-        "cast_ms": 3333,
-        "anim_ms": 3333,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Rekindle"
       },
       "ult|终绝将至之刻伤害": {
-        "cast_ms": 3333,
-        "anim_ms": 3333,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Rekindle"
       },
       "ult|重燃伤害": {
-        "cast_ms": 3333,
-        "anim_ms": 3333,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Rekindle"
       }
@@ -3942,8 +3930,8 @@
         "ability": "Skill 2: Serrated Loop"
       },
       "ult|技能伤害": {
-        "cast_ms": 3667,
-        "anim_ms": 3667,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Moment of Nihility"
       }
@@ -4100,8 +4088,8 @@
         "ability": "Basic: To a Vivid Tomorrow!"
       },
       "ult|爆炸喷涂伤害": {
-        "cast_ms": 4000,
-        "anim_ms": 4000,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Prismatic Overblast"
       }
@@ -4228,8 +4216,8 @@
         "ability": "Basic: Such is Light 2 (Dodge Counter)"
       },
       "ult|技能伤害": {
-        "cast_ms": 4117,
-        "anim_ms": 4117,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Rewritten in Winter's Margins"
       }
@@ -4338,8 +4326,8 @@
         "ability": "Intro: Outdated Hallucination"
       },
       "skill|共鸣技能·死锁伤害": {
-        "cast_ms": 1200,
-        "anim_ms": 1200,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Skill 3: Deadlock"
       },
@@ -4356,32 +4344,32 @@
         "ability": "Basic: Locked Thread 1"
       },
       "ult|共鸣解放·暗网深潜·覆写篡改伤害": {
-        "cast_ms": 4367,
-        "anim_ms": 4367,
+        "cast_ms": 1000,
+        "anim_ms": 1000,
         "can_quickswap": 1,
         "ability": "Liberation: Netrunner Override"
       },
       "ult|共鸣解放·网络行者·覆写篡改伤害": {
-        "cast_ms": 4367,
-        "anim_ms": 4367,
+        "cast_ms": 1000,
+        "anim_ms": 1000,
         "can_quickswap": 1,
         "ability": "Liberation: Netrunner Override"
       },
       "ult|欺骗程式·突触熔融伤害": {
-        "cast_ms": 4367,
-        "anim_ms": 4367,
+        "cast_ms": 1000,
+        "anim_ms": 1000,
         "can_quickswap": 1,
         "ability": "Liberation: Netrunner Override"
       },
       "ult|欺骗程式·运动失能伤害": {
-        "cast_ms": 4367,
-        "anim_ms": 4367,
+        "cast_ms": 1000,
+        "anim_ms": 1000,
         "can_quickswap": 1,
         "ability": "Liberation: Netrunner Override"
       },
       "ult|欺骗程式·集群入侵伤害": {
-        "cast_ms": 4367,
-        "anim_ms": 4367,
+        "cast_ms": 1000,
+        "anim_ms": 1000,
         "can_quickswap": 1,
         "ability": "Liberation: Netrunner Override"
       }
@@ -4484,16 +4472,836 @@
         "ability": "Skill 1: Graceful Step"
       },
       "ult|弥漫伤害": {
-        "cast_ms": 3567,
-        "anim_ms": 3567,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Beneath the Sea"
       },
       "ult|陷溺伤害": {
-        "cast_ms": 3567,
-        "anim_ms": 3567,
+        "cast_ms": 300,
+        "anim_ms": 300,
         "can_quickswap": 1,
         "ability": "Liberation: Beneath the Sea"
+      }
+    },
+    "锁暝": {
+      "basic|下落攻击伤害": {
+        "cast_ms": 483,
+        "anim_ms": 683,
+        "can_quickswap": 1,
+        "ability": "Basic: Mid air"
+      },
+      "basic|普攻·解伞形·旋雷破第一段伤害": {
+        "cast_ms": 1050,
+        "anim_ms": 1467,
+        "can_quickswap": 1,
+        "ability": "Heavy: Unfurled Canopy - Whirling Thunder 1"
+      },
+      "basic|普攻·解伞形·旋雷破第二段伤害": {
+        "cast_ms": 550,
+        "anim_ms": 1417,
+        "can_quickswap": 1,
+        "ability": "Heavy: Unfurled Canopy - Whirling Thunder 2"
+      },
+      "basic|普攻·解伞形第一段伤害": {
+        "cast_ms": 517,
+        "anim_ms": 650,
+        "can_quickswap": 1,
+        "ability": "Basic: Unfurled Canopy 1"
+      },
+      "basic|普攻·解伞形第三段伤害": {
+        "cast_ms": 833,
+        "anim_ms": 1167,
+        "can_quickswap": 1,
+        "ability": "Basic: Unfurled Canopy 3"
+      },
+      "basic|普攻·解伞形第二段伤害": {
+        "cast_ms": 617,
+        "anim_ms": 1133,
+        "can_quickswap": 1,
+        "ability": "Basic: Unfurled Canopy 2"
+      },
+      "basic|普攻·解伞形第四段伤害": {
+        "cast_ms": 1817,
+        "anim_ms": 1917,
+        "can_quickswap": 1,
+        "ability": "Basic: Unfurled Canopy 4"
+      },
+      "basic|普攻第一段伤害": {
+        "cast_ms": 167,
+        "anim_ms": 400,
+        "can_quickswap": 1,
+        "ability": "Basic: Furled Canopy 1"
+      },
+      "basic|普攻第三段伤害": {
+        "cast_ms": 1050,
+        "anim_ms": 1367,
+        "can_quickswap": 1,
+        "ability": "Basic: Furled Canopy 3"
+      },
+      "basic|普攻第二段伤害": {
+        "cast_ms": 517,
+        "anim_ms": 783,
+        "can_quickswap": 1,
+        "ability": "Basic: Furled Canopy 2"
+      },
+      "basic|闪避反击·解伞形伤害": {
+        "cast_ms": 617,
+        "anim_ms": 1133,
+        "can_quickswap": 1,
+        "ability": "Basic: Unfurled Canopy 2 (Dodge Counter)"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 517,
+        "anim_ms": 783,
+        "can_quickswap": 1,
+        "ability": "Basic: Furled Canopy 2 (Dodge Counter)"
+      },
+      "forte|共鸣技能·拢伞形·锁妄念伤害": {
+        "cast_ms": 1817,
+        "anim_ms": 1917,
+        "can_quickswap": 1,
+        "ability": "Basic: Unfurled Canopy 4"
+      },
+      "intro|变奏技能·拢伞形·锁妄念·同奏伤害": {
+        "cast_ms": 1417,
+        "anim_ms": 1717,
+        "can_quickswap": 1,
+        "ability": "Intro: Furled Canopy - Flash Rift"
+      },
+      "intro|变奏技能·拢伞形·闪裂伤害": {
+        "cast_ms": 1417,
+        "anim_ms": 1717,
+        "can_quickswap": 1,
+        "ability": "Intro: Furled Canopy - Flash Rift"
+      },
+      "intro|变奏技能·解伞形·旋雷破·同奏伤害": {
+        "cast_ms": 1417,
+        "anim_ms": 1717,
+        "can_quickswap": 1,
+        "ability": "Intro: Furled Canopy - Flash Rift"
+      },
+      "intro|变奏技能·解伞形·碎霆伤害": {
+        "cast_ms": 1417,
+        "anim_ms": 1717,
+        "can_quickswap": 1,
+        "ability": "Intro: Furled Canopy - Flash Rift"
+      },
+      "skill|共鸣技能·拢伞形·破隙伤害": {
+        "cast_ms": 700,
+        "anim_ms": 700,
+        "can_quickswap": 1,
+        "ability": "Skill: Furled Canopy - Rift Cleaver"
+      },
+      "skill|共鸣技能·解伞形·赤芒瞬闪伤害": {
+        "cast_ms": 517,
+        "anim_ms": 1117,
+        "can_quickswap": 1,
+        "ability": "Skill: Unfurled Canopy - Crimson Gleam (Parry)"
+      },
+      "ult|共鸣解放·凄雨瘴雷伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Umbral Canopy - Miasma Lock"
+      },
+      "ult|共鸣解放·暝伞形·重锁狱瘴伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Umbral Canopy - Miasma Lock"
+      }
+    },
+    "莉莉": {
+      "basic|下落攻击伤害": {
+        "cast_ms": 617,
+        "anim_ms": 933,
+        "can_quickswap": 1,
+        "ability": "Basic: Mend and Cleanse (Mid-Air)"
+      },
+      "basic|普攻第一段伤害": {
+        "cast_ms": 267,
+        "anim_ms": 400,
+        "can_quickswap": 1,
+        "ability": "Basic: Mend and Cleanse 1"
+      },
+      "basic|普攻第三段伤害": {
+        "cast_ms": 233,
+        "anim_ms": 600,
+        "can_quickswap": 1,
+        "ability": "Basic: Mend and Cleanse 3"
+      },
+      "basic|普攻第二段伤害": {
+        "cast_ms": 467,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Basic: Mend and Cleanse 2"
+      },
+      "basic|普攻第四段伤害": {
+        "cast_ms": 433,
+        "anim_ms": 1200,
+        "can_quickswap": 1,
+        "ability": "Basic: Mend and Cleanse 4"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 233,
+        "anim_ms": 1000,
+        "can_quickswap": 1,
+        "ability": "Basic: Mend and Cleanse 3 (Dodge Counter)"
+      },
+      "forte|重击·编织的梦之魇影伤害": {
+        "cast_ms": 4167,
+        "anim_ms": 4400,
+        "can_quickswap": 1,
+        "ability": "Heavy: Woven Phantasm"
+      },
+      "intro|变奏技能·初绽伤害": {
+        "cast_ms": 467,
+        "anim_ms": 733,
+        "can_quickswap": 0,
+        "ability": "Intro: First Bloom"
+      },
+      "intro|变奏技能·永绽伤害": {
+        "cast_ms": 467,
+        "anim_ms": 733,
+        "can_quickswap": 0,
+        "ability": "Intro: First Bloom"
+      }
+    },
+    "桃祈": {
+      "basic|后发制人伤害": {
+        "cast_ms": 67,
+        "anim_ms": 1017,
+        "can_quickswap": 1,
+        "ability": "Heavy: Strategic Parry"
+      },
+      "basic|空中攻击伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1200,
+        "can_quickswap": 1,
+        "ability": "Basic: Concealed Edge (Mid-Air)"
+      },
+      "basic|第一段伤害": {
+        "cast_ms": 200,
+        "anim_ms": 483,
+        "can_quickswap": 1,
+        "ability": "Basic: Concealed Edge 1"
+      },
+      "basic|第二段伤害": {
+        "cast_ms": 300,
+        "anim_ms": 583,
+        "can_quickswap": 1,
+        "ability": "Basic: Concealed Edge 2"
+      },
+      "basic|第四段伤害": {
+        "cast_ms": 600,
+        "anim_ms": 1200,
+        "can_quickswap": 1,
+        "ability": "Basic: Concealed Edge 4"
+      },
+      "basic|重击攻击伤害": {
+        "cast_ms": 500,
+        "anim_ms": 1283,
+        "can_quickswap": 1,
+        "ability": "Heavy: Concealed Edge"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 267,
+        "anim_ms": 800,
+        "can_quickswap": 1,
+        "ability": "Basic: Concealed Edge (Dodge Counter)"
+      },
+      "forte|御反之隙第一段伤害": {
+        "cast_ms": 267,
+        "anim_ms": 450,
+        "can_quickswap": 1,
+        "ability": "Forte: Timed Counters 1"
+      },
+      "forte|御反之隙第三段伤害": {
+        "cast_ms": 933,
+        "anim_ms": 1317,
+        "can_quickswap": 1,
+        "ability": "Forte: Timed Counters 3"
+      },
+      "forte|御反之隙第二段伤害": {
+        "cast_ms": 367,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Forte: Timed Counters 2"
+      },
+      "intro|技能伤害": {
+        "cast_ms": 1067,
+        "anim_ms": 1733,
+        "can_quickswap": 1,
+        "ability": "Intro: Defense Formation"
+      },
+      "skill|技能伤害": {
+        "cast_ms": 533,
+        "anim_ms": 917,
+        "can_quickswap": 1,
+        "ability": "Skill: Fortified Defense"
+      },
+      "basic|第三段伤害": {
+        "cast_ms": 1033,
+        "anim_ms": 1233,
+        "can_quickswap": 1,
+        "ability": "Basic: Concealed Edge 3"
+      },
+      "skill|磐岩护壁减伤": {
+        "cast_ms": 533,
+        "anim_ms": 917,
+        "can_quickswap": 1,
+        "ability": "Skill: Fortified Defense"
+      },
+      "ult|技能伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Unmovable"
+      }
+    },
+    "丹瑾": {
+      "basic|空中攻击伤害": {
+        "cast_ms": 600,
+        "anim_ms": 1033,
+        "can_quickswap": 1,
+        "ability": "Basic: Execution (Mid-Air)"
+      },
+      "basic|第一段伤害": {
+        "cast_ms": 150,
+        "anim_ms": 267,
+        "can_quickswap": 1,
+        "ability": "Basic: Execution 1"
+      },
+      "basic|第三段伤害": {
+        "cast_ms": 200,
+        "anim_ms": 467,
+        "can_quickswap": 1,
+        "ability": "Basic: Execution 3"
+      },
+      "basic|第二段伤害": {
+        "cast_ms": 167,
+        "anim_ms": 417,
+        "can_quickswap": 1,
+        "ability": "Basic: Execution 2"
+      },
+      "basic|重击伤害": {
+        "cast_ms": 267,
+        "anim_ms": 667,
+        "can_quickswap": 1,
+        "ability": "Heavy: Execution"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 483,
+        "anim_ms": 717,
+        "can_quickswap": 1,
+        "ability": "Basic: Execution (Dodge Counter)"
+      },
+      "forte|满能纷落伤害": {
+        "cast_ms": 317,
+        "anim_ms": 817,
+        "can_quickswap": 1,
+        "ability": "Forte: Scatterbloom"
+      },
+      "forte|满能缭乱伤害": {
+        "cast_ms": 1017,
+        "anim_ms": 1200,
+        "can_quickswap": 1,
+        "ability": "Forte: Chaoscleave"
+      },
+      "forte|纷落伤害": {
+        "cast_ms": 317,
+        "anim_ms": 817,
+        "can_quickswap": 1,
+        "ability": "Forte: Scatterbloom"
+      },
+      "forte|缭乱伤害": {
+        "cast_ms": 1017,
+        "anim_ms": 1200,
+        "can_quickswap": 1,
+        "ability": "Forte: Chaoscleave"
+      },
+      "intro|技能伤害": {
+        "cast_ms": 1350,
+        "anim_ms": 1717,
+        "can_quickswap": 1,
+        "ability": "Intro: Vindication"
+      },
+      "skill|烬灭第一段伤害": {
+        "cast_ms": 333,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Skill 3: Sanguine Pulse 1"
+      },
+      "skill|烬灭第二段伤害": {
+        "cast_ms": 400,
+        "anim_ms": 617,
+        "can_quickswap": 1,
+        "ability": "Skill 3: Sanguine Pulse 2"
+      },
+      "skill|赤华伤害": {
+        "cast_ms": 417,
+        "anim_ms": 483,
+        "can_quickswap": 1,
+        "ability": "Skill 1: Carmine Gleam"
+      },
+      "ult|绯刹爆发伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Crimson Bloom"
+      },
+      "ult|连续攻击伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Crimson Bloom"
+      }
+    },
+    "椿": {
+      "basic|空中攻击伤害": {
+        "cast_ms": 633,
+        "anim_ms": 1050,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning (Mid-Air)"
+      },
+      "basic|第一段伤害": {
+        "cast_ms": 150,
+        "anim_ms": 317,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 1"
+      },
+      "basic|第三段伤害": {
+        "cast_ms": 750,
+        "anim_ms": 1033,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 3"
+      },
+      "basic|第二段伤害": {
+        "cast_ms": 350,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 2"
+      },
+      "basic|第五段伤害": {
+        "cast_ms": 833,
+        "anim_ms": 1567,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 5"
+      },
+      "basic|第四段伤害": {
+        "cast_ms": 2400,
+        "anim_ms": 2467,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 4 (Hold)"
+      },
+      "basic|重击伤害": {
+        "cast_ms": 1200,
+        "anim_ms": 1450,
+        "can_quickswap": 1,
+        "ability": "Heavy: Pruning"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 750,
+        "anim_ms": 1033,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 3 (Dodge Counter)"
+      },
+      "forte|一日花伤害": {
+        "cast_ms": 1000,
+        "anim_ms": 1417,
+        "can_quickswap": 1,
+        "ability": "Forte: Ephemeral"
+      },
+      "intro|技能伤害": {
+        "cast_ms": 683,
+        "anim_ms": 1283,
+        "can_quickswap": 0,
+        "ability": "Intro: Everblooming"
+      },
+      "skill|偿赎伤害": {
+        "cast_ms": 350,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 2"
+      },
+      "skill|旋舞伤害": {
+        "cast_ms": 900,
+        "anim_ms": 1133,
+        "can_quickswap": 1,
+        "ability": "Basic: Vining Ronde (Jump)"
+      },
+      "skill|烬华蔓舞伤害": {
+        "cast_ms": 1800,
+        "anim_ms": 1950,
+        "can_quickswap": 1,
+        "ability": "Basic: Blazing Waltz (Hold)"
+      },
+      "skill|红椿盛绽伤害": {
+        "cast_ms": 583,
+        "anim_ms": 1417,
+        "can_quickswap": 1,
+        "ability": "Skill 1: Crimson Blossom"
+      },
+      "skill|蔓舞第一段伤害": {
+        "cast_ms": 333,
+        "anim_ms": 617,
+        "can_quickswap": 1,
+        "ability": "Basic: Vining Waltz 1"
+      },
+      "skill|蔓舞第三段伤害": {
+        "cast_ms": 967,
+        "anim_ms": 1183,
+        "can_quickswap": 1,
+        "ability": "Basic: Vining Waltz 3"
+      },
+      "skill|蔓舞第二段伤害": {
+        "cast_ms": 350,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Basic: Burgeoning 2"
+      },
+      "skill|蔓舞第四段伤害": {
+        "cast_ms": 500,
+        "anim_ms": 1367,
+        "can_quickswap": 1,
+        "ability": "Basic: Vining Waltz 4"
+      },
+      "skill|黯蕊猎心伤害": {
+        "cast_ms": 1183,
+        "anim_ms": 1600,
+        "can_quickswap": 1,
+        "ability": "Skill 2: Floral Ravage"
+      },
+      "ult|技能伤害": {
+        "cast_ms": 300,
+        "anim_ms": 400,
+        "can_quickswap": 1,
+        "ability": "Liberation: Fervor Efflorescent"
+      }
+    },
+    "洛可可": {
+      "basic|空中攻击伤害": {
+        "cast_ms": 600,
+        "anim_ms": 1100,
+        "can_quickswap": 1,
+        "ability": "Basic: Pero, Easy (Mid-Air)"
+      },
+      "basic|第一段伤害": {
+        "cast_ms": 167,
+        "anim_ms": 450,
+        "can_quickswap": 1,
+        "ability": "Basic: Pero, Easy 1"
+      },
+      "basic|第三段伤害": {
+        "cast_ms": 717,
+        "anim_ms": 1067,
+        "can_quickswap": 1,
+        "ability": "Basic: Pero, Easy 3"
+      },
+      "basic|第二段伤害": {
+        "cast_ms": 300,
+        "anim_ms": 750,
+        "can_quickswap": 1,
+        "ability": "Basic: Pero, Easy 2"
+      },
+      "basic|第四段伤害": {
+        "cast_ms": 567,
+        "anim_ms": 1450,
+        "can_quickswap": 1,
+        "ability": "Basic: Pero, Easy 4"
+      },
+      "basic|重击伤害": {
+        "cast_ms": 300,
+        "anim_ms": 767,
+        "can_quickswap": 1,
+        "ability": "Heavy: Pero, Easy (End Success)"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 300,
+        "anim_ms": 750,
+        "can_quickswap": 1,
+        "ability": "Basic: Pero, Easy 2 (Dodge Counter)"
+      },
+      "intro|技能伤害": {
+        "cast_ms": 867,
+        "anim_ms": 1133,
+        "can_quickswap": 0,
+        "ability": "Intro: Pero, Help"
+      },
+      "skill|技能伤害": {
+        "cast_ms": 1283,
+        "anim_ms": 1583,
+        "can_quickswap": 1,
+        "ability": "Skill: Acrobatic Trick"
+      },
+      "ult|技能伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Commedia Improvviso!"
+      }
+    },
+    "弗洛洛": {
+      "basic|空中攻击伤害": {
+        "cast_ms": 800,
+        "anim_ms": 1050,
+        "can_quickswap": 1,
+        "ability": "Basic: Movement of Life and Death (Mid-Air)"
+      },
+      "basic|第一段伤害": {
+        "cast_ms": 583,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Basic: Movement of Life and Death 1"
+      },
+      "basic|第三段伤害": {
+        "cast_ms": 1000,
+        "anim_ms": 1350,
+        "can_quickswap": 1,
+        "ability": "Basic: Movement of Life and Death 3"
+      },
+      "basic|第二段伤害": {
+        "cast_ms": 200,
+        "anim_ms": 600,
+        "can_quickswap": 1,
+        "ability": "Basic: Movement of Life and Death 2"
+      },
+      "basic|谱曲终末伤害": {
+        "cast_ms": 2317,
+        "anim_ms": 2867,
+        "can_quickswap": 1,
+        "ability": "Heavy: Scarlet Coda"
+      },
+      "basic|重击伤害": {
+        "cast_ms": 817,
+        "anim_ms": 1033,
+        "can_quickswap": 1,
+        "ability": "Heavy: Movement of Life and Death"
+      },
+      "basic|闪避反击伤害": {
+        "cast_ms": 400,
+        "anim_ms": 833,
+        "can_quickswap": 1,
+        "ability": "Basic: Movement of Life and Death 2 (Dodge Counter)"
+      },
+      "forte|亡与死的乐章伤害": {
+        "cast_ms": 33,
+        "anim_ms": 1533,
+        "can_quickswap": 1,
+        "ability": "Basic: Movement of Fate and Finality"
+      },
+      "forte|永不消逝的梦呓伤害": {
+        "cast_ms": 633,
+        "anim_ms": 1317,
+        "can_quickswap": 1,
+        "ability": "Skill 2: Murmurs in a Haunting Dream"
+      },
+      "intro|永生组歌伤害": {
+        "cast_ms": 983,
+        "anim_ms": 1333,
+        "can_quickswap": 1,
+        "ability": "Intro: Suite of Quietus"
+      },
+      "intro|致命组歌伤害": {
+        "cast_ms": 983,
+        "anim_ms": 1333,
+        "can_quickswap": 1,
+        "ability": "Intro: Suite of Quietus"
+      },
+      "skill|技能伤害": {
+        "cast_ms": 300,
+        "anim_ms": 567,
+        "can_quickswap": 1,
+        "ability": "Skill 1: Whispers in a Fleeting Dream"
+      },
+      "ult|谢幕伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1383,
+        "can_quickswap": 1,
+        "ability": "Liberation: Curtain Call"
+      },
+      "ult|强化攻击·弦乐·赫卡忒伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1383,
+        "can_quickswap": 1,
+        "ability": "Liberation: Curtain Call"
+      },
+      "ult|强化攻击·彩乐·赫卡忒伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1383,
+        "can_quickswap": 1,
+        "ability": "Liberation: Curtain Call"
+      },
+      "ult|强化攻击·管乐·赫卡忒伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1383,
+        "can_quickswap": 1,
+        "ability": "Liberation: Curtain Call"
+      },
+      "ult|普攻·赫卡忒第一段伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1383,
+        "can_quickswap": 1,
+        "ability": "Liberation: Curtain Call"
+      },
+      "ult|普攻·赫卡忒第二段伤害": {
+        "cast_ms": 700,
+        "anim_ms": 1383,
+        "can_quickswap": 1,
+        "ability": "Liberation: Curtain Call"
+      }
+    },
+    "秧秧·玄翎": {
+      "basic|普攻·羽剑式第一段伤害": {
+        "cast_ms": 450,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Basic: Feather Sword 1"
+      },
+      "basic|普攻·羽剑式第三段伤害": {
+        "cast_ms": 267,
+        "anim_ms": 550,
+        "can_quickswap": 1,
+        "ability": "Basic: Feather Sword 3"
+      },
+      "basic|普攻·羽剑式第二段伤害": {
+        "cast_ms": 617,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 2"
+      },
+      "basic|普攻·羽剑式第四段伤害": {
+        "cast_ms": 900,
+        "anim_ms": 1550,
+        "can_quickswap": 1,
+        "ability": "Basic: Feather Sword 4"
+      },
+      "basic|普攻·苍剑式第一段伤害": {
+        "cast_ms": 233,
+        "anim_ms": 317,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 1"
+      },
+      "basic|普攻·苍剑式第三段伤害": {
+        "cast_ms": 583,
+        "anim_ms": 717,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 3"
+      },
+      "basic|普攻·苍剑式第二段伤害": {
+        "cast_ms": 617,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 2"
+      },
+      "basic|普攻·苍剑式第四段伤害": {
+        "cast_ms": 683,
+        "anim_ms": 1267,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 4"
+      },
+      "basic|空中攻击·羽剑式伤害": {
+        "cast_ms": 567,
+        "anim_ms": 883,
+        "can_quickswap": 1,
+        "ability": "Basic: Feather Sword (Mid-Air)"
+      },
+      "basic|空中攻击·苍剑式伤害": {
+        "cast_ms": 567,
+        "anim_ms": 883,
+        "can_quickswap": 1,
+        "ability": "Basic: Feather Sword (Mid-Air)"
+      },
+      "basic|闪避反击·羽剑式伤害": {
+        "cast_ms": 617,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 2 (Dodge Counter)"
+      },
+      "basic|闪避反击·苍剑式伤害": {
+        "cast_ms": 617,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Basic: Azure Sword 2 (Dodge Counter)"
+      },
+      "forte|共鸣技能·剑式流转·羽伤害": {
+        "cast_ms": 683,
+        "anim_ms": 983,
+        "can_quickswap": 1,
+        "ability": "Skill: Sword Stance Flow - Azure"
+      },
+      "forte|共鸣技能·剑式流转·苍伤害": {
+        "cast_ms": 683,
+        "anim_ms": 983,
+        "can_quickswap": 1,
+        "ability": "Skill: Sword Stance Flow - Azure"
+      },
+      "forte|普攻·湮象风华第一段伤害": {
+        "cast_ms": 233,
+        "anim_ms": 633,
+        "can_quickswap": 1,
+        "ability": "Basic: Havoc in Bloom 1"
+      },
+      "forte|普攻·湮象风华第二段伤害": {
+        "cast_ms": 1000,
+        "anim_ms": 1150,
+        "can_quickswap": 1,
+        "ability": "Basic: Havoc in Bloom 2"
+      },
+      "forte|空中攻击·释羽风落伤害": {
+        "cast_ms": 967,
+        "anim_ms": 1267,
+        "can_quickswap": 1,
+        "ability": "Basic: Feather Fall (Mid-Air)"
+      },
+      "forte|重击·羽剑式伤害": {
+        "cast_ms": 750,
+        "anim_ms": 750,
+        "can_quickswap": 1,
+        "ability": "Heavy: Feather Sword"
+      },
+      "forte|闪避反击·湮象风华第一段伤害": {
+        "cast_ms": 233,
+        "anim_ms": 633,
+        "can_quickswap": 1,
+        "ability": "Basic: Havoc in Bloom 1"
+      },
+      "forte|闪避反击·湮象风华第二段伤害": {
+        "cast_ms": 1000,
+        "anim_ms": 1150,
+        "can_quickswap": 1,
+        "ability": "Basic: Havoc in Bloom 2"
+      },
+      "intro|羽挟苍空伤害": {
+        "cast_ms": 667,
+        "anim_ms": 783,
+        "can_quickswap": 1,
+        "ability": "Intro 2: Aria of the Feather"
+      },
+      "skill|剑式切换·羽伤害": {
+        "cast_ms": 467,
+        "anim_ms": 733,
+        "can_quickswap": 1,
+        "ability": "Skill: Sword Stance Switch - Feather"
+      },
+      "skill|剑式切换·苍伤害": {
+        "cast_ms": 683,
+        "anim_ms": 983,
+        "can_quickswap": 1,
+        "ability": "Skill: Sword Stance Switch - Azure"
+      },
+      "ult|玄翎之影伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Hush of a Thousand Voices"
+      },
+      "ult|裁羽寂万音伤害": {
+        "cast_ms": 300,
+        "anim_ms": 300,
+        "can_quickswap": 1,
+        "ability": "Liberation: Hush of a Thousand Voices"
       }
     }
   }

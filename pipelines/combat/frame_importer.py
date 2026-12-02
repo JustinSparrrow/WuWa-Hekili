@@ -88,15 +88,32 @@ def _parse_frames_ts(ts_text: str) -> list[dict]:
         cancel_f = int(obj.get("cancel") if obj.get("cancel") is not None else total_f)
         if total_f <= 0 and cancel_f <= 0:
             continue
+        # 鸣潮大招/处决带 timeStop（演出时停期间：深塔计时器、Buff 持续时间、技能 CD 全部冻结！）
+        # 扣除 timeStop 帧数才是真实推进轴时钟的耗时；同时过滤夏空唱歌之类 30s+ 挂机演出。
+        ts = obj.get("timeStop")
+        ts_frames = 0
+        if isinstance(ts, list) and len(ts) == 2:
+            ts_frames = max(0, int(ts[1]) - int(ts[0]))
+        eff_total_f = max(0, total_f - ts_frames)
+        eff_cancel_f = max(0, cancel_f - ts_frames)
+        # 若整段动画全部被时停包住（如多数大招 total == timeStop[1]），保留 300ms 视觉占位
+        if ts_frames > 0 and eff_cancel_f < 18:
+            eff_cancel_f = 18
+        if ts_frames > 0 and eff_total_f < eff_cancel_f:
+            eff_total_f = eff_cancel_f
+        # 过滤异常超长挂机/持续引导（> 5s 的单招不直接当占场卡死时间轴）
+        if eff_cancel_f > 300:
+            continue
         no_swap = obj.get("noSwap")
         can_qs = 0 if (no_swap is not None and no_swap >= total_f and total_f > 0) else 1
         out.append({
             "key": key,
             "ability": str(obj.get("ability") or ""),
-            "total_f": total_f,
-            "cancel_f": cancel_f,
-            "anim_ms": int(round(total_f * 1000.0 / 60.0)),
-            "cast_ms": int(round(cancel_f * 1000.0 / 60.0)),
+            "total_f": eff_total_f,
+            "cancel_f": eff_cancel_f,
+            "anim_ms": int(round(eff_total_f * 1000.0 / 60.0)),
+            "cast_ms": int(round(eff_cancel_f * 1000.0 / 60.0)),
+            "time_stop_ms": int(round(ts_frames * 1000.0 / 60.0)),
             "can_quickswap": can_qs,
             "en": en_sum,
             "ep": ep_sum,

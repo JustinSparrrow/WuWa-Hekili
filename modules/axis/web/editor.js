@@ -337,10 +337,20 @@ function renderSide(){
           const autoTip = it.auto
             ? "\n\n【自动触发】这招不需要按键，前置条件满足时自己发生，排轴时不用放它"
             : "";
+          let showName = it.label;
+          if (hasSubs && sub && sub !== '常态') {
+            const cleanSub = sub.replace(/^蓄力\s*·\s*/, '');
+            for (const pref of [cleanSub + '·', '普攻·' + cleanSub + '·', '重击·' + cleanSub + '·']) {
+              if (showName.startsWith(pref) && showName.length > pref.length + 1) {
+                showName = showName.slice(pref.length);
+                break;
+              }
+            }
+          }
           return subHdr + `<div class="it${it.auto ? ' auto' : ''}" draggable="${!it.auto}"
                        data-slot="${slot}" data-cat="${ci}" data-i="${i}"
                        title="${esc(tip + autoTip)}">
-                    ${icon}<span class="nm2">${esc(it.label)}</span>
+                    ${icon}<span class="nm2">${esc(showName)}</span>
                     ${it.default_hold ? '<span class="holdtag" title="长按/蓄力动作（拖入后自动带长按标记，可蓄力中并行放声骸）">蓄</span>' : ''}
                     ${it.auto ? '<span class="au">自动</span>' : ''}
                     ${tm}
@@ -597,19 +607,24 @@ function simulate(){
       }
     }
 
-    // ---- 3) 触发当前动作的自身/全队 Buff ----
-    charBuffs(s.char).forEach(b => {
-      if (b.trigger === 'outro') return;
-      let hit = false;
-      if (b.trigger === 'action' && b.trigger_action) {
-        hit = actName.includes(b.trigger_action) || (s.label || '').includes(b.trigger_action);
-      } else {
-        hit = (b.trigger === s.type);
-      }
-      if (!hit) return;
-      const tgt = (b.scope === 'team' || b.scope === 'team_except_self') ? -1 : s.char;
-      const sp = triggerBuff(b, s.char, tgt, start);
-      if (sp) buffsGained.push(sp);
+    // ---- 3) 触发当前动作的自身/全队 Buff（含全队响应型，如队友打处决触发莫宁干涉标记） ----
+    team.forEach((idx, ownerSlot) => {
+      if (idx === null) return;
+      charBuffs(ownerSlot).forEach(b => {
+        if (b.trigger === 'outro') return;
+        // 处决(execution)可由任意队友触发后台角色的谐度破坏团队增伤（如莫宁·干涉标记）
+        if (ownerSlot !== s.char && !(b.trigger === 'execution' && s.type === 'execution')) return;
+        let hit = false;
+        if (b.trigger === 'action' && b.trigger_action) {
+          hit = actName.includes(b.trigger_action) || (s.label || '').includes(b.trigger_action);
+        } else {
+          hit = (b.trigger === s.type);
+        }
+        if (!hit) return;
+        const tgt = (b.scope === 'team' || b.scope === 'team_except_self') ? -1 : ownerSlot;
+        const sp = triggerBuff(b, ownerSlot, tgt, start);
+        if (sp) buffsGained.push(sp);
+      });
     });
 
     // ---- 4) 协奏（动作本身 + 固有/武器/已解锁共鸣链触发） ----
@@ -1026,7 +1041,7 @@ function renderForte(){
 // ---- Buff 覆盖泳道：列出当前配队全部已启用的 Buff（已触发显示色条，未触发灰显并标触发条件） ----
 const TRIG_CN = {
   outro: '延奏切出', intro: '变奏入场', ult: '共鸣解放', skill: '共鸣技能',
-  heavy: '重击/蓄力', basic: '普攻', echo: '声骸技能', action: '特定招式',
+  heavy: '重击/蓄力', basic: '普攻', echo: '声骸技能', execution: '处决/谐度破坏', action: '特定招式',
 };
 function renderBuffs(){
   const host = el('#buffLanes');
@@ -1065,13 +1080,21 @@ function renderBuffs(){
   if (head) head.style.display = (steps.length && groups.length) ? 'flex' : 'none';
   if (!steps.length || !groups.length) return;
 
+  // 按角色分组：已触发的排前，未触发的排后，并在左侧标签上标出触发时刻，方便一眼定位
+  groups.sort((a, b) => {
+    const as = a.list.length ? a.list[0].start : 1e9;
+    const bs = b.list.length ? b.list[0].start : 1e9;
+    return as - bs;
+  });
+
   const maxEnd = Math.max(SIM.total, 1);
   groups.forEach(g => {
     const row = document.createElement('div');
     const untriggered = g.list.length === 0;
     row.className = 'lrow buff' + (untriggered ? ' idle' : '');
+    const atTxt = untriggered ? '' : ` @${fmt(g.list[0].start / 1000)}s`;
     const defTip = g.def
-      ? `${g.label}\n${g.def.summary} · ${fmt(g.def.duration_ms / 1000)}s\n触发条件：${g.def.trigger === 'action' && g.def.trigger_action ? g.def.trigger_action : (TRIG_CN[g.def.trigger] || g.def.trigger)}`
+      ? `${g.label}${atTxt}\n${g.def.summary} · ${fmt(g.def.duration_ms / 1000)}s\n触发条件：${g.def.trigger === 'action' && g.def.trigger_action ? g.def.trigger_action : (TRIG_CN[g.def.trigger] || g.def.trigger)}`
       : g.label;
     row.innerHTML = `<div class="lab" title="${esc(defTip)}">${esc(g.label)}</div>
       <div class="area" style="width:${CANVAS_W}px"></div>`;
@@ -1100,7 +1123,7 @@ function renderBuffs(){
         : (sp.cutReason === 'refresh' ? '↻ 刷新续杯' : `持续至 ${fmt(sp.origEnd / 1000)}s`);
       const text = (w >= 95 ? `${sp.summary} (${fmt((sp.end - sp.start) / 1000)}s)` : sp.summary)
                  + (sp.cutReason === 'swap' ? ' ✕切断' : '');
-      bar.textContent = text;
+      bar.innerHTML = `<span class="btxt">${esc(text)}</span>`;
       bar.title = `${sp.ownerCn} · ${sp.name} → ${sp.targetCn}\n`
                 + `${sp.summary}\n`
                 + `触发：${fmt(sp.start / 1000)}s · ${cutTxt}`

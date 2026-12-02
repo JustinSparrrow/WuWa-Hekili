@@ -273,6 +273,7 @@ details[open]>summary:before{transform:rotate(90deg)}
 .bbar.untrig{position:relative;display:inline-flex;align-items:center;height:18px;top:3px;left:6px;
              padding:0 8px;border-radius:4px;font-size:10px;color:#6E7787;
              border:1px dashed rgba(110,119,135,.38);background:rgba(110,119,135,.06);white-space:nowrap}
+.bbar .btxt{position:sticky;left:6px;white-space:nowrap}
 .menu button.danger{color:#F08C84}
 .menu button.danger:hover{background:rgba(228,87,76,.16);color:#FFACA6}
 /* 账号练度同步按钮与定制卡片 */
