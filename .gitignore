@@ -48,6 +48,9 @@ coverage.xml
 # 结论：这类"外部素材包"的规则不要带路径前缀，认目录名就够了。
 kenney_input-prompts*/
 
+# 持续更新运行状态快照（每次跑 pipelines.updater 生成）
+/data/combat/update_status.json
+
 # 声骸图标通过 pipelines/assets/echo_icon_fetcher.py 全量抓取至 data/icons/echoes/（按需本地生成，不占仓库体积）
 /data/icons/echoes/
 

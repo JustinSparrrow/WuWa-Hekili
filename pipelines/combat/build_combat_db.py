@@ -47,12 +47,15 @@ while True:
 sys.path.insert(0, _root)
 sys.path.insert(0, HERE)
 
-from modules.hekili.utils.logger import log                        # noqa: E402
+import logging
+
 from modules.storage import data_dir as db_data_dir                   # noqa: E402
 from modules.storage import (db_path as db_file, connect as db_connect,           # noqa: E402
                      ensure_schema, recreate_views, seed_static)
 import combat_fetcher as cf                            # noqa: E402  复用解析逻辑
 import echo_fetcher as ef                              # noqa: E402  强度->cost 映射共用
+
+log = logging.getLogger("pipelines.combat.build_db")
 
 # 数据根由 storage 统一定义（仓库根/data），这里不再自己拼路径。
 # 之前是 axis/data，数据层独立后整体上移了一层。

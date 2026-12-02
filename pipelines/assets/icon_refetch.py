@@ -46,7 +46,7 @@ while not os.path.exists(os.path.join(_root, "main.py")) and _root != os.path.di
     _root = os.path.dirname(_root)
 sys.path.insert(0, _root)
 
-from modules.storage.connection import connect, data_dir               # noqa: E402
+from modules.storage.connection import connect, skill_icons_dir        # noqa: E402
 
 #: 和 `icon_fetcher.py` 用的是同一个 CDN，路径末尾拼 `<相对路径>.webp`
 CDN = "https://static.nanoka.cc/assets/ww/UIResources/Common/Atlas/SkillIcon"
@@ -54,7 +54,7 @@ CDN = "https://static.nanoka.cc/assets/ww/UIResources/Common/Atlas/SkillIcon"
 #: 解包站对空 UA 返回 403
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
-OUT_DIR = os.path.join(str(data_dir()), "icons", "_rebuild", "skills")
+OUT_DIR = str(skill_icons_dir())
 
 #: 并发数。限速是**按连接**算的，6 个能快一个数量级；
 #: 再高容易被掐，而重试比少开几个线程贵得多。

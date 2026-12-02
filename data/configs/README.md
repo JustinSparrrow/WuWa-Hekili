@@ -65,7 +65,7 @@ configs/
 爱aaaa莫aaazr2a2a2a2e2z2q琳e
 ```
 
-语法速查见 [`core/script_parser.py`](../core/script_parser.py) 顶部文档，要点：
+语法速查见 [`modules/hekili/core/script_parser.py`](../../modules/hekili/core/script_parser.py) 顶部文档，要点：
 
 | 写法 | 含义 |
 |---|---|

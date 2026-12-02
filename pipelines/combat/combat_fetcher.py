@@ -73,16 +73,15 @@ while True:
         break
 sys.path.insert(0, _root)
 
-from modules.hekili.utils.logger import log                        # noqa: E402
-from modules.hekili.utils.paths import repo_root                   # noqa: E402
-try:                                    # 包内导入（`from factory import ...`）
+import logging
+
+from modules.storage.connection import data_dir as db_data_dir, repo_root  # noqa: E402
+try:                                    # 包内导入
     from .netfetch import CDN, DELAY, detect_version, fetch_json  # noqa: E402
-except ImportError:                     # 裸名导入（`import combat_fetcher`）
-    # 这批 factory 脚本都是 `sys.path.insert(0, HERE)` + 裸名互相导入的，
-    # 只有本文件用了相对导入，导致 `build_combat_db` 一跑就 ImportError。
-    # 两种都支持最省事 —— 它们是无状态的抓取脚本，不存在重复实例的问题。
+except ImportError:                     # 裸名导入
     from netfetch import CDN, DELAY, detect_version, fetch_json   # noqa: E402
-from modules.storage import data_dir as db_data_dir               # noqa: E402
+
+log = logging.getLogger("pipelines.combat.fetcher")
 
 # 拼音代号 / 英文名映射表统一放在 pipelines/combat/db
 DB_DIR = os.path.join(str(repo_root()), "pipelines", "combat", "db")

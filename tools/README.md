@@ -1,45 +1,25 @@
-# tools/ — 开发与运维工装
+# tools —— 开发辅助与打包工具
 
-这里只放**独立运行的开发、检查、预览与打包辅助脚本**，不参与主程序运行。
-所有数据抓取、配表建库与素材工坊均已归口到 `pipelines/`（`pipelines/combat/`、`pipelines/assets/`、`pipelines/kurobbs/`）。
+仅面向开发与发版的独立脚本，**不被主程序或任何 `modules/*` import**。
 
 ```text
 tools/
-├── open_axis_editor.py      起本地服务并打开排轴编辑器（注入真实手感时长）
-├── preview_axis.py          把剧本渲染为只读时间轴网页（out/axis_<名>.html）
-├── preview_ui.py            悬浮窗 UI 截图与桌面实时预览（底图在 tools/assets/backdrop.jpg）
-├── scaffold.py              角色素材目录脚手架
-├── assets/backdrop.jpg      UI 预览背景帧
-├── checks/                  检查、账本与性能压测
-│   ├── axis_ledger.py       轴伤害账本 CLI（核心逻辑在 modules/axis/ledger.py）
-│   ├── playbook_audit.py    攻略档覆盖率与内容体检
-│   ├── coverage.py          单元测试覆盖率统计
-│   ├── check_input_ids.py   按键图标 id 校验
-│   ├── mem_probe.py         外部进程内存采样
-│   └── mem_bench.py         内部连招推进内存压测
-└── build/                   打包与上下文打包辅助
-    ├── make_version.py      生成 PyInstaller VSVersionInfo
-    ├── make_zip.py          逐文件容错打包 zip
-    ├── size_report.py       发布包体积统计
-    └── pack_context.py      打包仓库代码/文档上下文
+├── open_axis_editor.py      启动本地合轴沙盘服务并在浏览器打开
+├── preview_axis.py          为指定剧本生成只读时间轴网页（out/axis/）
+├── preview_ui.py            不进游戏直接预览悬浮窗样式与动画
+├── assets/backdrop.jpg      preview_ui.py 的静态背景图
+├── build/                   PyInstaller 打包辅助（被 build.bat 调用）
+│   ├── make_version.py      生成 exe 版本元数据
+│   ├── make_zip.py          打开发布压缩包
+│   ├── pack_context.py      打包上下文快照
+│   └── size_report.py       分析打包产物各目录体积
+└── checks/                  开发期校验与压测脚本
+    ├── axis_ledger.py       命令行版轴伤害账本（核心在 modules/axis/ledger.py）
+    ├── check_input_ids.py   核对 app/assets/input/ 按键图命名
+    ├── coverage.py          生成全项目测试覆盖率报告
+    ├── mem_bench.py         长时间推进内存基准压测
+    ├── mem_probe.py         运行态内存探针
+    └── playbook_audit.py    攻略转写目录覆盖审计
 ```
 
-## 常用命令
-
-```bash
-# 剧本体检
-python -m modules.hekili.core.routine_lint --all
-
-# 轴伤害账本
-python tools/checks/axis_ledger.py data/configs/routines/爱琳莫轮椅轴.json
-
-# 覆盖率报告
-python tools/checks/coverage.py --html
-
-# 打开排轴编辑器 / 只读时间轴预览
-python tools/open_axis_editor.py
-python tools/preview_axis.py data/configs/routines/爱琳莫轮椅轴.json
-
-# 悬浮窗 UI 预览
-python tools/preview_ui.py --shot
-```
+> 数据抓取与版本持续更新脚本已统一迁至 [pipelines/](../pipelines/README.md)，通过 `python -m pipelines.updater` 一键触发。

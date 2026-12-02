@@ -1,19 +1,13 @@
-# docs/ — 项目文档
+# 文档索引
 
-根目录 [README.md](../README.md) 讲「怎么用起来」，架构、公式与维护细节都在这里：
+只保留当前生效的核心设计与参考文档（历史变更记录由 Git 历史承载）。
 
-| 文件 | 什么时候看 |
+| 文档 | 内容 |
 |---|---|
-| [project-structure.md](project-structure.md) | 目录分层、依赖方向、模块归属与硬约定 |
-| [damage-formula.md](damage-formula.md) | 伤害计算十个乘区与三条公式（附 [公式图](diagrams/damage-formula.svg)） |
-| [db-schema.md](db-schema.md) | `combat.db` 22 张表与 4 个视图关系（附 [ER 图](diagrams/db-schema.mmd)） |
-| [routine-syntax.md](routine-syntax.md) | 剧本语法、闸门、缓冲与并行轨判定规则 |
-| [config.md](config.md) | `data/config.json` 字段说明与手感时长调校 |
-| [build.md](build.md) | PyInstaller 打包流程与发布目录布局 |
-| [design-decisions.md](design-decisions.md) | 核心设计取舍与外部参照物许可边界 |
-| [known-issues.md](known-issues.md) | 当前已知局限与后续演进方向 |
-
-## 文档维护原则
-
-1. **代码是事实，文档是解释**：路径、字段与模块名必须与当前代码一致，不留历史流水账。
-2. **变更历史走 Git**：不再单独堆叠按版本的历史 changelog 文档。
+| [project-structure.md](project-structure.md) | 顶层目录树、五层架构与严格模块依赖边界 |
+| [damage-formula.md](damage-formula.md) | 鸣潮完整伤害公式与十乘区定义（配图：[damage-formula.svg](diagrams/damage-formula.svg)） |
+| [db-schema.md](db-schema.md) | `combat.db` 与 `user.db` 表结构、视图与数据口径（配图：[db-schema.mmd](diagrams/db-schema.mmd)） |
+| [routine-syntax.md](routine-syntax.md) | 剧本黑话语法、动作类型与手势判定规则 |
+| [config.md](config.md) | `data/config.json` 配置项与手感参数说明 |
+| [build.md](build.md) | Windows 打包流程（`build.bat`）与发布自检 |
+| [known-issues.md](known-issues.md) | 当前已知局限与下一阶段演进方向 |

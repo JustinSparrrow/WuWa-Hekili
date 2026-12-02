@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QLabel,
 
 import app.ui.theme as theme
 from app.ui.frame import GlassWindow, SectionTitle
-from modules.hekili.utils.paths import project_root, repo_root
+from modules.storage.connection import data_dir, repo_root
 
 
 # ================================================================ 常量

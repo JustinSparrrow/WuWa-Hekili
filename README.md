@@ -44,10 +44,11 @@
 | `modules/axis/` 合轴沙盘 | **可用** | 双时钟排轴沙盘、官方解包协奏/回能、账号同步充能、Buff 覆盖轨、动作校正台与伤害账本，见 [axis/README.md](modules/axis/README.md) |
 | `modules/storage/` 数据层 | **可用** | `combat.db`（22 表 4 视图）+ 独立隐私库 `user.db` + 跨模块契约，见 [storage/README.md](modules/storage/README.md) |
 | `modules/report/` 静态报表 | **可用** | 交互式角色/图鉴/延奏 HTML 报表，见 [report/README.md](modules/report/README.md) |
-| `pipelines/` 数据管线 | **可用** | 配表抓取建库、图标素材工坊与库街区账号同步，见 [pipelines/README.md](pipelines/README.md) |
+| `pipelines/` 数据与更新管线 | **可用** | 一键版本持续更新（含社区滞后源保留与提醒）、配表/帧数/图标抓取与库街区同步，见 [pipelines/README.md](pipelines/README.md) |
 
-- **发布版**：v2.3（源码主干已完成模块化重构、配装计算精度修复与合轴沙盘升级，可从源码运行或执行 `build.bat` 打包）。
-- **测试**：444 项（`storage` / `calc` / `axis` / `hekili` / `integration`），见 [tests/README.md](tests/README.md)，打包前自动全跑。
+- **版本持续更新**：鸣潮更新新版本后，直接运行 `python -m pipelines.updater` 即可自动检测并增量同步配表、Wiki、图标与社群帧数；社区尚未更新的部分会自动保留旧数据并输出缺口提醒（`--status` 可离线秒查）。
+- **发布版**：v2.3（源码主干已完成模块化重构、配装计算精度修复、合轴沙盘升级与版本持续更新模块，可从源码运行或执行 `build.bat` 打包）。
+- **测试**：450+ 项（`storage` / `calc` / `axis` / `hekili` / `updater` / `integration`），见 [tests/README.md](tests/README.md)，打包前自动全跑。
 - **已知局限与下一步**：见 [docs/known-issues.md](docs/known-issues.md)。
 
 ---
@@ -112,7 +113,7 @@ python main.py
 | 轴怎么写（黑话语法、判定规则、时间轴原理） | [docs/routine-syntax.md](docs/routine-syntax.md) |
 | `config.json` 每个字段什么意思、时长怎么调准 | [docs/config.md](docs/config.md) |
 | 怎么打包、产物布局为什么不能改 | [docs/build.md](docs/build.md) |
-| 为什么不做读内存 / 屏幕识别 / 每角色一个类 | [docs/design-decisions.md](docs/design-decisions.md) |
+| 项目目录结构与模块依赖边界 | [docs/project-structure.md](docs/project-structure.md) |
 | 已知局限与后续演进方向 | [docs/known-issues.md](docs/known-issues.md) |
 | 伤害公式（增伤、加深、防御、抗性怎么乘） | [docs/damage-formula.md](docs/damage-formula.md) |
 | 数据库表与视图结构 | [docs/db-schema.md](docs/db-schema.md) |
