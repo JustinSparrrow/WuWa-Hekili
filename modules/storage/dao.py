@@ -1662,3 +1662,27 @@ def load_hit_resources() -> dict[str, dict[tuple[str, str], tuple[float, float]]
     """全角色官方解包命中回能与命中协奏（转交 `storage.raw_hits` 统一出口）。"""
     from .raw_hits import load_hit_resources as _load
     return _load()
+
+
+_FRAMES_CACHE: dict | None = None
+
+
+def load_community_frames() -> dict[str, dict[str, dict]]:
+    """
+    读取社群 60fps 帧数表（`data/combat/frames_community.json`）。
+    返回 `{角色中文名: {"slot|label": {"cast_ms", "anim_ms", "can_quickswap", "ability"}}}`。
+    """
+    global _FRAMES_CACHE
+    if _FRAMES_CACHE is not None:
+        return _FRAMES_CACHE
+    from .connection import data_dir
+    path = data_dir() / "combat" / "frames_community.json"
+    if not path.is_file():
+        _FRAMES_CACHE = {}
+        return _FRAMES_CACHE
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        _FRAMES_CACHE = raw.get("characters") or {}
+    except (OSError, json.JSONDecodeError):
+        _FRAMES_CACHE = {}
+    return _FRAMES_CACHE

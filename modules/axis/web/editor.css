@@ -268,6 +268,11 @@ details[open]>summary:before{transform:rotate(90deg)}
 .btag.lost{border-color:rgba(228,87,76,.6);background:rgba(228,87,76,.14);color:#F3A09A}
 .btag.act{border-color:rgba(232,200,140,.45);background:rgba(232,200,140,.10);color:var(--gold)}
 .btag.ft{border-color:rgba(177,140,255,.5);background:rgba(177,140,255,.14);color:#D5C2FF}
+.btag.trig{border-color:rgba(91,200,255,.45);background:rgba(91,200,255,.12);color:#9ADDFB}
+.lrow.buff.idle .lab{color:#5A6270}
+.bbar.untrig{position:relative;display:inline-flex;align-items:center;height:18px;top:3px;left:6px;
+             padding:0 8px;border-radius:4px;font-size:10px;color:#6E7787;
+             border:1px dashed rgba(110,119,135,.38);background:rgba(110,119,135,.06);white-space:nowrap}
 .menu button.danger{color:#F08C84}
 .menu button.danger:hover{background:rgba(228,87,76,.16);color:#FFACA6}
 /* 账号练度同步按钮与定制卡片 */

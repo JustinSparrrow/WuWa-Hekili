@@ -145,6 +145,40 @@ class TestCatalogAndTemplates(unittest.TestCase):
         self.assertIn("透视", sanhua)
         self.assertEqual(sanhua["透视"]["max"], 2.0)
 
+    def test_energy_triggers_mornye_and_weapons(self):
+        """固有技能与已装备武器的协奏/回能触发器能正确覆盖莫宁等全角色，且精确还原莫宁 100 协奏。"""
+        from modules.axis import triggers as TR
+        # 莫宁：固有·蓝图(变奏+20, 广域普攻3+20) + 异响空灵 R5(E+16)
+        up = {"chain": 0, "weapon": "异响空灵", "weapon_refine": 5}
+        ts = TR.extract_char_energy_triggers("莫宁", up)
+        self.assertTrue(any(t["source"] == "passive" and t["trigger_type"] == "intro" and t["amount"] == 20.0 for t in ts))
+        self.assertTrue(any(t["source"] == "passive" and t["trigger_type"] == "action" and "广域观测模式第三段" in t["trigger_match"] and t["amount"] == 20.0 for t in ts))
+        self.assertTrue(any(t["source"] == "weapon" and t["trigger_type"] == "skill" and t["resource"] == "concerto" and t["amount"] == 16.0 for t in ts))
+
+        # 验证截图同一套莫宁连招（裸切 A1 A2 A3 位势转换 R E 广域A1 A2 A3 反演）
+        # 动作本身 72.09 + 固有《蓝图》广域A3(+20) + 异响空灵R5 E(+16) = 108.09 >= 100
+        ch = catalog.character_payload("Mornye", inline=False)["character"]
+        by_key = {(it["slot"], it["label"]): it for cat in ch["cats"] for it in cat["items"]}
+        combo = [
+            ("basic", "普攻第一段"), ("basic", "普攻第二段"), ("basic", "普攻第三段"),
+            ("forte", "重击·位势转换"),
+            ("ult", "技能"), ("skill", "分布式阵列"),
+            ("basic", "普攻·广域观测模式第一段"), ("basic", "普攻·广域观测模式第二段"), ("basic", "普攻·广域观测模式第三段"),
+            ("forte", "重击·反演"),
+        ]
+        base_conc = sum(by_key[k]["concert"] for k in combo)
+        self.assertAlmostEqual(base_conc, 72.09, places=2)
+        self.assertGreaterEqual(base_conc + 20.0 + 16.0, 100.0)
+
+    def test_community_frames_loaded(self):
+        """社群 60fps 帧数表已加载并自动注入 cast_ms / anim_ms。"""
+        from modules.storage import dao
+        frames = dao.load_community_frames()
+        self.assertGreaterEqual(len(frames), 30)
+        ch = catalog.character_payload("Mornye", inline=False)["character"]
+        framed = [it for cat in ch["cats"] for it in cat["items"] if it.get("dur_src") in ("frame", "obs")]
+        self.assertGreaterEqual(len(framed), 10)
+
     def test_fast_boot_payload_is_lightweight(self):
         """服务首屏轻量包只传目录与头像 URL，不含全量动作树，体积远小于离线包。"""
         boot = catalog.build_boot_payload()

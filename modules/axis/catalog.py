@@ -21,6 +21,7 @@ from urllib.parse import quote
 
 from modules.axis import buffs as B
 from modules.axis import forte as F
+from modules.axis import triggers as TR
 from modules.storage import dao
 from modules.storage.connection import (
     avatars_dir,
@@ -430,12 +431,33 @@ def _strip_internal(item: dict) -> dict:
     return item
 
 
+_ECHO_NAME_INDEX: dict[str, str] | None = None
+
+
+def _echo_id_by_name(name_cn: str) -> str:
+    """按声骸中文名查 `data/icons/echoes/_index.json` 返回 `game_id`。"""
+    global _ECHO_NAME_INDEX
+    if _ECHO_NAME_INDEX is None:
+        idx_path = os.path.join(ECHO_ICON_DIR, "_index.json")
+        if os.path.isfile(idx_path):
+            try:
+                import json
+                with open(idx_path, encoding="utf-8") as f:
+                    _ECHO_NAME_INDEX = json.load(f)
+            except Exception:                    # noqa: BLE001
+                _ECHO_NAME_INDEX = {}
+        else:
+            _ECHO_NAME_INDEX = {}
+    return _ECHO_NAME_INDEX.get(name_cn or "", "")
+
+
 def _echo_icon(pool: _Icons, up: dict | None, fallback_path: str) -> int:
     """
     角色当前穿戴主声骸的图标：
-    1. 优先用本地已缓存的 `data/icons/echoes/<phantomId>.png`
-    2. 服务模式下（`inline=False`）且账号库有 `main_echo_id` + `main_echo_icon_url`，走 `/api/echo_icon?id=<pid>` 按需下载并缓存
-    3. 兜底用通用声骸图标 `data/icons/general/echo/echo.png`
+    1. 优先用本地 `data/icons/echoes/<phantomId>.png`（全库 187 张已批量抓取）
+    2. 其次按 `main_echo` 中文名查 `_index.json` 映射到本地 `<game_id>.png`
+    3. 其次服务模式下走 `/api/echo_icon?id=<pid>` 按需下载
+    4. 兜底用通用声骸图标 `data/icons/general/echo/echo.png`
     """
     if up:
         pid = str(up.get("main_echo_id") or "").strip()
@@ -443,8 +465,13 @@ def _echo_icon(pool: _Icons, up: dict | None, fallback_path: str) -> int:
             local = os.path.join(ECHO_ICON_DIR, f"{pid}.png")
             if os.path.isfile(local):
                 return pool.add(local, 44)
-            if not pool._inline and up.get("main_echo_icon_url"):
-                return pool.add_url(f"/api/echo_icon?id={pid}")
+        gid = _echo_id_by_name(up.get("main_echo") or "")
+        if gid:
+            local = os.path.join(ECHO_ICON_DIR, f"{gid}.png")
+            if os.path.isfile(local):
+                return pool.add(local, 44)
+        if pid.isdigit() and not pool._inline and up.get("main_echo_icon_url"):
+            return pool.add_url(f"/api/echo_icon?id={pid}")
     return pool.add(fallback_path, 44) if fallback_path else -1
 
 
@@ -469,6 +496,7 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
         if clean:
             concert_by_label[clean] = v
     raw_hits = dao.load_hit_resources().get(c.name_cn, {})
+    comm_frames = dao.load_community_frames().get(c.name_cn, {})
 
     cats: dict[str, dict] = {}
     moved: dict[str, list] = {}
@@ -525,7 +553,15 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
                 "hidden": _truthy(o.get("hidden", "")),
                 "edited": bool(o),
             }
+            cf = comm_frames.get(key)
+            if cf:
+                item["cast_ms"] = cf["cast_ms"]
+                item["anim_ms"] = cf["anim_ms"]
+                item["can_quickswap"] = cf["can_quickswap"]
+                item["dur_src"] = "frame"
             obs_item = _obs_of(obs_skill, obs_param, slot, a.label)
+            if "cast_ms" in obs_item or "anim_ms" in obs_item:
+                item["dur_src"] = "obs"
             if "concert" in obs_item:
                 item["concert_src"] = "obs"
             if "energy" in obs_item:
@@ -668,6 +704,7 @@ def _character_entry(c, conn, pool: _Icons, include_hidden: bool = False,
         "account": up or None,
         "buffs": B.extract_char_buffs(c.name_cn, up, conn=conn),
         "forte": list(F.extract_forte_gauges(c.name_cn)),
+        "triggers": TR.extract_char_energy_triggers(c.name_cn, up, conn=conn),
         "avatar": pool.add(_avatar_path(icon_en), 72),
         "loaded": True,
         "cats": ordered,
@@ -739,6 +776,7 @@ def build_boot_payload(durations: dict | None = None,
                 "account": up or None,
                 "buffs": [],
                 "forte": [],
+                "triggers": [],
                 "avatar": pool.add(_avatar_path(icon_en), 72),
                 "loaded": False,
                 "cats": [],

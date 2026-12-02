@@ -15,6 +15,7 @@
 | `wiki_spider.py` | 抓取角色基础档案（元素、武器、稀有度）至 `db/characters.json` 与 `db/name_map.json` |
 | `bili_playbook.py` | B 站攻略视频字幕/转写采集至 `data/combat/playbook/` |
 | `build_combat_db.py` | 从 `data/combat/_raw/` 重建 `data/combat.db`（22 表 4 视图 + 静态词条池） |
+| `frame_importer.py` | 从社群 60fps 帧数表（WuwaLAB）同步角色动作占场/动画时长至 `data/combat/frames_community.json` |
 | `routine_indexer.py` | 扫描 `data/configs/routines/` 同步剧本索引至 `combat.db` |
 | `gen_review_page.py` | 生成数据核对网页 |
 | `db/` | 开发期角色映射表（`characters.json` / `code_map.json` / `name_map.json`） |
@@ -23,6 +24,7 @@
 | 文件 | 职责 |
 |---|---|
 | `icon_refetch.py` | 按 `combat.db` 的 `skill.icon` 批量下载官方扁平技能图标至 `data/icons/skills/` |
+| `echo_icon_fetcher.py` | 按 `combat.db` 的 `echo.icon` 批量下载全量 187 个声骸图标至 `data/icons/echoes/` |
 | `icon_indexer.py` | 扫描 `data/icons/` 建立 `skill_icon` 索引与覆盖报告 |
 | `avatar_fetcher.py` | 从库街区 Wiki 下载角色头像至 `data/icons/avatars/<英文名>.png` |
 | `window.py` | 素材工坊 GUI（隔离 `cv2` 依赖，从录像框选 8 个 ROI 按 `1~8` 裁切入库；由外壳 `app/pages/hekili_page.py` 按需打开） |

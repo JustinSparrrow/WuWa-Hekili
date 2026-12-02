@@ -430,12 +430,40 @@ function simulate(){
   const cd = +CFG.swap_cd_ms || 1000;
   let bad = 0, warn = 0;
 
-  // ---- Buff 生命周期状态 ----
-  // activeBuffs: [{uid, key, ownerSlot, targetSlot, name, summary, scope, source,
-  //                start, end, origEnd, clearOnSwap, cutReason}]
+  // ---- Buff 生命周期状态 & 协奏/回能触发器冷却表 ----
   let activeBuffs = [];
   const buffSpans = [];
   let buffSeq = 0;
+  const trigCooldown = {};     // {slot + ':' + trig.id: nextAvailableMs}
+
+  function applyEnergyTriggers(slot, atMs, actType, actFull, nextSlot){
+    const c = P.characters[team[slot]];
+    if (!c) return [];
+    const fired = [];
+    (c.triggers || []).forEach(tr => {
+      let hit = false;
+      if (tr.trigger_type === 'action' && tr.trigger_match) {
+        hit = actFull.includes(tr.trigger_match);
+      } else {
+        hit = (tr.trigger_type === actType);
+      }
+      if (!hit) return;
+      const ck = `${slot}:${tr.id}`;
+      if (tr.cooldown_ms > 0 && (trigCooldown[ck] || -1e9) > atMs + 1) return;
+      if (tr.cooldown_ms > 0) trigCooldown[ck] = atMs + tr.cooldown_ms;
+      const tgt = (tr.target === 'next' && nextSlot >= 0) ? nextSlot : slot;
+      if (tr.resource === 'concerto') {
+        conc[tgt] = Math.min(100, (conc[tgt] || 0) + (+tr.amount || 0));
+      } else if (tr.resource === 'energy') {
+        // 武器/固有/共鸣链回复的共鸣能量同样受目标角色共鸣效率或直接加算（按实测固定能量不二次分摊给后台）
+        const cf = charCfg(tgt);
+        const cap = cf.ult_cost || 125;
+        energy[tgt] = Math.min(cap, (energy[tgt] || 0) + (+tr.amount || 0));
+      }
+      fired.push(tr);
+    });
+    return fired;
+  }
 
   function triggerBuff(b, ownerSlot, targetSlot, atMs){
     if (!b.duration_ms || b.duration_ms <= 0) return null;
@@ -480,6 +508,9 @@ function simulate(){
     const prev = cur;
     const buffsGained = [];
     const buffsLost = [];
+    const triggersFired = [];
+    const actName = (s.action || s.label || '').replace(/伤害$/, '');
+    const stepActFull = ((s.action || '') + ' ' + (s.label || '')).replace(/伤害/g, '');
 
     // ---- 1) 先清理本步开始前已自然到期的 Buff ----
     const stillActive = [];
@@ -530,21 +561,24 @@ function simulate(){
       if (lastSwap > -1e8 && gap < cd - 1) {
         issues.push({level: 'bad', text: `切人CD 还差 ${fmt((cd - gap) / 1000)}s`});
       }
+      let introOk = false;
       if (s.type === 'intro') {
         const have = conc[prev] || 0;
         if (have < 99.5) {
           issues.push({level: 'bad', text: `协奏只有 ${Math.round(have)}/100，变奏打不出来`});
         } else {
           conc[prev] = have - 100;
+          introOk = true;
         }
-        // 变奏切人：触发离场角色 prev 的 outro 类 Buff（延奏 + 如轻云/逆光 5件套）
-        if (prev >= 0 && prev !== s.char) {
+        // 仅当协奏够 100 真正打出变奏时，才触发离场角色 prev 的延奏 Buff 与延奏回能（如折枝固有）
+        if (introOk && prev >= 0 && prev !== s.char) {
           charBuffs(prev).forEach(b => {
             if (b.trigger !== 'outro') return;
             const tgt = (b.scope === 'team' || b.scope === 'team_except_self') ? -1 : s.char;
             const sp = triggerBuff(b, prev, tgt, start);
             if (sp) buffsGained.push(sp);
           });
+          triggersFired.push(...applyEnergyTriggers(prev, start, 'outro', '', s.char));
         }
       }
       if ((busy[s.char] || 0) > start + 1) {
@@ -564,7 +598,6 @@ function simulate(){
     }
 
     // ---- 3) 触发当前动作的自身/全队 Buff ----
-    const actName = (s.action || s.label || '').replace(/伤害$/, '');
     charBuffs(s.char).forEach(b => {
       if (b.trigger === 'outro') return;
       let hit = false;
@@ -579,7 +612,7 @@ function simulate(){
       if (sp) buffsGained.push(sp);
     });
 
-    // ---- 4) 协奏 ----
+    // ---- 4) 协奏（动作本身 + 固有/武器/已解锁共鸣链触发） ----
     const cAdd = concertOf(s);
     if (cAdd) conc[s.char] = Math.min(100, (conc[s.char] || 0) + cAdd);
 
@@ -603,12 +636,15 @@ function simulate(){
         energy[slot] = Math.min(cap, (energy[slot] || 0) + baseEn * share * (cf.er || 1));
       });
     }
+    // 固有技能 / 已装备武器 / 已解锁共鸣链的协奏与回能特效（带独立 CD）
+    if (s.type !== 'swap') {
+      triggersFired.push(...applyEnergyTriggers(s.char, start, s.type, stepActFull, -1));
+    }
 
     // ---- 5.5) 共鸣回路（Forte Circuit）：自动时间回复 + 规则匹配 + 手工资源事件覆盖 ----
     const dtMs = Math.max(0, start - prevStart);
     prevStart = start;
     const forteDelta = {};
-    const stepActFull = ((s.action || '') + ' ' + (s.label || '')).replace(/伤害/g, '');
     forteDefs.forEach(fd => {
       const g = fd.g;
       let curVal = forte[fd.key] || 0;
@@ -692,6 +728,7 @@ function simulate(){
         name: x.name, ownerCn: x.ownerCn, summary: x.summary, durMs: x.origEnd - x.start,
       })),
       buffsLost,
+      triggersFired,
     });
     if (!isParallel) {
       cursor = start + cast;
@@ -986,35 +1023,68 @@ function renderForte(){
   });
 }
 
-// ---- Buff 覆盖泳道：每条被触发过的 Buff 一行，标清触发起点、持续覆盖与切人截断 ----
+// ---- Buff 覆盖泳道：列出当前配队全部已启用的 Buff（已触发显示色条，未触发灰显并标触发条件） ----
+const TRIG_CN = {
+  outro: '延奏切出', intro: '变奏入场', ult: '共鸣解放', skill: '共鸣技能',
+  heavy: '重击/蓄力', basic: '普攻', echo: '声骸技能', action: '特定招式',
+};
 function renderBuffs(){
   const host = el('#buffLanes');
   const head = el('#buffHead');
   if (!host) return;
   host.innerHTML = '';
   const spans = (SIM && SIM.buffSpans) || [];
-  if (head) head.style.display = (steps.length && spans.length) ? 'flex' : 'none';
-  if (!steps.length || !spans.length) return;
-
-  // 按 key 归并到同一条泳道（重复触发刷新显示在同一行）
+  // 先收集当前队伍 3 个角色全部已启用的 Buff，确保没触发的也一眼可见
   const groups = [];
   const byKey = {};
+  team.forEach((idx, slot) => {
+    if (idx === null) return;
+    const c = P.characters[idx];
+    charBuffs(slot).forEach(b => {
+      const gk = `${slot}:${b.name}`;
+      if (!byKey[gk]) {
+        byKey[gk] = {
+          label: `${c.cn}·${b.name}`,
+          def: b,
+          ownerCn: c.cn,
+          list: [],
+        };
+        groups.push(byKey[gk]);
+      }
+    });
+  });
   spans.forEach(sp => {
     const gk = `${sp.ownerSlot}:${sp.name}`;
     if (!byKey[gk]) {
-      byKey[gk] = {label: `${sp.ownerCn}·${sp.name}`, list: []};
+      byKey[gk] = {label: `${sp.ownerCn}·${sp.name}`, def: null, ownerCn: sp.ownerCn, list: []};
       groups.push(byKey[gk]);
     }
     byKey[gk].list.push(sp);
   });
 
+  if (head) head.style.display = (steps.length && groups.length) ? 'flex' : 'none';
+  if (!steps.length || !groups.length) return;
+
   const maxEnd = Math.max(SIM.total, 1);
   groups.forEach(g => {
     const row = document.createElement('div');
-    row.className = 'lrow buff';
-    row.innerHTML = `<div class="lab" title="${esc(g.label)}">${esc(g.label)}</div>
+    const untriggered = g.list.length === 0;
+    row.className = 'lrow buff' + (untriggered ? ' idle' : '');
+    const defTip = g.def
+      ? `${g.label}\n${g.def.summary} · ${fmt(g.def.duration_ms / 1000)}s\n触发条件：${g.def.trigger === 'action' && g.def.trigger_action ? g.def.trigger_action : (TRIG_CN[g.def.trigger] || g.def.trigger)}`
+      : g.label;
+    row.innerHTML = `<div class="lab" title="${esc(defTip)}">${esc(g.label)}</div>
       <div class="area" style="width:${CANVAS_W}px"></div>`;
     const area = row.querySelector('.area');
+    if (untriggered && g.def) {
+      const cond = g.def.trigger === 'action' && g.def.trigger_action
+        ? g.def.trigger_action : (TRIG_CN[g.def.trigger] || g.def.trigger);
+      const pill = document.createElement('div');
+      pill.className = 'bbar untrig';
+      pill.textContent = `未触发（需 ${cond}）· ${g.def.summary}`;
+      pill.title = defTip;
+      area.appendChild(pill);
+    }
     g.list.forEach(sp => {
       const clampedEnd = Math.min(sp.end, maxEnd);
       const dur = Math.max(0, clampedEnd - sp.start);
@@ -1125,6 +1195,10 @@ function renderInsp(){
         const dTxt = dv ? ` (${dv > 0 ? '+' : ''}${fmt(dv)})` : '';
         forteBadges.push(`<span class="btag ft">${esc(fd.charCn)}·${esc(fd.g.name)} ${fmt(v)}/${fd.g.max}${dTxt}</span>`);
       }
+    });
+    (simRow.triggersFired || []).forEach(tr => {
+      const rcn = tr.resource === 'concerto' ? '协奏' : '能量';
+      buffBadges.push(`<span class="btag trig" title="${esc(tr.summary)}">⚡ ${esc(tr.name)} ${rcn}+${tr.amount}</span>`);
     });
     (simRow.buffsGained || []).forEach(b => {
       buffBadges.push(`<span class="btag gain" title="${esc(b.summary)}">▲ 触发 ${esc(b.ownerCn)}·${esc(b.name)} (${fmt(b.durMs / 1000)}s)</span>`);
