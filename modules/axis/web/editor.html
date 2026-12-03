@@ -34,9 +34,10 @@
     <div class="tl" id="tlBox">
       <div class="tl-tools">
         <span class="zl">缩放</span>
-        <button class="zbtn" data-z="60">0.5×</button>
-        <button class="zbtn on" data-z="120">1×</button>
-        <button class="zbtn" data-z="240">2×</button>
+        <input id="zoomRange" class="zrange" type="range"
+               min="0.1" max="2" step="0.05" value="1"
+               title="0.1× – 2× · 越往右时间轴越宽，滚轮可微调">
+        <span id="zoomVal" class="zval" title="点击回到 1×">1.00×</span>
         <span class="sep"></span>
         <label class="tin">目标 <input id="loopTarget" type="number" step="0.5" min="1"></label>
         <label class="tin">切人CD <input id="swapCd" type="number" step="50" min="0"></label>

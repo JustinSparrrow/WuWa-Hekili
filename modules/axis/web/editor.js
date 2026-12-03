@@ -8,6 +8,9 @@ let curName = '';
 let aliases = {};               // 槽位简称 {"1":"赞"} —— 丢了悬浮窗就显示槽位号
 let sel = -1;
 let zoom = 120;                 // 1 秒 = 多少像素。以前压成一屏，每步 11px
+//: 缩放条范围。1× = 120px/秒，所以 0.1×=12px、2×=240px
+const ZOOM_MIN = 0.1, ZOOM_MAX = 2, ZOOM_STEP = 0.05, ZOOM_BASE = 120;
+let zoomMult = 1;               // 当前倍数（zoom 由它派生）
 let SIM = null;
 //: 轴级配置（跟着这条轴存进 sandbox 块）
 let CFG = {
@@ -762,9 +765,12 @@ function simulate(){
 // ============================================================ 画时间轴
 function px(ms){ return ms / 1000 * zoom; }
 function tickStep(){
-  if (zoom >= 200) return 500;
-  if (zoom >= 110) return 1000;
-  return 2000;
+  // 连续缩放后不能再按固定档位判：挑一个「刻度间距 ≥70px」的最小步长，
+  // 否则拉到 0.1× 时 2s 一格也就 24px，秒数标签会糊成一团
+  for (const t of [500, 1000, 2000, 5000, 10000, 20000, 30000, 60000]) {
+    if (px(t) >= 70) return t;
+  }
+  return 60000;
 }
 function rulerHTML(W){
   const t = tickStep();
@@ -2258,13 +2264,26 @@ el('#swapCd').addEventListener('change', e => {
   CFG.swap_cd_ms = Number.isFinite(v) ? Math.max(0, v) : 1000;
   render();
 });
-document.querySelectorAll('.zbtn').forEach(b => {
-  b.onclick = () => {
-    zoom = +b.dataset.z;
-    document.querySelectorAll('.zbtn').forEach(x => x.classList.toggle('on', x === b));
-    render();
-  };
-});
+// 缩放：0.1× ~ 2× 连续可调。拖的时候以「视口中心那一刻」为锚重新定位，
+// 否则每改一次 zoom 内容宽度就变，视野会被拽回轴头
+function setZoomMult(m){
+  m = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(m / ZOOM_STEP) * ZOOM_STEP));
+  m = Math.round(m * 100) / 100;
+  const sc = el('#tlScroll');
+  const centerMs = sc ? Math.max(0, (sc.scrollLeft + sc.clientWidth / 2 - LAB) / zoom * 1000) : 0;
+  zoomMult = m;
+  zoom = ZOOM_BASE * m;
+  el('#zoomRange').value = m.toFixed(2);
+  el('#zoomVal').textContent = m.toFixed(2) + '×';
+  render();
+  if (sc) sc.scrollLeft = Math.max(0, LAB + px(centerMs) - sc.clientWidth / 2);
+}
+el('#zoomRange').addEventListener('input', e => setZoomMult(+e.target.value));
+el('#zoomRange').addEventListener('wheel', e => {   // 悬停滑杆滚轮也能微调
+  e.preventDefault();
+  setZoomMult(zoomMult + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
+}, { passive: false });
+el('#zoomVal').onclick = () => setZoomMult(1);      // 点倍数复位
 // 悬停任意时间点看快照 + 竖线
 el('#canvas').addEventListener('mousemove', e => {
   if (!steps.length) return;

@@ -1,151 +1,159 @@
-# WuWa_Hekili · 鸣潮连招提示器
+# WuWa Hekili · 鸣潮实战连招提示与合轴沙盘工具箱
 
-一个给《鸣潮》用的 [Hekili](https://www.curseforge.com/wow/addons/hekili) 式悬浮窗。
-**它不替你按键**，只在屏幕上告诉你下一步按哪个键、现在能不能按。
+<p align="center">
+  <b>零读内存 · 零注入游戏进程 · 开源透明的鸣潮一站式战斗辅助工具</b><br>
+  实时连招悬浮窗（Hekili 风格） · 可视化合轴沙盘 · 十乘区配装计算器 · 一键版本持续更新
+</p>
 
-动作游戏里"我按了键"和"角色打出动作"从来不是一件事：角色有前摇、判定、后摇，
-动作播完之前游戏要么把输入暂存、要么直接丢弃。所以这个工具做的不是"记录你按了什么"，
-而是给每一次按键配一个**和游戏时间线对齐的模型** —— 提示慢了半拍会拖节奏，
-快了会抢在角色前面，这两件事它都得能调。
-
-![演示](docs/images/demo-v1.png)
-
-> 上图是 v1.0 的四格界面，现在的胶囊面板已经完全不一样了，留图只为说明形态。
+> **安全声明**：本项目仅通过系统输入事件监听键鼠 / 手柄按键，**不读取游戏内存、不注入游戏进程、不识别游戏画面、不修改游戏文件**。全部源码开源可审，所有数据存储在本地。
 
 ---
 
-## 项目内容
+## 一、核心功能一览
 
-- **悬浮窗**：一整块胶囊面板，左边角色头像 + 元素徽记，右边四格时间轴，
-  最右侧是「启动轴 24/49 / 切 · 琳奈 / 长按 0.5s」这类当前状态。
-  圆角、玻璃、噪点、金色描边全部 QPainter 自绘，不用 QtWebEngine（省 100MB）。
-- **预输入 / 连按 / 并行**：按早了先存着等闸门开，狂按 5 下只推 1 格，
-  蓄力中可以在第二条时间轴上插入声骸 —— 三件事都有独立的可调参数。
-- **长短按区分**：普攻与重击共用一个攻击键，按按住时长区分，松手瞬间判定，零待机开销。
-- **双轴**：自动区分「启动轴」与「循环轴」，启动完无缝进循环。
-- **剧本用一行字符串写**：`a e r q z / a2 e3+ / z&q / r! / a{620}`，
-  解析带行列号诊断，认识不了的字符会报错而不是静默消失。
-- **配装计算**：61 角色 / 98 武器 / 187 声骸入库，命令行算完整伤害链
-  （增伤、加深、防御、抗性、暴击期望），网页拉表对比武器与面板。
-- **素材工坊**：自己录了像就自己补素材，打开录像、框 8 个区域、停在关键帧按 `1`~`8` 自动裁切入库。
-- **夜间 / 日间双主题**：夜间墨黑玻璃 + 香槟金（打游戏用），日间冷灰蓝白 + 钢蓝（录屏调轴用）。
+### 1. 桌面主控台（日 / 夜双主题）
+统一管理战斗轴、一键启动实战悬浮窗、打开浏览器合轴沙盘、生成交互式配装报表与同步库街区账号数据。
 
-自带 531 张图标（技能 + 头像）、61 个角色档案（元素、武器、星级零缺失）。
+![桌面主控台](docs/images/main-window.png)
 
----
+### 2. 极简实时连招悬浮窗（`modules/hekili`）
+模仿魔兽世界 Hekili 插件的横向 4 格队列（`[历史] [当前] [下一个] [未来]`），只保留最核心的技能图标与右下角键鼠 / 手柄按键帽，不遮挡视野、不喧宾夺主；支持夜间金框 / 日间蓝框双主题、长短按手势判定、同键时间闸门、预输入缓冲以及蓄力期间并行插声骸的第二时间轨。
 
-## 更新现状
+![极简悬浮窗双主题预览](docs/images/overlay-preview.png)
 
-| 模块 | 状态 | 说明 |
-|---|---|---|
-| `app/` 桌面外壳 | **可用** | 主窗口、导航、共享 UI 与模块装配，见 [app/README.md](app/README.md) |
-| `modules/hekili/` 实时连招提示 | **可用** | 悬浮窗、并行双轨、长短按与设置窗口，见 [hekili/README.md](modules/hekili/README.md) |
-| `modules/calc/` 配装计算 | **可用** | 十乘区伤害链、武器/套装对比与组队收益，见 [calc/README.md](modules/calc/README.md) |
-| `modules/axis/` 合轴沙盘 | **可用** | 双时钟排轴沙盘、官方解包协奏/回能、账号同步充能、Buff 覆盖轨、动作校正台与伤害账本，见 [axis/README.md](modules/axis/README.md) |
-| `modules/storage/` 数据层 | **可用** | `combat.db`（22 表 4 视图）+ 独立隐私库 `user.db` + 跨模块契约，见 [storage/README.md](modules/storage/README.md) |
-| `modules/report/` 静态报表 | **可用** | 交互式角色/图鉴/延奏 HTML 报表，见 [report/README.md](modules/report/README.md) |
-| `pipelines/` 数据与更新管线 | **可用** | 一键版本持续更新（含社区滞后源保留与提醒）、配表/帧数/图标抓取与库街区同步，见 [pipelines/README.md](pipelines/README.md) |
+### 3. 可视化合轴沙盘（`modules/axis`）
+在浏览器中拖拽任意角色招式编排 25s / 30s 循环轴，所见即所得，一键保存即变为实战剧本：
+- **社群 60fps 真实帧数**：接入 WuwaLAB 社群帧数表（已自动扣除大招 / 处决 `timeStop` 时停帧，47 角色 868 条招式），支持玩家实测覆盖、60fps 帧数换算与三击秒表；
+- **完整能量与机制推演**：官方解包命中协奏 / 基础回能 + 固有技能 / 已装备武器（按真实精炼 R1~R5）/ 已解锁共鸣链带 CD 触发器 + 前台 100% / 后台 50% × 真实共鸣效率回能；
+- **全角色共鸣回路轨 & 全队 Buff 覆盖轨**：自动提取 55/61 角色共鸣回路槽位；同屏展示全队全部 Buff（已触发显示色条与切人切断红虚线，未触发灰显并标明触发条件）；
+- **个人账号练度定制**：顶栏一键同步库街区账号，自动带入每个角色的真实共鸣效率、共鸣链、武器、套装与**实际穿戴的主声骸图标/技能**，伤害账本支持在「我的实装练度」与「裸装对比」间一键切换。
 
-- **版本持续更新**：鸣潮更新新版本后，直接运行 `python -m pipelines.updater` 即可自动检测并增量同步配表、Wiki、图标与社群帧数；社区尚未更新的部分会自动保留旧数据并输出缺口提醒（`--status` 可离线秒查）。
-- **发布版**：v2.3（源码主干已完成模块化重构、配装计算精度修复、合轴沙盘升级与版本持续更新模块，可从源码运行或执行 `build.bat` 打包）。
-- **测试**：450+ 项（`storage` / `calc` / `axis` / `hekili` / `updater` / `integration`），见 [tests/README.md](tests/README.md)，打包前自动全跑。
-- **已知局限与下一步**：见 [docs/known-issues.md](docs/known-issues.md)。
+![合轴沙盘界面](docs/images/axis-sandbox.png)
+
+### 4. 十乘区配装与伤害计算器（`modules/calc` + `modules/report`）
+覆盖 61 个角色、94 把武器、187 个声骸与 25 套合鸣效果；完整实现直伤、偏谐（震谐 / 集谐 / 骇破）与异常效应三条伤害公式，支持单段伤害明细溯源、武器/声骸对比、组队留一法收益分析，并可生成离线静态 HTML 图鉴与角色配装交互网页。
 
 ---
 
-## 快速开始
+## 二、快速开始与完整使用说明
 
-### 一、直接用发布包
+### 方式 A：直接运行发布版 EXE（推荐普通玩家）
+1. 在 [Releases](../../releases) 下载最新的 `WuWa_Hekili_v3.0_win64.zip` 并解压到任意**无中文特殊符号**的目录；
+2. 双击运行 **`WuWa_Hekili.exe`**（Windows 会弹出 UAC 管理员权限确认，请点「是」——否则鸣潮窗口在前台时系统会拦截全局按键事件）；
+3. 首次运行会在 `exe` 同级 `data/` 下自动生成 `config.json`（个人键位与手感配置）。
 
-1. 到 [Releases](https://github.com/JustinSparrrow/WuWa-Hekili/releases) 下载 `WuWa_Hekili_v2.3_win64.zip`
-2. 解压到一个独立目录（比如 `D:\Games\WuWa_Hekili`）。升级时只覆盖 `WuWa_Hekili.exe`
-   和 `_internal/`，`config.json` 与 `configs/routines/` 是你自己的东西，留在原处
-3. 右键 `WuWa_Hekili.exe` →「以管理员身份运行」（原因见下方注意事项）
-4. 首次运行会在 exe 旁边生成 `config.json`
-
-跑起来之后路径都一样：主界面 →「连招提示」→ 选一条轴 →「开始」，悬浮窗出现在屏幕上方。
-游戏记得先改成无边框窗口（见注意事项第 2 条），不然它被游戏画面挡住了。
-
-### 二、从源码运行
-
-要求 **Windows 10 / 11** + **Python 3.11 及以上**（numpy 2.x 从 3.11 起才有 wheel）。
+### 方式 B：从源码运行（推荐开发者 / 需要一键库街区同步与版本更新）
+环境要求：**Windows 10/11 + Python 3.11+**（推荐使用 conda 环境）。
 
 ```bash
-git clone https://github.com/JustinSparrrow/WuWa-Hekili.git
-cd WuWa-Hekili
+git clone <你的仓库地址>
+cd WuWa_Hekili
 pip install -r requirements.txt
 python main.py
 ```
 
-`python main.py` 要在**管理员终端**里跑。用 VS Code / PyCharm 调试时，编辑器本身也要以管理员身份启动 ——
-子进程继承父进程权限，光在编辑器里点「以管理员身份运行脚本」没有用。
+---
 
-要自己打包 exe：`build.bat`（会自动跑 371 项测试，不过就不出包）。细节见 [docs/build.md](docs/build.md)。
+### 分步使用指南
+
+#### Step 1 · 绑定键位与选择设备
+- 在主窗口进入 **「连招提示」→ 右侧「按键绑定」**（或右键悬浮窗 →「按键设置」）；
+- 选择你的操作设备（**键鼠** 或 **Xbox 手柄**），核对普攻、共鸣技能、共鸣解放、声骸、跳跃、闪避、切人 1/2/3 与处决按键，保存即刻生效。
+
+#### Step 2 · 同步个人账号练度（可选，源码版支持一键同步）
+- 进入主窗口 **「账号数据」** 页，按页面指引从库街区获取 6 位短信验证码完成 App 端登录，点「同步数据」即可将你的角色面板、共鸣链、武器与 5 件声骸写入本地隐私库 `data/user.db`（已加入 `.gitignore`，绝不上传）；
+- 同步完成后，打开合轴沙盘顶栏点 **「账号练度」**，即可直接套用真实共鸣效率、主声骸图标与实装伤害账本。
+
+#### Step 3 · 在合轴沙盘里排轴 / 改轴
+1. 在主窗口 **「连招提示」** 页点击 **「新建轴」** 或选中一条轴点 **「编辑这条轴」**，浏览器会自动打开本地合轴沙盘（也可独立运行 `python tools/open_axis_editor.py`）；
+2. 左侧点 **「＋ 选择配队」** 选好 3 名角色，把动作从左栏拖到右侧泳道末尾即可追加，下方表格拖行调整顺序，双击方块或右键删除；
+3. 观察时间轴下方 4 条实时辅助轨：
+   - **资源 / 能量**：核对每轮切人前协奏是否满 `100`、大招能量是否循环；
+   - **共鸣回路**：核对同步率 / 焰光 / 离火 / 实论数据等专属回路余额；
+   - **Buff 覆盖**：检查延奏 / 大招 / 武器 / 套装 / 处决增伤是否覆盖到主 C 爆发期，以及是否因提前切人被红虚线切断；
+4. 点顶栏 **「保存到项目」**，回到主窗口即自动出现在剧本列表中。
+
+#### Step 4 · 实战启动连招悬浮窗
+1. 在 **「连招提示」** 页选中目标轴，点击 **「开始实战」**（或双击列表项）；
+2. 悬浮窗出现后可左键拖动到屏幕顺眼的位置（位置会自动记住），右键菜单可随时切换 **夜间 / 日间模式** 或返回主菜单；
+3. 切入鸣潮游戏窗口，按提示逐格按键即可自动丝滑推进：
+   - **长按 / 重击**：按住超过阈值后松手推进，按太短会红框抖动提醒；
+   - **回退**：实战打乱节奏时按回退键即可退回上一步重新对齐。
+
+#### Step 5 · 命令行配装计算与报表（进阶）
+```bash
+python -m modules.calc.cli 散华 --dmg --motion 300 --focus 共鸣技能伤害
+python -m modules.calc.cli 散华 --compare --echo 凌冽决断之心
+python -m modules.calc.cli --verify     # 27 项伤害公式边界自检
+python -m modules.calc.cli --audit      # 61 角色数据与量级体检
+```
 
 ---
 
-## 注意事项
+## 三、鸣潮新版本持续更新（一键更新模块）
 
-这几条不照做会**直接导致功能不可用**，不是优化建议：
+游戏每次大版本更新后，**无需逐个手动运行不同爬虫**，统一使用持续更新模块 `pipelines/updater/`：
 
-| 事项 | 不这么做会怎样 |
-|---|---|
-| **以管理员身份运行** | 鸣潮（含 ACE 反作弊）以高权限运行，普通权限下的底层键盘钩子收不到前台游戏的按键 —— 悬浮窗会永远停在第一步不动 |
-| **游戏显示模式改成「无边框窗口」或「窗口化」** | 独占全屏下 Windows 不允许别的程序在游戏上渲染覆盖层，悬浮窗看不见（不是没启动） |
-| **只支持 Windows** | 输入监听走 `keyboard` / `pygame` 的 Windows 接口，Linux / macOS 上装不上也跑不了 |
-| **不要删 `config.json` 和 `configs/routines/`** | 前者是你的按键映射和手感参数，后者是你的轴；删了要重新配、重新写 |
-| **杀软报毒时加白名单** | PyInstaller 打包 + 底层键盘钩子这个组合是误报高发区，加白名单即可，不需要关杀软 |
+```bash
+python -m pipelines.updater --status               # 离线秒查本地 6 维数据源覆盖与滞后清单
+python -m pipelines.updater --check                # 探测线上版本 + 缺口体检（不修改文件）
+python -m pipelines.updater                        # 一键增量更新（版本相同自动跳过重抓配表，补抓社区源）
+python -m pipelines.updater --force                # 强制全量重抓并重建 data/combat.db
+python -m pipelines.updater --only frames,icons    # 仅更新指定阶段
+```
 
-**安全声明**：本工具只监听键鼠 / 手柄信号，**不读取、不修改、不注入游戏进程**，属绿色辅助。
-但任何覆盖层在反作弊系统下都存在理论上的误判风险，请自行评估后使用。
-
----
-
-## 文档导航
-
-根目录 README 只讲"怎么用起来"，其余细节各自有落点：
-
-| 想知道什么 | 去哪看 |
-|---|---|
-| 目录怎么分层、依赖方向、四条硬约定 | [docs/project-structure.md](docs/project-structure.md) |
-| `storage/` 怎么用（两个库、表/视图/DAO 分工） | [storage/README.md](modules/storage/README.md) |
-| `axis/` 能干什么（合轴沙盘、校正台、伤害账本） | [axis/README.md](modules/axis/README.md) |
-| 轴怎么写（黑话语法、判定规则、时间轴原理） | [docs/routine-syntax.md](docs/routine-syntax.md) |
-| `config.json` 每个字段什么意思、时长怎么调准 | [docs/config.md](docs/config.md) |
-| 怎么打包、产物布局为什么不能改 | [docs/build.md](docs/build.md) |
-| 项目目录结构与模块依赖边界 | [docs/project-structure.md](docs/project-structure.md) |
-| 已知局限与后续演进方向 | [docs/known-issues.md](docs/known-issues.md) |
-| 伤害公式（增伤、加深、防御、抗性怎么乘） | [docs/damage-formula.md](docs/damage-formula.md) |
-| 数据库表与视图结构 | [docs/db-schema.md](docs/db-schema.md) |
+> **社区数据源滞后保护**：若库街区 Wiki 或 WuwaLAB 社群帧数表尚未跟进新角色，更新模块会**自动保留本地旧数据不覆盖、不中断流程**，并在报告及 `data/combat/update_status.json` 中清晰列出滞后的数据源与角色名单，等社区更新后再运行一次即可补齐。
 
 ---
 
-## 致谢
+## 四、自己编译 EXE
 
-- UI 参考：[World of Warcraft - Hekili Addon](https://www.curseforge.com/wow/addons/hekili)
-- 轴逻辑参考：Bilibili UP 主 [Hagoromogizune](https://www.bilibili.com/video/BV14erDB4E14/)
-- 时间轴布局参考：**DreamForge**（社区排轴工具，"每个角色一行、横轴是时间"的那种图，
-  `axis/timeline.py` 的可视化思路来自它）
-- 攻略档内容：Bilibili UP 主 [叫我棉被](https://space.bilibili.com/6014992) ——
-  `data/combat/playbook/` 里的角色打法整理自他的攻略视频（原文与时间戳都留着）
-- 按键素材：[Xelu Controller Prompts](https://thoseawesomeguys.com/prompts/)
-- 技能图标：社区解包镜像 `static.nanoka.cc`
-- 角色资料：[鸣潮 WIKI](https://wiki.kurobbs.com/mc/home)
+项目根目录提供开箱即用的 Windows 打包脚本 [build.bat](build.bat)（**GBK 编码**），打包前会自动跑通全部 452 项回归测试并校验所有运行期资源：
 
-## 贡献者
+```bat
+set PYTHON_EXE=F:\anaconda\envs\wuwahekili\python.exe
+build.bat
+```
 
-- **作者**：玩法设计、数据核对、真机验证
-- **[DeepSeek](https://github.com/deepseek-ai)**（AI 协作）：设计讨论、代码实现、文档撰写
+产物会输出到 `WuWa_Hekili_v3.0\` 目录及 `WuWa_Hekili_v3.0_win64.zip` 压缩包（详见 [docs/build.md](docs/build.md)）。
 
-**AI 协作说明**：本项目的设计讨论、代码实现与文档撰写由作者与 DeepSeek 协作完成。
-GitHub 的 Contributors 面板只统计"提交作者"，所以协作关系写在这里 —— 它比头像更可信，
-也不会因为邮箱没绑定账号就消失。
+---
 
-## License
+## 五、项目结构与文档导航
 
-[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)。
+| 模块 | 状态 | 说明与文档 |
+|---|---|---|
+| `app/` 桌面外壳 | **可用** | 主窗口、导航、共享 UI 与模块装配，见 [app/README.md](app/README.md) |
+| `modules/hekili/` 实时连招提示 | **可用** | 极简 4 格悬浮窗、并行双轨、长短按与设置窗口，见 [modules/hekili/README.md](modules/hekili/README.md) |
+| `modules/axis/` 合轴沙盘 | **可用** | 极速懒加载沙盘、社群 60fps 帧数、账号同步、动态主声骸、共鸣回路与 Buff 轨，见 [modules/axis/README.md](modules/axis/README.md) |
+| `modules/calc/` 配装计算 | **可用** | 十乘区伤害链、武器/套装对比与组队收益，见 [modules/calc/README.md](modules/calc/README.md) |
+| `modules/report/` 静态报表 | **可用** | 离线交互式角色 / 图鉴 / 延奏 HTML 报表，见 [modules/report/README.md](modules/report/README.md) |
+| `modules/storage/` 数据契约层 | **可用** | `combat.db` + 独立隐私库 `user.db` + 跨模块纯数据契约，见 [modules/storage/README.md](modules/storage/README.md) |
+| `pipelines/` 数据与持续更新 | **可用** | 一键版本更新总控、解包建库、图标抓取、录像标定与库街区同步，见 [pipelines/README.md](pipelines/README.md) |
 
-- **可以**：阅读、fork、修改、自用；个人研究与娱乐、业余爱好、非商业组织与教育机构的使用
-- **需要单独授权**：商业用途、打包进以营利为目的的产品、转载到商业渠道
+**核心参考文档**：
+- 顶层架构与模块解耦规范：[docs/project-structure.md](docs/project-structure.md)
+- 完整伤害公式与十乘区推导：[docs/damage-formula.md](docs/damage-formula.md)（[流程图](docs/diagrams/damage-formula.svg)）
+- 数据库表结构与口径说明：[docs/db-schema.md](docs/db-schema.md)
+- 剧本语法与配置项参考：[docs/routine-syntax.md](docs/routine-syntax.md) · [docs/config.md](docs/config.md)
+- 已知局限与后续规划：[docs/known-issues.md](docs/known-issues.md)
+- 单元测试套件（452 项）：[tests/README.md](tests/README.md)
 
-完整条款见 [LICENSE](LICENSE)。
+---
+
+## 六、常见问题（FAQ）
+
+- **Q：游戏里按了键悬浮窗没反应？**
+  A：鸣潮以管理员权限运行时，普通权限程序收不到全局按键事件。请确认以管理员身份运行 `WuWa_Hekili.exe`（源码运行请使用管理员终端）。
+- **Q：打包版 EXE 为什么不能直接点「同步库街区」？**
+  A：打包版不含独立 Python 子进程环境，暂无法在浏览器内拉起同步脚本；普通玩家可在沙盘设置里手动填写共鸣效率，如需一键同步请使用源码运行。
+- **Q：某些动作的时长和自己手感略微差半拍怎么办？**
+  A：在合轴沙盘左栏点动作右侧的 `✎`，输入 60fps 帧数或用内置秒表三击实测并保存，一次标定所有轴永久生效。
+
+---
+
+## 七、致谢与贡献者
+
+- **数据与社区致谢**：配表解包镜像 [nanoka.cc](https://ww.nanoka.cc)、库街区官方 Wiki、60fps 帧数源 [WuwaLAB](https://wuwalab.com) / [wuthering-waves-optimizer](https://github.com/ryanbenson/wuthering-waves-optimizer)、按键提示图素材 [Kenney Input Prompts](https://kenney.nl/assets/input-prompts)。
+- **贡献者**：Justin Sparrrow · DeepSeek（架构重构、计算精度审计、合轴沙盘与持续更新模块联合开发）。
+- **开源协议**：本项目基于 [LICENSE](LICENSE) 开源，仅供个人学习与游戏交流，严禁商业用途。

@@ -48,6 +48,10 @@ coverage.xml
 # 结论：这类"外部素材包"的规则不要带路径前缀，认目录名就够了。
 kenney_input-prompts*/
 
+# PyInstaller 打包产物（本地生成，发版时上传到 GitHub Releases，不入源码库）
+/WuWa_Hekili_v*/
+/WuWa_Hekili_v*.zip
+
 # 持续更新运行状态快照（每次跑 pipelines.updater 生成）
 /data/combat/update_status.json
 

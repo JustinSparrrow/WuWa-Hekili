@@ -2,48 +2,42 @@
 setlocal enabledelayedexpansion
 
 rem ============================================================
-rem  WuWa Hekili 打包脚本
+rem  WuWa Hekili 打包脚本 (Windows 64-bit)
 rem
 rem  用法:
-rem      build.bat              正常打包
+rem      build.bat              正常打包 (生成文件夹 + zip)
 rem      build.bat --no-zip     只出文件夹, 不打 zip
 rem      build.bat --keep-temp  保留 build/ 与 .spec 方便排查
 rem
 rem  前置条件:
-rem      - 在 conda 环境 wuwahekili 里运行 (需要 PyInstaller)
-rem      - 已执行 pip install -r requirements.txt
+rem      - 在 conda 环境 wuwahekili 里运行 (或 set PYTHON_EXE=<路径>)
+rem      - 已安装 requirements.txt 与 pyinstaller
 rem
 rem  产物布局:
-rem      WuWa_Hekili_v2.3\
-rem      |- WuWa_Hekili.exe          主程序 (素材工坊已是主菜单第四个入口)
-rem      |- config.json             首次运行时自动生成, 包里不预置
-rem      |- configs\routines\       剧本, 用户自己写的轴放这里
+rem      WuWa_Hekili_v3.0\
+rem      |- WuWa_Hekili.exe
+rem      |- README.md
+rem      |- data\
+rem      |  |- combat.db                       游戏配表与实测库
+rem      |  |- combat\                         wiki_skills / frames_community / scaling / resources / tune_break
+rem      |  |- configs\routines\               内置示范轴与用户剧本
+rem      |  \- icons\{skills,avatars,general,echoes}\  技能/头像/通用/声骸图标
 rem      \- _internal\
-rem         |- assets\characters\   角色素材
-rem         |- assets\input\        按键提示图
-rem         \- tools\factory\       素材工坊的 ROI 配置
-rem
-rem  资源落点 (容易搞错):
-rem      utils/paths.project_root() 打包后返回 exe 所在目录, 所以 configs
-rem      按键图标放 _internal/assets (--add-data 默认落点);
-rem      是 asset_manager 期望的位置. 两者刚好对上, 不要擅自挪动.
+rem         |- app\assets\input\               键鼠/手柄按键提示图
+rem         |- modules\axis\web\               合轴沙盘与校正台前端
+rem         |- modules\storage\*.sql           建库与视图 SQL
+rem         \- pipelines\assets\factory_config.json
 rem
 rem  编码说明:
-rem      本文件存为 GBK. 中文 Windows 的 cmd 用 936 代码页解析批处理,
-rem      存成 UTF-8 会把中文注释解析成乱码, 甚至被当作命令执行.
-rem      修改时请保持 GBK, 不要再加 chcp 65001.
+rem      本文件必须保存为 GBK (CP936) 且不加 chcp 65001.
 rem ============================================================
 
-rem ---------------------------------------------------- 版本号
-rem 改版本只改这一行: 目录名 / zip 名 / exe 属性里的版本号都用它
-set VERSION=2.3
+set VERSION=3.0
 
 set APPNAME=WuWa_Hekili
 set OUTDIR=%APPNAME%_v%VERSION%
 set ZIPNAME=%APPNAME%_v%VERSION%_win64
 
-rem 指定解释器: 系统里有多个 python 时, 先 set PYTHON_EXE=<完整路径>
-rem 再运行本脚本, 否则默认用 PATH 里的 python.
 set PYEXE=python
 if defined PYTHON_EXE set PYEXE=%PYTHON_EXE%
 
@@ -75,14 +69,13 @@ if errorlevel 1 (
     echo          pip install pyinstaller
     goto :fail
 )
-%PYEXE% -c "import PySide6, cv2" >nul 2>nul
+%PYEXE% -c "import PySide6, cv2, PIL, keyboard, pygame" >nul 2>nul
 if errorlevel 1 (
     echo   [错误] 缺少运行依赖, 先执行:
     echo          pip install -r requirements.txt
     goto :fail
 )
 
-rem 打包前跑一遍回归测试, 避免把坏掉的版本发出去
 echo   回归测试...
 %PYEXE% -m unittest discover -s tests -p "test_*.py" >nul 2>&1 || goto :test_fail
 echo   全部测试通过 (python -m unittest discover -s tests)
@@ -101,8 +94,6 @@ echo [2/6] 生成 exe 版本信息...
 if errorlevel 1 goto :fail
 
 rem ---------------------------------------------------- 3. 打包
-rem -D 目录模式 (启动快, 资源可见); -w 不弹控制台; --uac-admin 请求管理员
-rem 权限 -- 否则游戏在前台时底层按键钩子收不到消息.
 echo [3/6] 正在打包 (首次约 1-3 分钟)...
 %PYEXE% -m PyInstaller -D -w --uac-admin --clean --noconfirm ^
     -n "%APPNAME%" ^
@@ -110,7 +101,22 @@ echo [3/6] 正在打包 (首次约 1-3 分钟)...
     --add-data "app\assets\input;app\assets\input" ^
     --add-data "pipelines\assets\factory_config.json;pipelines\assets" ^
     --add-data "modules\axis\web;modules\axis\web" ^
+    --add-data "modules\storage\schema.sql;modules\storage" ^
+    --add-data "modules\storage\views.sql;modules\storage" ^
+    --add-data "modules\storage\user_schema.sql;modules\storage" ^
+    --add-data "modules\storage\seed_echo_stats.sql;modules\storage" ^
     --hidden-import modules.storage ^
+    --hidden-import modules.storage.raw_hits ^
+    --hidden-import modules.axis.catalog ^
+    --hidden-import modules.axis.buffs ^
+    --hidden-import modules.axis.forte ^
+    --hidden-import modules.axis.triggers ^
+    --hidden-import modules.axis.serve ^
+    --hidden-import modules.report.entry ^
+    --hidden-import modules.report.atlas ^
+    --hidden-import modules.report.report ^
+    --hidden-import modules.report.outro_page ^
+    --hidden-import pipelines.assets.window ^
     --exclude-module tkinter ^
     --exclude-module matplotlib ^
     --exclude-module PySide6.QtWebEngineCore ^
@@ -129,35 +135,45 @@ mkdir "%OUTDIR%"
 xcopy "dist\%APPNAME%" "%OUTDIR%\" /E /I /Y >nul
 if errorlevel 1 goto :fail
 
-rem 剧本放 exe 同级 (project_root() 打包后就是 exe 目录)
-rem 剧本（用户创作）跟着 data\ 走 —— modules/hekili/api.py 读的是 data_root()/configs/routines
+rem 4.1 剧本目录
 xcopy "data\configs" "%OUTDIR%\data\configs\" /E /I /Y >nul
 if not exist "%OUTDIR%\data\configs\routines" mkdir "%OUTDIR%\data\configs\routines"
 
-rem 配表库放 exe 同级 data\ (storage.repo_root() 打包后就是 exe 目录).
-rem 悬浮窗的角色元素色/稀有度从这里读; 缺了不会崩, 但所有人都会变成金色默认.
-rem 连 -wal/-shm 一起复制: 只拷 .db 会丢掉还没 checkpoint 的事务.
-mkdir "%OUTDIR%\data" 2>nul
-copy "data\combat.db*" "%OUTDIR%\data\" /Y >nul
+rem 4.2 配表库与核心 JSON (不带 _raw/ 与 user.db 隐私库)
+mkdir "%OUTDIR%\data\combat" 2>nul
+copy "data\combat.db" "%OUTDIR%\data\" /Y >nul
+if exist "data\combat\wiki_skills.json" copy "data\combat\wiki_skills.json" "%OUTDIR%\data\combat\" /Y >nul
+if exist "data\combat\frames_community.json" copy "data\combat\frames_community.json" "%OUTDIR%\data\combat\" /Y >nul
+if exist "data\combat\scaling.json" copy "data\combat\scaling.json" "%OUTDIR%\data\combat\" /Y >nul
+if exist "data\combat\resources.json" copy "data\combat\resources.json" "%OUTDIR%\data\combat\" /Y >nul
+if exist "data\combat\tune_break.json" copy "data\combat\tune_break.json" "%OUTDIR%\data\combat\" /Y >nul
 
-rem 角色图标（已入库数据的实体，和配表同根）。
-rem 运行时走 storage.connection.icons_dir() = exe\data\icons\characters。
-xcopy "data\icons" "%OUTDIR%\data\icons\" /E /I /Y >nul
+rem 4.3 图标库 (只拷贝运行期真正用到的 4 个子目录, 排除外部原始包 kenney 等)
+mkdir "%OUTDIR%\data\icons" 2>nul
+xcopy "data\icons\skills" "%OUTDIR%\data\icons\skills\" /E /I /Y >nul
+xcopy "data\icons\avatars" "%OUTDIR%\data\icons\avatars\" /E /I /Y >nul
+xcopy "data\icons\general" "%OUTDIR%\data\icons\general\" /E /I /Y >nul
+if exist "data\icons\echoes" xcopy "data\icons\echoes" "%OUTDIR%\data\icons\echoes\" /E /I /Y >nul
 
 if exist "README.md" copy "README.md" "%OUTDIR%\" /Y >nul
 
 rem ---------------------------------------------------- 5. 自检
-rem 打包最常见的翻车是"资源没进包, 运行时才炸". 这里提前验一遍.
 echo [5/6] 校验发布包完整性...
 set MISSING=0
 call :need_file "%OUTDIR%\%APPNAME%.exe"
 call :need_file "%OUTDIR%\data\combat.db"
+call :need_file "%OUTDIR%\data\combat\wiki_skills.json"
+call :need_file "%OUTDIR%\data\combat\frames_community.json"
+call :need_file "%OUTDIR%\data\combat\scaling.json"
+call :need_file "%OUTDIR%\data\combat\resources.json"
+call :need_file "%OUTDIR%\data\combat\tune_break.json"
 call :need_dir "%OUTDIR%\data\icons\skills"
 call :need_dir "%OUTDIR%\data\icons\avatars"
 call :need_dir "%OUTDIR%\data\icons\general"
 call :need_dir "%OUTDIR%\_internal\app\assets\input\keyboard"
 call :need_file "%OUTDIR%\_internal\pipelines\assets\factory_config.json"
 call :need_dir "%OUTDIR%\_internal\modules\axis\web"
+call :need_file "%OUTDIR%\_internal\modules\storage\schema.sql"
 call :need_dir "%OUTDIR%\data\configs\routines"
 if "!MISSING!"=="1" (
     echo   [错误] 发布包缺少上面列出的文件
@@ -168,8 +184,6 @@ rem ---------------------------------------------------- 6. 压缩
 if "!DO_ZIP!"=="1" (
     echo [6/6] 压缩成 %ZIPNAME%.zip...
     if exist "%ZIPNAME%.zip" del /q "%ZIPNAME%.zip"
-    rem 用 python 的 zipfile 压缩: 刚生成的 dll 会被杀毒软件短暂占用,
-    rem 系统压缩命令遇到就整体失败而且不返回错误码
     %PYEXE% tools\build\make_zip.py "%OUTDIR%" "%ZIPNAME%.zip"
     if errorlevel 1 goto :fail
 ) else (
@@ -192,7 +206,7 @@ if "!DO_ZIP!"=="1" echo   压缩包: %ZIPNAME%.zip
 %PYEXE% tools\build\size_report.py "%OUTDIR%"
 echo.
 echo   发给别人: 解压后运行 %APPNAME%.exe (会请求管理员权限)
-echo   首次运行会在 exe 旁边生成 config.json
+echo   首次运行会在 exe 同级 data\ 下生成 config.json
 echo ==================================================
 if /I not "%NO_PAUSE%"=="1" pause
 exit /b 0
