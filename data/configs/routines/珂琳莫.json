@@ -1,0 +1,307 @@
+{
+    "name": "珂琳莫",
+    "team_config": {
+        "1": "Carlotta",
+        "2": "Lynae",
+        "3": "Mornye"
+    },
+    "team_aliases": {
+        "1": "珂",
+        "2": "琳",
+        "3": "莫"
+    },
+    "initial_char_index": 1,
+    "opener_script": [
+        {
+            "type": "heavy",
+            "desc": "重击",
+            "action": "重击伤害",
+            "slot": "basic",
+            "motion": 152.12,
+            "hold": true
+        },
+        {
+            "type": "skill",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "skill",
+            "motion": 288.22
+        },
+        {
+            "type": "skill",
+            "desc": "示我璀璨",
+            "action": "示我璀璨伤害",
+            "slot": "skill",
+            "motion": 563.64
+        },
+        {
+            "type": "swap",
+            "desc": "裸切（不接变奏）",
+            "slot": "swap",
+            "next_char": 3
+        },
+        {
+            "type": "basic",
+            "desc": "普攻第一段",
+            "action": "普攻第一段伤害",
+            "slot": "basic",
+            "motion": 55.69
+        },
+        {
+            "type": "basic",
+            "desc": "普攻第二段",
+            "action": "普攻第二段伤害",
+            "slot": "basic",
+            "motion": 119.32
+        },
+        {
+            "type": "basic",
+            "desc": "普攻第三段",
+            "action": "普攻第三段伤害",
+            "slot": "basic",
+            "motion": 103.4
+        },
+        {
+            "type": "heavy",
+            "desc": "重击·位势转换",
+            "action": "重击·位势转换伤害",
+            "slot": "forte",
+            "motion": 143.16,
+            "hold": true
+        },
+        {
+            "type": "ult",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "ult",
+            "motion": 522.33
+        },
+        {
+            "type": "skill",
+            "desc": "分布式阵列",
+            "action": "分布式阵列伤害",
+            "slot": "skill",
+            "motion": 159.08
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·广域观测模式第一段",
+            "action": "普攻·广域观测模式第一段伤害",
+            "slot": "basic",
+            "motion": 55.68
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·广域观测模式第二段",
+            "action": "普攻·广域观测模式第二段伤害",
+            "slot": "basic",
+            "motion": 103.4
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·广域观测模式第三段",
+            "action": "普攻·广域观测模式第三段伤害",
+            "slot": "basic",
+            "motion": 103.42
+        },
+        {
+            "type": "heavy",
+            "desc": "重击·反演",
+            "action": "重击·反演伤害",
+            "slot": "forte",
+            "motion": 258.46,
+            "hold": true
+        },
+        {
+            "type": "echo",
+            "desc": "声骸·炉芯机骸",
+            "slot": "echo"
+        },
+        {
+            "type": "intro",
+            "desc": "来点儿颜色瞧瞧！",
+            "action": "来点儿颜色瞧瞧！伤害",
+            "slot": "intro",
+            "motion": 224.8,
+            "next_char": 2
+        },
+        {
+            "type": "skill",
+            "desc": "琳奈式创想",
+            "action": "琳奈式创想伤害",
+            "slot": "skill",
+            "motion": 278.63
+        },
+        {
+            "type": "ult",
+            "desc": "爆炸喷涂",
+            "action": "爆炸喷涂伤害",
+            "slot": "ult",
+            "motion": 874.8
+        },
+        {
+            "type": "heavy",
+            "desc": "普攻·灵感碰撞·3级",
+            "action": "普攻·灵感碰撞·3级伤害",
+            "slot": "basic",
+            "motion": 555.56,
+            "hold": true
+        },
+        {
+            "type": "echo",
+            "desc": "声骸·海维夏",
+            "slot": "echo"
+        },
+        {
+            "type": "jump",
+            "desc": "普攻·幻光折跃·第1段",
+            "action": "普攻·幻光折跃·第1段",
+            "slot": "forte",
+            "motion": 101.4
+        },
+        {
+            "type": "jump",
+            "desc": "普攻·幻光折跃·第2段",
+            "action": "普攻·幻光折跃·第2段",
+            "slot": "forte",
+            "motion": 101.4
+        },
+        {
+            "type": "jump",
+            "desc": "普攻·幻光折跃·第3段",
+            "action": "普攻·幻光折跃·第3段",
+            "slot": "forte",
+            "motion": 104.8
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·视觉冲击",
+            "action": "普攻·视觉冲击伤害",
+            "slot": "forte",
+            "motion": 1216.72
+        },
+        {
+            "type": "intro",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "intro",
+            "motion": 298.23,
+            "next_char": 1
+        },
+        {
+            "type": "skill",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "skill",
+            "motion": 288.22
+        },
+        {
+            "type": "skill",
+            "desc": "示我璀璨",
+            "action": "示我璀璨伤害",
+            "slot": "skill",
+            "motion": 563.64
+        },
+        {
+            "type": "skill",
+            "desc": "末路见行",
+            "action": "末路见行伤害",
+            "slot": "forte",
+            "motion": 835.36
+        },
+        {
+            "type": "execution",
+            "desc": "处决",
+            "slot": "execution"
+        },
+        {
+            "type": "ult",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "ult",
+            "motion": 402.71
+        },
+        {
+            "type": "ult",
+            "desc": "死兆",
+            "action": "死兆伤害",
+            "slot": "ult",
+            "motion": 241.64
+        },
+        {
+            "type": "ult",
+            "desc": "死兆",
+            "action": "死兆伤害",
+            "slot": "ult",
+            "motion": 241.64
+        },
+        {
+            "type": "ult",
+            "desc": "死兆",
+            "action": "死兆伤害",
+            "slot": "ult",
+            "motion": 241.64
+        },
+        {
+            "type": "ult",
+            "desc": "死兆",
+            "action": "死兆伤害",
+            "slot": "ult",
+            "motion": 241.64
+        },
+        {
+            "type": "ult",
+            "desc": "致死以终",
+            "action": "致死以终伤害",
+            "slot": "ult",
+            "motion": 644.33
+        },
+        {
+            "type": "skill",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "skill",
+            "motion": 288.22
+        },
+        {
+            "type": "skill",
+            "desc": "示我璀璨",
+            "action": "示我璀璨伤害",
+            "slot": "skill",
+            "motion": 563.64
+        }
+    ],
+    "loop_script": [
+        {
+            "type": "intro",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "intro",
+            "motion": 202.79,
+            "next_char": 3
+        }
+    ],
+    "sandbox": {
+        "loop_target_ms": 25000,
+        "swap_cd_ms": 1000,
+        "start_full_ult": true,
+        "team": {
+            "Carlotta": {
+                "er": 1.384,
+                "ult_cost": 125
+            },
+            "Lynae": {
+                "er": 1.36,
+                "ult_cost": 125
+            },
+            "Mornye": {
+                "er": 2.466,
+                "ult_cost": 175
+            }
+        },
+        "resources": [],
+        "rules": [],
+        "buff_off": {},
+        "forte_off": {}
+    }
+}

@@ -1,0 +1,380 @@
+{
+    "name": "爱琳莫轮椅轴fottest",
+    "team_config": {
+        "1": "Aemeath",
+        "2": "Lynae",
+        "3": "Mornye"
+    },
+    "team_aliases": {
+        "1": "爱",
+        "2": "琳",
+        "3": "莫"
+    },
+    "initial_char_index": 1,
+    "opener_script": [],
+    "loop_script": [
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第一段",
+            "action": "普攻·爱弥斯第一段伤害",
+            "slot": "basic",
+            "motion": 46.35
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第二段",
+            "action": "普攻·爱弥斯第二段伤害",
+            "slot": "basic",
+            "motion": 69.46
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第三段",
+            "action": "普攻·爱弥斯第三段伤害",
+            "slot": "basic",
+            "motion": 93.15
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第四段",
+            "action": "普攻·爱弥斯第四段伤害",
+            "slot": "basic",
+            "motion": 134.59
+        },
+        {
+            "type": "swap",
+            "desc": "裸切（不接变奏）",
+            "slot": "swap",
+            "next_char": 3
+        },
+        {
+            "type": "basic",
+            "desc": "普攻第一段",
+            "action": "普攻第一段伤害",
+            "slot": "basic",
+            "motion": 55.69
+        },
+        {
+            "type": "basic",
+            "desc": "普攻第二段",
+            "action": "普攻第二段伤害",
+            "slot": "basic",
+            "motion": 119.32
+        },
+        {
+            "type": "basic",
+            "desc": "普攻第三段",
+            "action": "普攻第三段伤害",
+            "slot": "basic",
+            "motion": 103.4
+        },
+        {
+            "type": "heavy",
+            "desc": "重击·位势转换",
+            "action": "重击·位势转换伤害",
+            "slot": "forte",
+            "motion": 143.16,
+            "hold": true
+        },
+        {
+            "type": "ult",
+            "desc": "技能",
+            "action": "技能伤害",
+            "slot": "ult",
+            "motion": 522.33
+        },
+        {
+            "type": "skill",
+            "desc": "分布式阵列",
+            "action": "分布式阵列伤害",
+            "slot": "skill",
+            "motion": 159.08
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·广域观测模式第一段",
+            "action": "普攻·广域观测模式第一段伤害",
+            "slot": "basic",
+            "motion": 55.68
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·广域观测模式第二段",
+            "action": "普攻·广域观测模式第二段伤害",
+            "slot": "basic",
+            "motion": 103.4
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·广域观测模式第三段",
+            "action": "普攻·广域观测模式第三段伤害",
+            "slot": "basic",
+            "motion": 103.42
+        },
+        {
+            "type": "heavy",
+            "desc": "重击·反演",
+            "action": "重击·反演伤害",
+            "slot": "forte",
+            "motion": 258.46,
+            "hold": true
+        },
+        {
+            "type": "echo",
+            "desc": "声骸·炉芯机骸",
+            "slot": "echo"
+        },
+        {
+            "type": "intro",
+            "desc": "来点儿颜色瞧瞧！",
+            "action": "来点儿颜色瞧瞧！伤害",
+            "slot": "intro",
+            "motion": 224.8,
+            "next_char": 2
+        },
+        {
+            "type": "skill",
+            "desc": "琳奈式创想",
+            "action": "琳奈式创想伤害",
+            "slot": "skill",
+            "motion": 278.63
+        },
+        {
+            "type": "swap",
+            "desc": "裸切（不接变奏）",
+            "slot": "swap",
+            "next_char": 1
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第一段",
+            "action": "普攻·爱弥斯第一段伤害",
+            "slot": "basic",
+            "motion": 46.35
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第二段",
+            "action": "普攻·爱弥斯第二段伤害",
+            "slot": "basic",
+            "motion": 69.46
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第三段",
+            "action": "普攻·爱弥斯第三段伤害",
+            "slot": "basic",
+            "motion": 93.15
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第四段",
+            "action": "普攻·爱弥斯第四段伤害",
+            "slot": "basic",
+            "motion": 134.59
+        },
+        {
+            "type": "swap",
+            "desc": "裸切（不接变奏）",
+            "slot": "swap",
+            "next_char": 2
+        },
+        {
+            "type": "ult",
+            "desc": "爆炸喷涂",
+            "action": "爆炸喷涂伤害",
+            "slot": "ult",
+            "motion": 874.8
+        },
+        {
+            "type": "heavy",
+            "desc": "绮彩巡游·地面重击",
+            "action": "绮彩巡游·地面重击伤害",
+            "slot": "basic",
+            "motion": 123.41,
+            "hold": true
+        },
+        {
+            "type": "echo",
+            "desc": "声骸·海维夏",
+            "slot": "echo",
+            "parallel": true
+        },
+        {
+            "type": "basic",
+            "desc": "绮彩巡游·空中攻击",
+            "action": "绮彩巡游·空中攻击伤害",
+            "slot": "basic",
+            "motion": 143.65
+        },
+        {
+            "type": "basic",
+            "desc": "绮彩巡游·空中攻击",
+            "action": "绮彩巡游·空中攻击伤害",
+            "slot": "basic",
+            "motion": 143.65
+        },
+        {
+            "type": "basic",
+            "desc": "绮彩巡游·空中攻击",
+            "action": "绮彩巡游·空中攻击伤害",
+            "slot": "basic",
+            "motion": 143.65
+        },
+        {
+            "type": "heavy",
+            "desc": "绮彩巡游·空中重击",
+            "action": "绮彩巡游·空中重击伤害",
+            "slot": "basic",
+            "motion": 243.39,
+            "hold": true
+        },
+        {
+            "type": "intro",
+            "desc": "以旋律穿越长空",
+            "action": "以旋律穿越长空伤害",
+            "slot": "intro",
+            "motion": 134.58,
+            "next_char": 1
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第一段",
+            "action": "普攻·爱弥斯第一段伤害",
+            "slot": "basic",
+            "motion": 46.35
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第二段",
+            "action": "普攻·爱弥斯第二段伤害",
+            "slot": "basic",
+            "motion": 69.46
+        },
+        {
+            "type": "execution",
+            "desc": "处决",
+            "slot": "execution"
+        },
+        {
+            "type": "echo",
+            "desc": "声骸·辛吉勒姆",
+            "slot": "echo"
+        },
+        {
+            "type": "ult",
+            "desc": "星辉破界而来·过载",
+            "action": "星辉破界而来·过载伤害",
+            "slot": "ult",
+            "motion": 1004.02
+        },
+        {
+            "type": "skill",
+            "desc": "合击·突刺·启明之音",
+            "action": "合击·突刺·启明之音伤害",
+            "slot": "skill",
+            "motion": 163.27
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第一段",
+            "action": "普攻·爱弥斯第一段伤害",
+            "slot": "basic",
+            "motion": 46.35
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第二段",
+            "action": "普攻·爱弥斯第二段伤害",
+            "slot": "basic",
+            "motion": 69.46
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第三段",
+            "action": "普攻·爱弥斯第三段伤害",
+            "slot": "basic",
+            "motion": 93.15
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第四段",
+            "action": "普攻·爱弥斯第四段伤害",
+            "slot": "basic",
+            "motion": 134.59
+        },
+        {
+            "type": "skill",
+            "desc": "合击·突刺·兵装融合",
+            "action": "合击·突刺·兵装融合伤害",
+            "slot": "skill",
+            "motion": 134.59
+        },
+        {
+            "type": "heavy",
+            "desc": "重击·机兵·二段蓄力",
+            "action": "重击·机兵·二段蓄力伤害",
+            "slot": "skill",
+            "motion": 232.0,
+            "hold": true
+        },
+        {
+            "type": "ult",
+            "desc": "星辉破界而来·终结",
+            "action": "星辉破界而来·终结伤害",
+            "slot": "ult",
+            "motion": 1789.29
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第一段",
+            "action": "普攻·爱弥斯第一段伤害",
+            "slot": "basic",
+            "motion": 46.35
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第二段",
+            "action": "普攻·爱弥斯第二段伤害",
+            "slot": "basic",
+            "motion": 69.46
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第三段",
+            "action": "普攻·爱弥斯第三段伤害",
+            "slot": "basic",
+            "motion": 93.15
+        },
+        {
+            "type": "basic",
+            "desc": "普攻·爱弥斯第四段",
+            "action": "普攻·爱弥斯第四段伤害",
+            "slot": "basic",
+            "motion": 134.59
+        }
+    ],
+    "sandbox": {
+        "loop_target_ms": 25000,
+        "swap_cd_ms": 1000,
+        "start_full_ult": true,
+        "team": {
+            "Aemeath": {
+                "er": 1.408,
+                "ult_cost": 125
+            },
+            "Lynae": {
+                "er": 1.36,
+                "ult_cost": 125
+            },
+            "Mornye": {
+                "er": 2.466,
+                "ult_cost": 175
+            }
+        },
+        "resources": [],
+        "rules": [],
+        "buff_off": {},
+        "forte_off": {}
+    }
+}

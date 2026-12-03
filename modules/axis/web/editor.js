@@ -71,6 +71,11 @@ const iconOf = (en, action, type) => {
   const k = en + '|' + (action || '');
   return (k in ICON_INDEX) ? ICON_INDEX[k] : -1;
 };
+// 配表里这个动作现在算哪一类键。查不到（老轴里的黑话名 / 数据未加载）就返回空串，调用方保留原值
+const actionTypeOf = (en, slot, action) => {
+  const it = ACTION_INDEX[en + '|' + (slot || '') + '|' + (action || '')];
+  return (it && it.type) || '';
+};
 
 // 按需懒加载角色完整数据（服务模式下首屏只需 250KB，选中角色时 ~15ms 拉取）
 const _charLoading = {};
@@ -105,6 +110,9 @@ async function ensureChar(en, force){
         } else if (s.icon < 0) {
           s.icon = iconOf(en, s.action || s.label, s.type);
         }
+        // 懒加载到位后同样重判一次：这条角色数据来得晚，打开轴时可能还没进 ACTION_INDEX
+        const tp = actionTypeOf(en, s.slot, s.action);
+        if (tp && tp !== s.type) s.type = tp;
       });
       return ch;
     })
@@ -1569,14 +1577,6 @@ function renderTable(){
       moveStep(p.from, to);
     });
   });
-  const loose = steps.filter(s => s.bound === false
-    && s.type !== 'intro' && s.type !== 'swap').length;
-  const note = el('#notice');
-  note.textContent = loose
-    ? `${loose} / ${steps.length} 步没绑定具体动作 —— 这条轴来自黑话时代，` +
-      `倍率和动作参数都算不出来。从左边把动作拖进来替换，或在库里对上名字。`
-    : '';
-  note.style.display = loose ? 'block' : 'none';
 }
 
 const FLAG_BTNS = [
@@ -2038,9 +2038,12 @@ function applyEditor(d){
     if (slot < 0) slot = 0;
     const res = [];
     Object.keys(s.resources || {}).forEach(k => res.push([k, +s.resources[k] || 0]));
+    // type 只能由配表派生（编辑器里手改不了），旧轴存的可能是当年判错的类型
+    // （珂莱塔末路见行曾按 skill 存成 E）→ 打开时按当前配表重判，否则改好配表老轴照样错
+    const tp = actionTypeOf(s.char, s.slot, s.action) || s.type;
     return {
-      char: slot, slot: s.slot || SLOT_OF_TYPE[s.type] || '',
-      type: s.type, action: s.action || '', label: s.label || s.action,
+      char: slot, slot: s.slot || SLOT_OF_TYPE[tp] || '',
+      type: tp, action: s.action || '', label: s.label || s.action,
       motion: s.motion || 0,
       icon: iconOf(s.char, s.action || s.label, s.type),
       bound: s.bound !== false,

@@ -233,9 +233,6 @@ details[open]>summary:before{transform:rotate(90deg)}
                 font-size:9px;font-weight:600}
 .tr .act b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .act b.unbound{color:#6B7C93}
-.notice{display:none;margin:8px 10px 0;padding:8px 10px;border-radius:7px;
-        background:rgba(232,163,60,.10);border:1px solid rgba(232,163,60,.28);
-        color:var(--warn);font-size:11.5px;line-height:1.6;flex:0 0 auto}
 .tr .act .vtag{font-size:10px;color:var(--muted);border:1px solid var(--line);
                border-radius:3px;padding:0 3px;flex:0 0 auto}
 .tr .m{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}

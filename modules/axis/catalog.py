@@ -358,6 +358,13 @@ def infer_key_type(label: str, slot: str, para_desc: str = "") -> tuple[str, boo
     # 从该招式专属描述段落自动识别「按住普攻蓄力」或「跳跃替换为<本招式>」
     if para_desc:
         bare = re.sub(r"(?:第[一二三四五六七\d]+段|\d+级|伤害)", "", label or "").strip("·・ ")
+        # 段落标题写「重击·X」或正文写「施放重击X」→ 这招挂在重击上。
+        # 官方动作名常把前缀吃掉（库里是「末路见行伤害」），珂莱塔末路见行 / 长离焚身以火
+        # / 限制性策略这类名字里带不出重击的，只能从描述里认。
+        head = para_desc.splitlines()[0].strip() if para_desc.splitlines() else ""
+        if bare and (re.match(rf"^重击[·・\s]*{re.escape(bare)}", head)
+                     or re.search(rf"施放重击[·・]?{re.escape(bare)}", para_desc)):
+            return "heavy", False
         if "按住普攻" in para_desc and "蓄力" in para_desc and not re.search(r"普攻第[一二三四五]", label or ""):
             # 仅当段落标题就是该招式核心名时生效，避免普通普攻误中蓄力段落
             first_line = para_desc.splitlines()[0].strip() if para_desc.splitlines() else ""
