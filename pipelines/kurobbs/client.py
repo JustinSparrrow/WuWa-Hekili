@@ -16,12 +16,30 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 
 API = "https://api.kurobbs.com"
-TOKEN_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    ".workbuddy", "kuro", "token.json")
+
+
+def _resolve_token_file() -> str:
+    """
+    凭据文件路径。
+
+    - 打包版（`sys.frozen`）：放 exe 同级 `data/kuro/token.json`，不能落进 `_internal/`
+    - 源码版：沿用历史 `.workbuddy/kuro/token.json`；若该处没有但 `data/kuro/token.json` 有，也兼容读取
+    """
+    if getattr(sys, "frozen", False):
+        return os.path.join(os.path.dirname(sys.executable), "data", "kuro", "token.json")
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    legacy = os.path.join(repo, ".workbuddy", "kuro", "token.json")
+    modern = os.path.join(repo, "data", "kuro", "token.json")
+    if os.path.exists(legacy) or not os.path.exists(modern):
+        return legacy
+    return modern
+
+
+TOKEN_FILE = _resolve_token_file()
 
 #: 客户端自报的 devCode，服务端"必须但不校验"（社区结论），固定一个即可
 DEV_CODE = "073A9EFAC18FC50616DD15808DAE719DBCB904B7"

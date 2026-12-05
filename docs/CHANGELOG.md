@@ -8,6 +8,9 @@
 
 ### 新增
 - 合轴沙盘时间轴支持 **0.1×–2× 连续缩放**：滑杆拖动时以视口中心为锚点重新定位，刻度间距按像素自适应，不再出现缩放后秒数标签糊成一团或视野被拉回轴头的问题。
+- **单 EXE `--worker` 子命令分发**：打包版 EXE 现已支持库街区账号登录与一键同步（主程序账号页与合轴沙盘均可用），凭据与数据全程保存在本地 `data/kuro/` 与 `data/user.db`。
+- **自动检查新版本与游戏数据包热更**：首页启动后后台静默通过 GitHub `releases.atom`（无匿名 API 403 限流）检查程序新版与 `data-*` 热更数据包；支持一键下载热更配表与图标，同时自动保留 `config.json`、`user.db`、自定义轴与 `observed_value` 实测帧数。
+- 新增 `tools/build/make_datapack.py`，用于一键生成约 11 MB 的热更数据包 `WuWa_Hekili_datapack.zip`。
 
 ### 修复
 - **珂莱塔「末路见行」按键类型误判**：该动作此前被按「共鸣技能（E）」处理，现在会从配表描述识别为「重击」并推断正确按键；打开旧轴时会按当前配表**自动重判动作类型**，不需要重新排轴。
@@ -25,12 +28,11 @@
 - 修正 exe 文件属性中的 `LegalCopyright`：此前误写为 `MIT License`，现与仓库的 PolyForm Noncommercial 1.0.0 保持一致。
 
 ### 校验
-- 452 项回归测试全部通过（`python -m unittest discover -s tests -p "test_*.py"`）。
+- 460 项回归测试全部通过（`python -m unittest discover -s tests -p "test_*.py"`）。
 - 目标平台：Windows 10 / 11 x64。
 
 ### 已知限制（打包版）
-- 暂不支持库街区账号一键同步（需源码版）。
-- 暂不支持在程序内一键更新数据（需源码版 `python -m pipelines.updater`）。
+- 全量爬虫重建仍需源码版运行 `python -m pipelines.updater`（普通 EXE 用户直接在首页热更数据包即可）。
 - 高 DPI 缩放、暂停 / 跳过 / 校准热键仍在 TODO，见 `docs/known-issues.md`。
 
 ---

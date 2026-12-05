@@ -84,6 +84,7 @@ kenney_input-prompts*/
 # 提交它们会带来两个麻烦：①每次跑完查询都产生 diff ②两个人同时开着库时冲突
 # 玩家账号库：里面有 UID / 角色 / 声骸，属于隐私，永远不进版本库
 /data/user.db
+/data/kuro/
 data/user.db-wal
 data/user.db-shm
 data/*.db-wal

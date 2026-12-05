@@ -57,11 +57,16 @@ def _has_app_credential() -> bool:
     return _credential_state().startswith("已登录")
 
 
-def _python() -> str | None:
-    """找得到能跑子进程的解释器就返回它；打包版返回 None。"""
+def _worker_cmd(task: str, *extra: str) -> tuple[str, list[str]]:
+    """
+    构造子进程命令（源码版与打包版统一走 `main.py --worker`）。
+
+    - 打包版：`WuWa_Hekili.exe --worker <task> ...`
+    - 源码版：`python main.py --worker <task> ...`
+    """
     if getattr(sys, "frozen", False):
-        return None
-    return sys.executable or None
+        return sys.executable, ["--worker", task, *extra]
+    return sys.executable, [str(repo_root() / "main.py"), "--worker", task, *extra]
 
 
 class AccountPage(Page):
@@ -144,7 +149,7 @@ class AccountPage(Page):
         self.log.setMinimumHeight(260)
         self.log.setObjectName("LogView")
         right.body.addWidget(muted(
-            "同步会先把接口原文存到 .workbuddy/kuro/raw/，再解析。"
+            "同步会先把接口原文存到本地 kuro/raw/，再解析写入 data/user.db。"
             "解析对不对可以对照原文核，不用重新联网。"))
         right.body.addWidget(self.log, 1)
         row.addWidget(right, 3)
@@ -185,11 +190,8 @@ class AccountPage(Page):
             w.setVisible(not logged)
         self.btn_relogin.setVisible(logged)
 
-        py = _python()
         for b in (self.btn_login, self.btn_sync):
-            b.setEnabled(bool(py) and self._proc is None)
-        if not py:
-            self.lab_state.setText("打包版不支持（需要在源码里跑）")
+            b.setEnabled(self._proc is None)
 
     def _verify_async(self) -> None:
         """
@@ -200,14 +202,15 @@ class AccountPage(Page):
         """
         if self._verify is not None or not _has_app_credential():
             return
-        py = _python()
-        if not py:
-            return
+        prog, args = _worker_cmd("kurobbs-login", "--check")
         proc = QProcess(self)
         proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         proc.setWorkingDirectory(str(repo_root()))
-        proc.setProgram(py)
-        proc.setArguments(["-m", "pipelines.kurobbs.login", "--check"])
+        env = proc.processEnvironment()
+        env.insert("PYTHONIOENCODING", "utf-8")
+        proc.setProcessEnvironment(env)
+        proc.setProgram(prog)
+        proc.setArguments(args)
         proc.finished.connect(self._on_verify_done)
         proc.start()
         self._verify = proc
@@ -239,10 +242,6 @@ class AccountPage(Page):
     def _run(self, mode: str) -> None:
         if self._proc is not None:
             return
-        py = _python()
-        if not py:
-            self._append("打包版无法启动子进程，请在仓库根用源码运行。")
-            return
 
         if mode == "login":
             phone = self.ed_phone.text().strip()
@@ -253,18 +252,18 @@ class AccountPage(Page):
             if len(code) != 6 or not code.isdigit():
                 self._append("验证码要 6 位数字。")
                 return
-            args = ["-m", "pipelines.kurobbs.login",
-                    "--phone", phone, "--code", code]
+            prog, args = _worker_cmd("kurobbs-login", "--phone", phone, "--code", code)
+            display_cmd = "--worker kurobbs-login --phone *** --code ***"
         else:
-            args = ["-m", "pipelines.kurobbs.sync"]
+            prog, args = _worker_cmd("kurobbs-sync")
+            display_cmd = "--worker kurobbs-sync"
 
         self._mode = mode
-        self._append(f"\n$ python {' '.join(args[:3])} …")
+        self._append(f"\n$ {display_cmd}")
         self._set_busy(True)
 
         proc = QProcess(self)
         proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-        # 子进程要能 `import kurobbs`，工作目录必须是仓库根
         proc.setWorkingDirectory(str(repo_root()))
         env = proc.processEnvironment()
         env.insert("PYTHONIOENCODING", "utf-8")     # 否则中文日志在 GBK 控制台下是乱码
@@ -273,7 +272,7 @@ class AccountPage(Page):
         proc.readyReadStandardOutput.connect(self._drain)
         proc.finished.connect(self._on_finished)
         proc.errorOccurred.connect(lambda e: self._append(f"[进程错误] {e}"))
-        proc.start(py, args)
+        proc.start(prog, args)
         self._proc = proc
 
     def _drain(self) -> None:

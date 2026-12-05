@@ -78,5 +78,12 @@ def open_editor(routine_name: str | None = None) -> str:
     return url
 
 
+def invalidate() -> None:
+    """数据包热更后刷新正在运行的沙盘缓存（若尚未启动则忽略）。"""
+    srv = getattr(serve, "_server", None)
+    if srv is not None and hasattr(srv, "state"):
+        srv.state.invalidate()
+
+
 def shutdown() -> None:
     serve.shutdown()

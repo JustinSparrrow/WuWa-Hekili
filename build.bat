@@ -16,7 +16,7 @@ rem
 rem  产物布局:
 rem      WuWa_Hekili_v<VERSION>\
 rem      |- WuWa_Hekili.exe
-rem      |- README.md / CHANGELOG.md
+rem      |- README.md
 rem      |- docs\                              使用说明配图与核心文档
 rem      |- data\
 rem      |  |- combat.db                       游戏配表与实测库
@@ -118,6 +118,13 @@ echo [3/6] 正在打包 (首次约 1-3 分钟)...
     --hidden-import modules.report.report ^
     --hidden-import modules.report.outro_page ^
     --hidden-import pipelines.assets.window ^
+    --hidden-import pipelines.kurobbs.client ^
+    --hidden-import pipelines.kurobbs.login ^
+    --hidden-import pipelines.kurobbs.sync ^
+    --hidden-import pipelines.updater.__main__ ^
+    --hidden-import pipelines.updater.runner ^
+    --hidden-import app.version ^
+    --hidden-import app.update_checker ^
     --exclude-module tkinter ^
     --exclude-module matplotlib ^
     --exclude-module PySide6.QtWebEngineCore ^
@@ -159,7 +166,6 @@ if exist "data\icons\echoes" xcopy "data\icons\echoes" "%OUTDIR%\data\icons\echo
 if exist "README.md" copy "README.md" "%OUTDIR%\" /Y >nul
 
 rem 4.4 文档与配图（README 里的相对链接依赖它们）
-if exist "CHANGELOG.md" copy "CHANGELOG.md" "%OUTDIR%\" /Y >nul
 mkdir "%OUTDIR%\docs" 2>nul
 xcopy "docs\images" "%OUTDIR%\docs\images\" /E /I /Y >nul
 xcopy "docs\diagrams" "%OUTDIR%\docs\diagrams\" /E /I /Y >nul
@@ -185,7 +191,7 @@ call :need_file "%OUTDIR%\_internal\modules\storage\schema.sql"
 call :need_dir "%OUTDIR%\data\configs\routines"
 call :need_file "%OUTDIR%\docs\images\main-window.png"
 call :need_file "%OUTDIR%\docs\build.md"
-call :need_file "%OUTDIR%\CHANGELOG.md"
+call :need_file "%OUTDIR%\docs\CHANGELOG.md"
 if "!MISSING!"=="1" (
     echo   [错误] 发布包缺少上面列出的文件
     goto :fail

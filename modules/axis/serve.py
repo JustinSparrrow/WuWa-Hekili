@@ -196,14 +196,18 @@ class EditorServer:
 
     def sync_account(self) -> dict:
         """
-        调用 `python -m pipelines.kurobbs.sync` 从库街区刷新最新角色/装备/声骸到 `data/user.db`。
-        走子进程而非直接 import，保持 `axis` 零依赖 `pipelines/`。
+        调用 `--worker kurobbs-sync` 从库街区刷新最新角色/装备/声骸到 `data/user.db`。
+        走子进程而非直接 import，既保持 `axis` 零依赖 `pipelines/`，又兼容打包后的单 EXE。
         """
         if getattr(sys, "frozen", False):
-            raise RuntimeError("打包版无法在浏览器内启动子进程，请回到主程序的「账号数据」页同步后点「重新读取」")
+            cmd = [sys.executable, "--worker", "kurobbs-sync"]
+        else:
+            cmd = [sys.executable, str(repo_root() / "main.py"), "--worker", "kurobbs-sync"]
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
         proc = subprocess.run(
-            [sys.executable, "-m", "pipelines.kurobbs.sync"],
+            cmd,
             cwd=str(repo_root()),
+            env=env,
             capture_output=True,
             text=True,
             encoding="utf-8",
