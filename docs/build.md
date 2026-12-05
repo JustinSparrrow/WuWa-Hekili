@@ -16,6 +16,10 @@ build.bat --keep-temp     # 保留 build/ 与 .spec 方便排查
 ```text
 WuWa_Hekili_v<VERSION>/
 ├── WuWa_Hekili.exe              主程序
+├── README.md / CHANGELOG.md     使用说明 + 更新日志
+├── docs/                        使用说明配图与核心文档（README 相对链接依赖）
+│   ├── images/                  主控台 / 悬浮窗 / 沙盘截图
+│   └── *.md                     构建、配置、伤害公式、数据库、已知问题等
 ├── data/
 │   ├── config.json              首次运行自动生成
 │   ├── combat.db                配表数据库

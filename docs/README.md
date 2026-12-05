@@ -10,4 +10,8 @@
 | [routine-syntax.md](routine-syntax.md) | 剧本黑话语法、动作类型与手势判定规则 |
 | [config.md](config.md) | `data/config.json` 配置项与手感参数说明 |
 | [build.md](build.md) | Windows 打包流程（`build.bat`）与发布自检 |
+| [release.md](release.md) | 发版流程、验收清单、GitHub Release 文案与剩余发布阻塞项 |
 | [known-issues.md](known-issues.md) | 当前已知局限与下一阶段演进方向 |
+| [thesis/README.md](thesis/README.md) | 论文式文档生成器：用法、构建命令与 Markdown 语法速查 |
+| [thesis/outline.md](thesis/outline.md) | 论文式技术文档大纲（参照厦大本科论文模板，7 章 + 图表/公式/参考文献规划） |
+| [thesis/format-spec.md](thesis/format-spec.md) | 从参照论文提取的排版规范（字号/行距/页眉页脚/题注/域）与生成器实现 |

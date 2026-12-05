@@ -1,6 +1,6 @@
 [project]
 name = "wuwa-hekili"
-version = "3.50.0"
+version = "3.0.1"
 description = "《鸣潮》连招提示悬浮窗 + 配装计算 + 排轴编辑器"
 requires-python = ">=3.11"
 # 运行期只有 PySide6 是硬依赖，其余按功能可选（见 requirements.txt）

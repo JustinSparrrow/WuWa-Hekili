@@ -62,7 +62,7 @@ def build(version: str, out_path: str) -> str:
         company="WuWa_Hekili",
         description="鸣潮连招提示器 · 悬浮层辅助（只监听输入，不读写游戏内存）",
         internal="WuWa_Hekili",
-        copyright="MIT License",
+        copyright="Copyright (c) 2026 JustinSparrrow. PolyForm Noncommercial 1.0.0",
         product="WuWa_Hekili",
     )
 

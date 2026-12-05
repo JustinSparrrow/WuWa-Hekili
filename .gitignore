@@ -98,6 +98,7 @@ data/*.db-shm
 /docs/character_table.html
 /docs/weapon_table.html
 /docs/echo_table.html
+/docs/thesis/
 # calc 自己的报表落点（历史位置，别挪——一堆脚本写死了这里）
 /calc/out/
 # **跨模块**的生成物落点。以前全往 calc/out 里扔，结果一个"给外部 AI 的

@@ -7,6 +7,8 @@
 
 > **安全声明**：本项目仅通过系统输入事件监听键鼠 / 手柄按键，**不读取游戏内存、不注入游戏进程、不识别游戏画面、不修改游戏文件**。全部源码开源可审，所有数据存储在本地。
 
+> 当前版本：**v3.0.1**（2026-12-05） · 最近变更见 [CHANGELOG.md](docs/CHANGELOG.md)
+
 ---
 
 ## 一、核心功能一览
@@ -31,16 +33,25 @@
 ![合轴沙盘界面](docs/images/axis-sandbox.png)
 
 ### 4. 十乘区配装与伤害计算器（`modules/calc` + `modules/report`）
-覆盖 61 个角色、94 把武器、187 个声骸与 25 套合鸣效果；完整实现直伤、偏谐（震谐 / 集谐 / 骇破）与异常效应三条伤害公式，支持单段伤害明细溯源、武器/声骸对比、组队留一法收益分析，并可生成离线静态 HTML 图鉴与角色配装交互网页。
+覆盖 61 个角色、94 把武器、187 个声骸与 37 套合鸣套装；完整实现直伤、偏谐（震谐 / 集谐 / 骇破）与异常效应三条伤害公式，支持单段伤害明细溯源、武器/声骸对比、组队留一法收益分析，并可生成离线静态 HTML 图鉴与角色配装交互网页。
 
 ---
 
 ## 二、快速开始与完整使用说明
 
 ### 方式 A：直接运行发布版 EXE（推荐普通玩家）
-1. 在 [Releases](../../releases) 下载最新的 `WuWa_Hekili_v3.0_win64.zip` 并解压到任意**无中文特殊符号**的目录；
+1. 在 [Releases](../../releases) 下载最新的 `WuWa_Hekili_v3.0.1_win64.zip` 并解压到任意**无中文特殊符号**的目录；
 2. 双击运行 **`WuWa_Hekili.exe`**（Windows 会弹出 UAC 管理员权限确认，请点「是」——否则鸣潮窗口在前台时系统会拦截全局按键事件）；
 3. 首次运行会在 `exe` 同级 `data/` 下自动生成 `config.json`（个人键位与手感配置）。
+
+> **从 v3.0 升级**：解压新包后，把旧包的 `data/config.json` 与 `data/configs/routines/` 拷到新包同名位置，即可保留键位与自定义轴；`data/combat.db` 请使用新包自带的。
+
+#### 系统要求与安装提示
+- **系统**：Windows 10 / 11 64 位；首次启动需要管理员权限（全局按键监听的前置条件）。
+- **SmartScreen 提示**：exe 未做数字签名，首次运行可能提示「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」即可。
+- **杀软误报**：全局键鼠钩子 + 未签名 PyInstaller 程序可能被 360 / Defender 误报，可添加信任，或直接用源码运行（全部代码可自行审计）。
+- **显示**：建议游戏使用「窗口化 / 无边框窗口」模式；2K/4K 与高 DPI 缩放适配仍在完善，若悬浮窗位置异常欢迎在 Issues 反馈。
+- **打包版能力边界**：库街区账号同步与程序内一键更新暂需源码版，详见 FAQ。
 
 ### 方式 B：从源码运行（推荐开发者 / 需要一键库街区同步与版本更新）
 环境要求：**Windows 10/11 + Python 3.11+**（推荐使用 conda 环境）。
@@ -115,7 +126,7 @@ set PYTHON_EXE=F:\anaconda\envs\wuwahekili\python.exe
 build.bat
 ```
 
-产物会输出到 `WuWa_Hekili_v3.0\` 目录及 `WuWa_Hekili_v3.0_win64.zip` 压缩包（详见 [docs/build.md](docs/build.md)）。
+产物会输出到 `WuWa_Hekili_v3.0.1\` 目录及 `WuWa_Hekili_v3.0.1_win64.zip` 压缩包（详见 [docs/build.md](docs/build.md)）。
 
 ---
 
@@ -149,10 +160,25 @@ build.bat
   A：打包版不含独立 Python 子进程环境，暂无法在浏览器内拉起同步脚本；普通玩家可在沙盘设置里手动填写共鸣效率，如需一键同步请使用源码运行。
 - **Q：某些动作的时长和自己手感略微差半拍怎么办？**
   A：在合轴沙盘左栏点动作右侧的 `✎`，输入 60fps 帧数或用内置秒表三击实测并保存，一次标定所有轴永久生效。
+- **Q：杀软报毒 / Windows 提示「不安全的文件」怎么办？**
+  A：程序未做数字签名，又会监听全局键鼠事件，容易被启发式规则误报。可在杀软中添加信任；不放心就直接从源码运行，全部代码可自行审计。
+- **Q：打包版能一键更新鸣潮新版本数据吗？**
+  A：暂不能。打包版不含独立 Python 子进程环境，`pipelines/updater` 只能在源码版运行。EXE 用户可以等待新发布包；进阶用户可在源码版执行 `python -m pipelines.updater` 后，把 `data/combat.db` 与 `data/combat/*.json` 拷进 EXE 目录。
+- **Q：怎么确认自己下载的是最新版？**
+  A：Release 页面、本 README 顶部与 `WuWa_Hekili.exe` 文件属性里的版本号应一致（当前 v3.0.1）；下载后可核对 Release 说明中的 SHA-256。
 
 ---
 
-## 七、致谢与贡献者
+## 七、更新日志
+
+最近版本要点（完整历史见 [CHANGELOG.md](docs/CHANGELOG.md)）：
+
+- **v3.0.1（2026-12-05）**：修复珂莱塔「末路见行」被误判为共鸣技能的问题，旧轴打开时按新配表自动重判类型；合轴沙盘支持 0.1×–2× 连续缩放；发布包补齐 `docs/` 配图与核心文档（修复 v3.0 包内 README 图片裂图）；配表更新至 3.8。
+- **v3.0（2026-12-03）**：合轴沙盘 + 十乘区配装计算 + 实时连招提示三件套正式集成发布。
+
+---
+
+## 八、致谢与贡献者
 
 - **数据与社区致谢**：配表解包镜像 [nanoka.cc](https://ww.nanoka.cc)、库街区官方 Wiki、60fps 帧数源 [WuwaLAB](https://wuwalab.com) / [wuthering-waves-optimizer](https://github.com/ryanbenson/wuthering-waves-optimizer)、按键提示图素材 [Kenney Input Prompts](https://kenney.nl/assets/input-prompts)。
 - **贡献者**：Justin Sparrrow · DeepSeek（架构重构、计算精度审计、合轴沙盘与持续更新模块联合开发）。

@@ -14,9 +14,10 @@ rem      - 在 conda 环境 wuwahekili 里运行 (或 set PYTHON_EXE=<路径>)
 rem      - 已安装 requirements.txt 与 pyinstaller
 rem
 rem  产物布局:
-rem      WuWa_Hekili_v3.0\
+rem      WuWa_Hekili_v<VERSION>\
 rem      |- WuWa_Hekili.exe
-rem      |- README.md
+rem      |- README.md / CHANGELOG.md
+rem      |- docs\                              使用说明配图与核心文档
 rem      |- data\
 rem      |  |- combat.db                       游戏配表与实测库
 rem      |  |- combat\                         wiki_skills / frames_community / scaling / resources / tune_break
@@ -32,7 +33,7 @@ rem  编码说明:
 rem      本文件必须保存为 GBK (CP936) 且不加 chcp 65001.
 rem ============================================================
 
-set VERSION=3.0
+set VERSION=3.0.1
 
 set APPNAME=WuWa_Hekili
 set OUTDIR=%APPNAME%_v%VERSION%
@@ -157,6 +158,13 @@ if exist "data\icons\echoes" xcopy "data\icons\echoes" "%OUTDIR%\data\icons\echo
 
 if exist "README.md" copy "README.md" "%OUTDIR%\" /Y >nul
 
+rem 4.4 文档与配图（README 里的相对链接依赖它们）
+if exist "CHANGELOG.md" copy "CHANGELOG.md" "%OUTDIR%\" /Y >nul
+mkdir "%OUTDIR%\docs" 2>nul
+xcopy "docs\images" "%OUTDIR%\docs\images\" /E /I /Y >nul
+xcopy "docs\diagrams" "%OUTDIR%\docs\diagrams\" /E /I /Y >nul
+if exist "docs\*.md" xcopy "docs\*.md" "%OUTDIR%\docs\" /Y >nul
+
 rem ---------------------------------------------------- 5. 自检
 echo [5/6] 校验发布包完整性...
 set MISSING=0
@@ -175,6 +183,9 @@ call :need_file "%OUTDIR%\_internal\pipelines\assets\factory_config.json"
 call :need_dir "%OUTDIR%\_internal\modules\axis\web"
 call :need_file "%OUTDIR%\_internal\modules\storage\schema.sql"
 call :need_dir "%OUTDIR%\data\configs\routines"
+call :need_file "%OUTDIR%\docs\images\main-window.png"
+call :need_file "%OUTDIR%\docs\build.md"
+call :need_file "%OUTDIR%\CHANGELOG.md"
 if "!MISSING!"=="1" (
     echo   [错误] 发布包缺少上面列出的文件
     goto :fail
